@@ -1,0 +1,63 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid Brand</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--surface); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .r1 { fill: var(--ramp-1); }
+  .r2 { fill: var(--ramp-2); }
+  .r3 { fill: var(--ramp-3); }
+  .r4 { fill: var(--ramp-4); }
+  .words { position: absolute; left: var(--space-margin); right: var(--space-margin); bottom: var(--space-margin); max-width: 440px; }
+  .name { margin: 0; font-size: 104px; line-height: 0.95; font-weight: 360; letter-spacing: -0.03em; color: var(--ink); }
+  .tag { margin: var(--space-button) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      ramp-1 · ramp-2 · ramp-3 · ramp-4 (= mark, indigo / lilac), each a stepped band one to five cells wide, ≈38% of 960×288
+  arrangement one staircase rising to the bottom-right corner, bled off the top and right, the empty top-left left to the ground
+  pattern     tiles at one cell pitch, from "the logo is built from terminal cells": the mark's ░▒▓█ steps, run across the box
+  scales      cell 24×42 px = logoGrid cell-width × cell-height × 4 (4:7); no radius (the system's cells are square-cornered)
+-->
+<rect class="r1" x="240" y="-6" width="120" height="42"/>
+<rect class="r2" x="360" y="-6" width="120" height="42"/>
+<rect class="r1" x="192" y="36" width="120" height="42"/>
+<rect class="r2" x="312" y="36" width="120" height="42"/>
+<rect class="r3" x="432" y="36" width="48" height="42"/>
+<rect class="r1" x="168" y="78" width="120" height="42"/>
+<rect class="r2" x="288" y="78" width="96" height="42"/>
+<rect class="r3" x="384" y="78" width="96" height="42"/>
+<rect class="r1" x="120" y="120" width="120" height="42"/>
+<rect class="r2" x="240" y="120" width="120" height="42"/>
+<rect class="r3" x="360" y="120" width="120" height="42"/>
+<rect class="r1" x="96" y="162" width="96" height="42"/>
+<rect class="r2" x="192" y="162" width="120" height="42"/>
+<rect class="r3" x="312" y="162" width="120" height="42"/>
+<rect class="r4" x="432" y="162" width="48" height="42"/>
+<rect class="r1" x="48" y="204" width="120" height="42"/>
+<rect class="r2" x="168" y="204" width="120" height="42"/>
+<rect class="r3" x="288" y="204" width="96" height="42"/>
+<rect class="r4" x="384" y="204" width="96" height="42"/>
+<rect class="r1" x="24" y="246" width="96" height="42"/>
+<rect class="r2" x="120" y="246" width="120" height="42"/>
+<rect class="r3" x="240" y="246" width="120" height="42"/>
+<rect class="r4" x="360" y="246" width="120" height="42"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Fluid<br>Brand</h1>
+<p class="tag">The AI Workload Platform, in terminal cells and one indigo.</p>
+</div>
+</div>
+</body>
+</html>

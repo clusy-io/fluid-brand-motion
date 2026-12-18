@@ -1,0 +1,27 @@
+<!-- @dsCard group="Brand" height=220 subtitle="The banners' field, on each ground" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CellField — preview</title>
+<style>
+  body { margin: 0; background: var(--surface); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .pane { display: flex; justify-content: flex-end; align-items: flex-end; overflow: hidden; height: 220px; }
+  .surface { background: var(--surface); color: var(--mark); }
+  .night { background: var(--night); color: var(--lilac); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var F = window.Fluid, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'row' },
+      h('div', { className: 'pane surface' }, h(F.CellField, { cols: 40, rows: 11, cell: 12, from: 'right', reach: 0.6 })),
+      h('div', { className: 'pane night' }, h(F.CellField, { cols: 40, rows: 11, cell: 12, from: 'right', reach: 0.6 }))
+    )
+  );
+</script>
+</body>
+</html>

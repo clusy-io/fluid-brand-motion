@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" shape-rendering="crispEdges">
+  <title>Fluid</title>
+  <!-- The Gradient mark (src/versions/hyperbolic/brand.tsx): 6 cells by 4 of the wordmark's grid, centred in a square.
+       #301c8c on a light tab bar; on a dark one, the lighter ink, since #301c8c on black is 1.56:1. -->
+  <style>
+    g { fill: #301c8c; }
+    @media (prefers-color-scheme: dark) { g { fill: #9d9cf1; } }
+  </style>
+  <g transform="translate(3 0)">
+    <rect x="0" y="0" width="12" height="10.5" opacity="0.3"/>
+    <rect x="12" y="0" width="12" height="10.5" opacity="0.52"/>
+    <rect x="24" y="0" width="12" height="10.5" opacity="0.76"/>
+    <rect x="0" y="10.5" width="6" height="10.5" opacity="0.3"/>
+    <rect x="6" y="10.5" width="12" height="10.5" opacity="0.52"/>
+    <rect x="18" y="10.5" width="18" height="10.5" opacity="0.76"/>
+    <rect x="0" y="21" width="12" height="10.5" opacity="0.52"/>
+    <rect x="12" y="21" width="18" height="10.5" opacity="0.76"/>
+    <rect x="30" y="21" width="6" height="10.5"/>
+    <rect x="0" y="31.5" width="6" height="10.5" opacity="0.52"/>
+    <rect x="6" y="31.5" width="18" height="10.5" opacity="0.76"/>
+    <rect x="24" y="31.5" width="12" height="10.5"/>
+  </g>
+</svg>

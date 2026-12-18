@@ -1,0 +1,13 @@
+{
+  "name": "fluid-brand",
+  "version": "1.0.0",
+  "scripts": {
+    "social": "node source/social-kit.ts",
+    "assets": "node source/build.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  },
+  "private": true
+}

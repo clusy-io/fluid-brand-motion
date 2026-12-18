@@ -1,0 +1,29 @@
+# Dependencies and local settings
+.DS_Store
+._*
+.env
+.env.*
+.vscode/
+.idea/
+.claude/
+.impeccable/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+# Media lives on the private release, apart from the two small viewing copies.
+/video/*/20??-??-??_*/
+/video/*/edit/music/
+/video/*/edit/out/*
+!/video/*/edit/out/preview.mp4
+/video/*/edit/tools/face
+/video/*/edit/tools/matte
+*.mov
+*.mkv
+*.mp3
+*.wav
+*.zip
+*.mp4
+!/video/*/edit/out/preview.mp4
+!/video/*/reference/fluid-sandbox-720p.mp4

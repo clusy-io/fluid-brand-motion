@@ -1,0 +1,535 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T10:38:05Z"
+  },
+  "title": "Fluid Brand",
+  "namespace": "Fluid",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "sections": {},
+  "groups": [
+    "Logos",
+    "Icons",
+    "Social",
+    "Merch",
+    "Graphics"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "m",
+      "order": [
+        "fluid-lockup.svg",
+        "fluid-lockup.png",
+        "fluid-lockup-on-dark.svg",
+        "fluid-lockup-white.svg",
+        "fluid-lockup-white.png",
+        "fluid-lockup-black.svg",
+        "fluid-lockup-stacked.svg",
+        "fluid-lockup-stacked.png",
+        "fluid-lockup-stacked-white.svg",
+        "fluid-mark.svg",
+        "fluid-mark.png",
+        "fluid-mark-on-dark.svg",
+        "fluid-mark-white.svg",
+        "fluid-mark-white.png",
+        "fluid-mark-black.svg",
+        "fluid-mark-flat.svg",
+        "fluid-mark-flat-white.svg",
+        "fluid-wordmark.svg",
+        "fluid-wordmark-on-dark.svg",
+        "fluid-wordmark-white.svg",
+        "fluid-wordmark-black.svg"
+      ],
+      "files": {
+        "fluid-lockup.svg": {
+          "name": "fluid-lockup.svg",
+          "blob": "d3734b9aa3b03c894c890ac4b4ee6b5d",
+          "size": 4583,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup.png": {
+          "name": "fluid-lockup.png",
+          "blob": "149df30fcae994e07485a455ea62b751",
+          "size": 8502,
+          "type": "image/png"
+        },
+        "fluid-lockup-on-dark.svg": {
+          "name": "fluid-lockup-on-dark.svg",
+          "blob": "c7b88b7b60c047697af27e948f3ae69f",
+          "size": 4583,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-white.svg": {
+          "name": "fluid-lockup-white.svg",
+          "blob": "75f4d4a230a5050deaefa8138ac64f02",
+          "size": 4583,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-white.png": {
+          "name": "fluid-lockup-white.png",
+          "blob": "178cf62fa23c78ad1111f749d54b1b71",
+          "size": 8417,
+          "type": "image/png"
+        },
+        "fluid-lockup-black.svg": {
+          "name": "fluid-lockup-black.svg",
+          "blob": "9d948a2ca2166cdd9dc806d198e01001",
+          "size": 4583,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-stacked.svg": {
+          "name": "fluid-lockup-stacked.svg",
+          "blob": "0293adbb52f7f9b785f080b60bd73430",
+          "size": 4584,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-stacked.png": {
+          "name": "fluid-lockup-stacked.png",
+          "blob": "e84674826ef50eb861caed83eae2ca71",
+          "size": 11938,
+          "type": "image/png"
+        },
+        "fluid-lockup-stacked-white.svg": {
+          "name": "fluid-lockup-stacked-white.svg",
+          "blob": "3e360db8b3dd81443c3c7fbd41d02ede",
+          "size": 4584,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark.svg": {
+          "name": "fluid-mark.svg",
+          "blob": "f0b928d0d1856d3d3b3ceb41b8913bc2",
+          "size": 965,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark.png": {
+          "name": "fluid-mark.png",
+          "blob": "abd85d836dc89cc4424e5b1ba44ffe00",
+          "size": 5392,
+          "type": "image/png"
+        },
+        "fluid-mark-on-dark.svg": {
+          "name": "fluid-mark-on-dark.svg",
+          "blob": "374e4e4bc14a88d8cebff15eee5b23fd",
+          "size": 965,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-white.svg": {
+          "name": "fluid-mark-white.svg",
+          "blob": "4ae1b9cc556542c06d18ed789b4d6da6",
+          "size": 965,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-white.png": {
+          "name": "fluid-mark-white.png",
+          "blob": "618d47c263c7eeda8d7283d21d053c0c",
+          "size": 5361,
+          "type": "image/png"
+        },
+        "fluid-mark-black.svg": {
+          "name": "fluid-mark-black.svg",
+          "blob": "b9b1e85e2c57189ba71b9d193d0032a5",
+          "size": 965,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-flat.svg": {
+          "name": "fluid-mark-flat.svg",
+          "blob": "6209aae0d3a46acd93eeff006ebda545",
+          "size": 842,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-flat-white.svg": {
+          "name": "fluid-mark-flat-white.svg",
+          "blob": "73c00f7968c0c3a99c62f2e71cb6b2ad",
+          "size": 842,
+          "type": "image/svg+xml"
+        },
+        "fluid-wordmark.svg": {
+          "name": "fluid-wordmark.svg",
+          "blob": "e4169cefa01752cca3b7582616025990",
+          "size": 3708,
+          "type": "image/svg+xml"
+        },
+        "fluid-wordmark-on-dark.svg": {
+          "name": "fluid-wordmark-on-dark.svg",
+          "blob": "7e9bc362500000e4b39356bc2d9caa26",
+          "size": 3708,
+          "type": "image/svg+xml"
+        },
+        "fluid-wordmark-white.svg": {
+          "name": "fluid-wordmark-white.svg",
+          "blob": "2dc5f9b5dbe0b84fc5f9738adcbd837f",
+          "size": 3708,
+          "type": "image/svg+xml"
+        },
+        "fluid-wordmark-black.svg": {
+          "name": "fluid-wordmark-black.svg",
+          "blob": "9238106f16dfa1eb4ea157ea3413d4ae",
+          "size": 3708,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "avatar-indigo.png",
+        "avatar-paper.png",
+        "avatar-night.png",
+        "app-icon-1024.png",
+        "app-icon-512.png",
+        "app-icon-192.png",
+        "apple-touch-icon-180.png",
+        "favicon.svg",
+        "favicon-32.png"
+      ],
+      "files": {
+        "avatar-indigo.png": {
+          "name": "avatar-indigo.png",
+          "blob": "2b39ba1887d9b82bb0c793e611046ac2",
+          "size": 3773,
+          "type": "image/png"
+        },
+        "avatar-paper.png": {
+          "name": "avatar-paper.png",
+          "blob": "411887b6b96b23efe591f4491e4b11a1",
+          "size": 3771,
+          "type": "image/png"
+        },
+        "avatar-night.png": {
+          "name": "avatar-night.png",
+          "blob": "18d1cc8ea075326d4ad89dfc9c4a016a",
+          "size": 3771,
+          "type": "image/png"
+        },
+        "app-icon-1024.png": {
+          "name": "app-icon-1024.png",
+          "blob": "8952c599f773c805a256e6b71509fa53",
+          "size": 5435,
+          "type": "image/png"
+        },
+        "app-icon-512.png": {
+          "name": "app-icon-512.png",
+          "blob": "3a295099104ef2063b289da6c3474fad",
+          "size": 1969,
+          "type": "image/png"
+        },
+        "app-icon-192.png": {
+          "name": "app-icon-192.png",
+          "blob": "c3d75e9eec70c5037f3f679359c843bc",
+          "size": 628,
+          "type": "image/png"
+        },
+        "apple-touch-icon-180.png": {
+          "name": "apple-touch-icon-180.png",
+          "blob": "89f2b83dc0ecaba55d827fe2a481bcb8",
+          "size": 579,
+          "type": "image/png"
+        },
+        "favicon.svg": {
+          "name": "favicon.svg",
+          "blob": "222a03ecba60a6db651c4645915de0a1",
+          "size": 1256,
+          "type": "image/svg+xml"
+        },
+        "favicon-32.png": {
+          "name": "favicon-32.png",
+          "blob": "b10dd69ea8646d8d8d243686b2e294cb",
+          "size": 190,
+          "type": "image/png"
+        }
+      }
+    },
+    "Social": {
+      "name": "Social",
+      "tile": "l",
+      "order": [
+        "linkedin-banner-indigo.png",
+        "linkedin-banner-paper.png",
+        "linkedin-banner-night.png",
+        "linkedin-banner-terminal.png",
+        "x-header-indigo.png",
+        "x-header-paper.png",
+        "x-header-night.png",
+        "x-header-terminal.png",
+        "linkedin-cover-indigo.png",
+        "linkedin-cover-paper.png",
+        "linkedin-cover-night.png",
+        "linkedin-cover-terminal.png",
+        "link-card-indigo.png",
+        "link-card-paper.png",
+        "link-card-night.png",
+        "link-card-terminal.png",
+        "screen-indigo.png",
+        "screen-paper.png",
+        "screen-night.png",
+        "screen-terminal.png"
+      ],
+      "files": {
+        "linkedin-banner-indigo.png": {
+          "name": "linkedin-banner-indigo.png",
+          "blob": "6c5ff25ac7362e1a5f9022bc87a5b526",
+          "size": 9945,
+          "type": "image/png"
+        },
+        "linkedin-banner-paper.png": {
+          "name": "linkedin-banner-paper.png",
+          "blob": "59ef12e59370e69abce9c07ac2f29c51",
+          "size": 9588,
+          "type": "image/png"
+        },
+        "linkedin-banner-night.png": {
+          "name": "linkedin-banner-night.png",
+          "blob": "fb05765bbf2675df3c726d7cbe1722dc",
+          "size": 10129,
+          "type": "image/png"
+        },
+        "linkedin-banner-terminal.png": {
+          "name": "linkedin-banner-terminal.png",
+          "blob": "ff63dc989a8385fba4c917bbcb336649",
+          "size": 15925,
+          "type": "image/png"
+        },
+        "x-header-indigo.png": {
+          "name": "x-header-indigo.png",
+          "blob": "8ecb816f32ac7be64b1cf1d352bab487",
+          "size": 12894,
+          "type": "image/png"
+        },
+        "x-header-paper.png": {
+          "name": "x-header-paper.png",
+          "blob": "fab6b9ee9b3a2715d2bfc2aee4560cba",
+          "size": 12281,
+          "type": "image/png"
+        },
+        "x-header-night.png": {
+          "name": "x-header-night.png",
+          "blob": "00164301348f2da9e5570608a11c3e7b",
+          "size": 13049,
+          "type": "image/png"
+        },
+        "x-header-terminal.png": {
+          "name": "x-header-terminal.png",
+          "blob": "c80c93268fc4116fa818572642dc5bbb",
+          "size": 18465,
+          "type": "image/png"
+        },
+        "linkedin-cover-indigo.png": {
+          "name": "linkedin-cover-indigo.png",
+          "blob": "eb871c226b92f04a42e5900307c34aa3",
+          "size": 4513,
+          "type": "image/png"
+        },
+        "linkedin-cover-paper.png": {
+          "name": "linkedin-cover-paper.png",
+          "blob": "dba7093df049a9e03d8f97406ee4681a",
+          "size": 4490,
+          "type": "image/png"
+        },
+        "linkedin-cover-night.png": {
+          "name": "linkedin-cover-night.png",
+          "blob": "bba9043acfc6ffaa5d297ecff83d749a",
+          "size": 4781,
+          "type": "image/png"
+        },
+        "linkedin-cover-terminal.png": {
+          "name": "linkedin-cover-terminal.png",
+          "blob": "dd5d548d959e4e11c767aecf01d32576",
+          "size": 8213,
+          "type": "image/png"
+        },
+        "link-card-indigo.png": {
+          "name": "link-card-indigo.png",
+          "blob": "54a4ea85f1b925980bccce8ea65030b8",
+          "size": 12998,
+          "type": "image/png"
+        },
+        "link-card-paper.png": {
+          "name": "link-card-paper.png",
+          "blob": "a3214a2f27f810c4a80988e90a440061",
+          "size": 12241,
+          "type": "image/png"
+        },
+        "link-card-night.png": {
+          "name": "link-card-night.png",
+          "blob": "bc3998ea0a4811911740d91eae83c12a",
+          "size": 13202,
+          "type": "image/png"
+        },
+        "link-card-terminal.png": {
+          "name": "link-card-terminal.png",
+          "blob": "15f8ddc8695767977f69d13c656f4a13",
+          "size": 18533,
+          "type": "image/png"
+        },
+        "screen-indigo.png": {
+          "name": "screen-indigo.png",
+          "blob": "8ecd12df1879d9701820389060d2d4b2",
+          "size": 22955,
+          "type": "image/png"
+        },
+        "screen-paper.png": {
+          "name": "screen-paper.png",
+          "blob": "97c56130926d165f2f7d6cb527ef2598",
+          "size": 22130,
+          "type": "image/png"
+        },
+        "screen-night.png": {
+          "name": "screen-night.png",
+          "blob": "123fd53b75a072cfc3871aa173de0280",
+          "size": 23241,
+          "type": "image/png"
+        },
+        "screen-terminal.png": {
+          "name": "screen-terminal.png",
+          "blob": "3deeaf20538a018b6b82773c1f7bda26",
+          "size": 30431,
+          "type": "image/png"
+        }
+      }
+    },
+    "Merch": {
+      "name": "Merch",
+      "tile": "m",
+      "order": [
+        "fluid-mark-spot-light.svg",
+        "fluid-lockup-spot-light.svg",
+        "fluid-mark-spot-dark.svg",
+        "fluid-lockup-spot-dark.svg",
+        "fluid-mark-one-ink.svg",
+        "fluid-lockup-one-ink.svg",
+        "fluid-mark-one-ink-white.svg",
+        "fluid-lockup-one-ink-white.svg",
+        "fluid-mark-one-ink-black.svg",
+        "fluid-lockup-one-ink-black.svg",
+        "fluid-pattern-spot-light.svg"
+      ],
+      "files": {
+        "fluid-mark-spot-light.svg": {
+          "name": "fluid-mark-spot-light.svg",
+          "blob": "0cba18e3577128eca4725123b9607b0d",
+          "size": 982,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-spot-light.svg": {
+          "name": "fluid-lockup-spot-light.svg",
+          "blob": "79cceb211dc1ec0b606e0d247b848be2",
+          "size": 5080,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-spot-dark.svg": {
+          "name": "fluid-mark-spot-dark.svg",
+          "blob": "66659f368183476d543d44f3709747ee",
+          "size": 982,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-spot-dark.svg": {
+          "name": "fluid-lockup-spot-dark.svg",
+          "blob": "e37ffa92a2a4a7acd18b46c9d5487113",
+          "size": 5080,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-one-ink.svg": {
+          "name": "fluid-mark-one-ink.svg",
+          "blob": "7b7c06d86fc9fc7eacddc870f7a94f12",
+          "size": 11326,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-one-ink.svg": {
+          "name": "fluid-lockup-one-ink.svg",
+          "blob": "a4ada9d1732792d7b7bfb1d87cbc2b7c",
+          "size": 43454,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-one-ink-white.svg": {
+          "name": "fluid-mark-one-ink-white.svg",
+          "blob": "011dd68972cdd0dbe3f0502ad3370c56",
+          "size": 11326,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-one-ink-white.svg": {
+          "name": "fluid-lockup-one-ink-white.svg",
+          "blob": "dfb5a04754efed7e70300fe48b2d0b12",
+          "size": 43454,
+          "type": "image/svg+xml"
+        },
+        "fluid-mark-one-ink-black.svg": {
+          "name": "fluid-mark-one-ink-black.svg",
+          "blob": "d787753f656e8c568a7c2936becc0bb9",
+          "size": 11326,
+          "type": "image/svg+xml"
+        },
+        "fluid-lockup-one-ink-black.svg": {
+          "name": "fluid-lockup-one-ink-black.svg",
+          "blob": "5e5dfa4c8431722675f0977f9c71b55f",
+          "size": 43454,
+          "type": "image/svg+xml"
+        },
+        "fluid-pattern-spot-light.svg": {
+          "name": "fluid-pattern-spot-light.svg",
+          "blob": "edf1313e884c7fd897961b7b458eda4e",
+          "size": 3573,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Graphics": {
+      "name": "Graphics",
+      "tile": "l",
+      "order": [
+        "fluid-field.svg",
+        "fluid-field-on-dark.svg",
+        "fluid-pattern.svg",
+        "fluid-pattern-on-dark.svg"
+      ],
+      "files": {
+        "fluid-field.svg": {
+          "name": "fluid-field.svg",
+          "blob": "89849429a85a068a6d155db70fb6d210",
+          "size": 2729,
+          "type": "image/svg+xml"
+        },
+        "fluid-field-on-dark.svg": {
+          "name": "fluid-field-on-dark.svg",
+          "blob": "81d154a973d6e114685c46f988198984",
+          "size": 2729,
+          "type": "image/svg+xml"
+        },
+        "fluid-pattern.svg": {
+          "name": "fluid-pattern.svg",
+          "blob": "36e9ecbfb2d15a9471b4595b4cee0fb6",
+          "size": 3452,
+          "type": "image/svg+xml"
+        },
+        "fluid-pattern-on-dark.svg": {
+          "name": "fluid-pattern-on-dark.svg",
+          "blob": "081bab8ed13f017a3b97a4061dbbc5f1",
+          "size": 3452,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-04T10:38:05Z",
+    "via": "Claude Code",
+    "note": "First version: logo, icons, social banners in four looks, print files, tokens, Geist fonts, Logo and CellField components."
+  }
+}

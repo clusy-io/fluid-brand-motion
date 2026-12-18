@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url("../../fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:GeistMono;src:url("../../fonts/GeistMono-Variable.woff2") format("woff2");font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1600px;height:900px;background:#fff}
+body{position:relative;font-family:Geist;color:#2b2b2b}
+.head{position:absolute;left:112px;top:104px}
+.price{font-size:168px;font-weight:360;letter-spacing:-6px;line-height:1;color:#301c8c}
+.price span{font-size:64px;letter-spacing:-1px;color:#5c5c5c;margin-left:10px}
+.spec{font-family:GeistMono;font-size:26px;font-weight:450;color:#5c5c5c;margin-top:26px}
+.bars{position:absolute;left:112px;top:472px;width:1376px}
+.row{display:flex;align-items:center;height:64px;margin-bottom:26px}
+.name{width:190px;font-family:GeistMono;font-size:26px;font-weight:500;color:#5c5c5c}
+.bar{height:64px;background:#c1bbdd}
+.val{font-family:GeistMono;font-size:26px;font-weight:500;color:#5c5c5c;margin-left:22px}
+.row.us .name,.row.us .val{color:#301c8c}
+.row.us .bar{background:#301c8c}
+.foot{position:absolute;left:112px;bottom:64px;font-size:19px;color:#767676;max-width:1040px;line-height:1.45}
+.logo{position:absolute;right:112px;bottom:60px;height:40px}
+</style></head><body>
+<div class="head"><div class="price">$1.00<span>/ hour</span></div>
+<div class="spec">GPU sandbox · 8 vCPU · 16 GB RAM · on-demand</div></div>
+<div class="bars">
+<div class="row us"><div class="name">Fluid</div><div class="bar" style="width:640px"></div><div class="val">$1.00</div></div>
+<div class="row"><div class="name">Daytona*</div><div class="bar" style="width:787px"></div><div class="val">$1.23</div></div>
+<div class="row"><div class="name">Modal</div><div class="bar" style="width:954px"></div><div class="val">$1.49</div></div>
+</div>
+<div class="foot">Fluid and Modal: T4. *Daytona offers no T4; its cheapest GPU (RTX 4090, spot) plus 8 vCPU and 16 GB.<br>From each provider's pricing page, 16 Dec 2026.</div>
+<img class="logo" src="../../assets/Logos/fluid-lockup.svg">
+</body></html>

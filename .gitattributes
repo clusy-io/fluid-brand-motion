@@ -1,0 +1,6 @@
+* text=auto
+*.srt text eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.mp4 binary
