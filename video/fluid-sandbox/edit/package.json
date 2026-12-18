@@ -1,0 +1,16 @@
+{
+  "name": "fluid-sandbox-motion",
+  "version": "1.0.0",
+  "scripts": {
+    "preview": "node render_overlay.mjs serve",
+    "scenes": "node tools/scenes.mjs",
+    "captions": "node tools/captions.mjs out/captions.srt",
+    "test": "node tools/check.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.66.0",
+    "three": "^0.187.0"
+  },
+  "private": true
+}

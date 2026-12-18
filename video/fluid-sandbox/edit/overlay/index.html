@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid Sandbox overlay</title>
+<link rel="icon" href="brand/fluid-mark.svg">
+<link rel="stylesheet" href="overlay.css">
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <video id="video" playsinline></video>
+  <canvas id="gl"></canvas>
+  <div id="front"></div>
+  <div id="captions"></div>
+</div>
+<div id="bar">
+  <button id="play">Play</button>
+  <select id="jump" aria-label="Jump to scene"></select>
+  <input id="seek" aria-label="Video position" type="range" min="0" step="0.01" value="0">
+  <span id="clock"></span>
+  <label><input type="checkbox" id="subs" checked> Captions</label>
+</div>
+<script src="timeline.js"></script>
+<script src="lib.js"></script>
+<script src="scenes.js"></script>
+<script type="module" src="engine.js"></script>
+</body>
+</html>

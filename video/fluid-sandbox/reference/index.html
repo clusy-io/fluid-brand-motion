@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Fluid Sandbox · Launch film</title>
+<link rel="icon" href="../edit/overlay/brand/fluid-mark.svg">
+<style>
+@font-face{font-family:Geist;src:url('../edit/overlay/fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:GeistMono;src:url('../edit/overlay/fonts/GeistMono-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--indigo:#301c8c;--night:#0b0c0e;--lilac:#9d9cf1;--line:#e3e3e7;--soft:#5c5c5c;--mono:GeistMono,monospace;--edge:clamp(16px,3.4vw,64px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--night);font:400 16px/1.5 Geist,system-ui,sans-serif}
+header,main,footer{width:min(1600px,100% - 2 * var(--edge));margin:auto}
+header,.transport,.film,.links,.row,footer,.details,.tools{display:flex;align-items:center}
+header,footer,.row,.transport{justify-content:space-between;gap:16px}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+.film{gap:16px}
+.film img{width:120px;height:auto}
+h1,h2,p{margin:0}
+h1{font-weight:380;font-size:27px;line-height:1.12;letter-spacing:-.045em}
+a{color:var(--indigo);text-decoration-thickness:1px;text-underline-offset:4px}
+.links{gap:20px;font-size:14px}
+.links a{white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,440px);gap:clamp(24px,3vw,48px);padding:28px 0 30px}
+section,aside{min-width:0}
+video{display:block;width:100%;aspect-ratio:16/9;background:var(--night);object-fit:contain}
+.frame{position:relative}
+#error{padding:12px 16px;background:var(--night);color:white;font-size:15px}
+#error a{color:var(--lilac)}
+.mono,.tag,time,.count,#duration,footer,code{font:450 12px/1.45 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.transport{background:var(--night);color:#fff;padding:14px 16px}
+#position{color:var(--lilac);font-size:14px;font-family:var(--mono)}
+.tools{gap:6px}
+button{color:inherit;cursor:pointer;font:inherit;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--lilac);outline-offset:2px;z-index:1}
+.tools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;padding:7px 11px;border:1px solid #45454b;border-radius:5px;font-weight:460;font-size:13px}
+.tools svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.tools button:enabled:hover{background:#2b2b2f;border-color:#72727a}
+.tools button[aria-pressed=true]{background:var(--lilac);border-color:var(--lilac);color:var(--night)}
+.tools button[aria-pressed=true]:hover{background:#b9b8fb}
+.tools button:disabled{color:#78787d;cursor:default;border-color:#2b2b2f}
+#loop{margin-right:6px}
+.details{justify-content:space-between;gap:8px;margin:21px 0 7px;color:var(--soft)}
+.tag{color:var(--indigo)}
+h2{font-weight:380;letter-spacing:-.04em;font-size:clamp(25px,2.1vw,36px);line-height:1.15}
+#note{color:#454549;max-width:66ch;font-size:clamp(15px,1.22vw,18px);margin-top:9px;line-height:1.55}
+.row{padding:0 0 15px;border-bottom:1px solid var(--line)}
+.row h2{font-size:22px;letter-spacing:-.03em;font-weight:480}
+.count,footer{color:var(--soft)}
+aside{display:flex;flex-direction:column;position:relative;min-height:0}
+#list{height:0;flex:1 1 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdccd2 transparent}
+.shot{width:100%;display:grid;grid-template-columns:auto 28% minmax(0,1fr);align-items:center;gap:12px;padding:12px 12px 12px 9px;position:relative;text-align:left;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.shot:hover{background:#f4f4f4}
+.shot:focus-visible{outline-offset:-3px}
+.shot[aria-current=true]{background:#f1f0fc;border-left-color:var(--indigo);color:var(--indigo)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.shot strong{font-size:15px;font-weight:520;letter-spacing:-.015em;line-height:1.3;display:block}
+.shot time{display:block;margin-top:5px;color:var(--soft);font-size:11px;white-space:nowrap}
+.shot .mono{color:var(--soft)}
+.shot[aria-current=true] .mono{color:var(--indigo)}
+footer{padding:18px 0 24px;border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:960px){
+  main{grid-template-columns:1fr;gap:28px;padding-top:20px}
+  #list{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;max-height:50vh;flex:auto;overscroll-behavior:auto}
+  .shot{padding-block:10px;gap:10px}
+  .film img{width:104px}
+  .film{gap:12px}
+  h1{font-size:23px}
+}
+@media(max-width:680px){
+  header{padding:17px 0;flex-wrap:wrap;gap:12px}
+  .links{font-size:13px;gap:13px}
+  #list{grid-template-columns:1fr;max-height:50svh}
+  .transport{padding:10px;gap:8px}
+  .tools button{min-height:39px;padding-inline:10px}
+  .skip{display:none}
+  #position{font-size:12px}
+  .shot{grid-template-columns:auto 26% minmax(0,1fr)}
+  .shot time{font-size:11px}
+  footer{gap:8px}
+}
+@media(max-width:430px){
+  .film{width:100%}
+  .details{flex-wrap:wrap}
+  #duration,.tag{font-size:11px}
+  #loop{margin-right:0}
+  .tools button{padding-inline:8px}
+  #position{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="film"><img src="../edit/overlay/brand/fluid-lockup.svg" alt="Fluid"><h1>Sandbox</h1></div>
+  <nav class="links" aria-label="Local downloads"><a href="fluid-sandbox-720p.mp4" download>Film · 720p</a><a href="fluid-sandbox.srt" download>Captions · SRT</a></nav>
+</header>
+<main>
+  <section aria-label="Launch film">
+    <div class="frame">
+      <video id="film" controls playsinline preload="auto" poster="frames/01-hook.jpg" aria-label="Fluid Sandbox launch film with on-screen captions" src="fluid-sandbox-720p.mp4"></video>
+      <p id="error" hidden>Keep the MP4 in the same folder as this page. You can also <a href="fluid-sandbox-720p.mp4">open the film directly</a>.</p>
+    </div>
+    <div class="transport">
+      <span id="position" aria-label="Playback timecode"></span>
+      <div class="tools">
+        <button type="button" id="loop" aria-pressed="false" title="Repeat the current scene">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 10V8a3 3 0 0 1 3-3h12m-3-3 3 3-3 3m4 2v2a3 3 0 0 1-3 3H3m3 3-3-3 3-3"/></svg>Loop scene
+        </button>
+        <button type="button" id="prev" aria-label="Previous scene" title="Previous scene">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></svg><span class="skip">Previous</span>
+        </button>
+        <button type="button" id="next" aria-label="Next scene" title="Next scene">
+          <span class="skip">Next</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="details"><span id="tag" class="tag"></span><span id="duration"></span></div>
+    <h2 id="name" aria-live="polite"></h2>
+    <p id="note"></p>
+    <noscript>Enable JavaScript for scene navigation. The film also plays with the controls above.</noscript>
+  </section>
+  <aside aria-labelledby="chapters">
+    <div class="row"><h2 id="chapters">Scene index</h2><span class="count">14 scenes · 01:42</span></div>
+    <div id="list"></div>
+  </aside>
+</main>
+<footer><span>Launch film &nbsp; / &nbsp; 16 Dec 2026</span><span>24 fps &nbsp; / &nbsp; MM:SS:FF &nbsp; / &nbsp; Out points are exclusive</span></footer>
+<script>
+'use strict';
+// Cut points from edit/tools/scenes.mjs. The first frame on or after each cue belongs to that scene.
+const fps = 24, total = 2452;
+const shots = [
+  ['hook', 0, 'Opening lockup', 'Presenter', 'Set the white Fluid lockup to the left of the presenter and “Sandbox” to the right. Bring in the two sides 0.14 seconds apart. Keep the name and role low on the left.'],
+  ['what', 9.530275, 'Building the machine', '3D animation', 'Assemble the computer on the indigo grid. Lift a wireframe copy on “snapshotable,” then follow the GPU into its slot. Leave the bottom of the frame clear for captions.'],
+  ['r1', 19.218205, 'Pause mid-run', 'Presenter', 'Set “Pause” in 230 px Geist on the left at 1080p. Bring in “mid-run” on the right 0.35 seconds later. Let both words rise 26 px and settle before the cut.'],
+  ['fig-pause', 23.60084, 'Pause and resume', '3D animation', 'Freeze the arm and its progress bar together. Let the fans spin down as the room darkens. On “resume,” start the arm from the exact pose it held.'],
+  ['r2', 35.826085, 'Never expires', 'Presenter', 'Hold the presenter’s eye line steady. Place “Never” and “expires” on either side of his face, with a soft shadow to keep the letters clear against the office.'],
+  ['fig-uptime', 39.0833, 'Through the night', '3D animation', 'Use two matching robot arms and a shared day–night cycle. After the first day, let the left arm go dark while the right one keeps stacking blocks.'],
+  ['r3', 46.436675, 'Fork a running sandbox', 'Presenter', 'Give “Fork” the most space. Stack “a running” above “sandbox” on the right and hold the last word back by a quarter second.'],
+  ['fig-fork', 49.665985, 'One arm, many branches', '3D animation', 'Pause on the successful grasp. Pull the camera back from one arm to nine, then 25. Keep the poses identical until the pulse, then let the movements diverge.'],
+  ['r4', 64.0417, 'VM time machine', 'Presenter', 'Anchor the large “VM” to the left. Stack “time” and “machine” at the same size on the right, revealing them 0.2 seconds apart.'],
+  ['fig-time', 66.96586, 'Rewinding a snapshot', '3D animation', 'Drop a small picture onto the timeline at each save. After the tower falls, run the motion backward through those exact poses and draw the new branch.'],
+  ['price-head', 78.7083, 'T4 sandboxes', 'Presenter', 'Emphasize the model with a large “T4” on the left. Delay “sandboxes” by 0.45 seconds and cut to the machine as the price is spoken.'],
+  ['fig-price', 81.2917, 'Inside the price', '3D animation', 'Keep the price fixed on the right. Pull each component out as the presenter names it, using a fine dotted line for the label. Return the parts together.'],
+  ['outro', 90.25, 'The command', 'Presenter', 'Use Geist Mono for the address and typed command. Clear the command strip before the sign-off so the last words stay with the presenter.'],
+  ['end', 98.167, 'Closing lockup', 'End card', 'On indigo, bring in the white lockup, the line of copy and the lilac URL at 0.10, 0.32 and 0.50 seconds. Keep the moving cells on the right, clear of the words.']
+].map(([id, cue, title, type, note]) => ({id, first: Math.ceil(cue * fps - 1e-6), title, type, note}));
+shots.forEach((s,i) => {s.end = shots[i+1]?.first ?? total;});
+const $ = id => document.getElementById(id);
+const film = $('film'), list = $('list'), loop = $('loop');
+const two = n => String(n).padStart(2,'0');
+const tc = n => [Math.floor(n / (60 * fps)), Math.floor(n / fps) % 60, n % fps].map(two).join(':');
+const frameAt = t => Math.min(total-1, Math.max(0, Math.floor(t * fps + 1e-5)));
+let current = -1, repeat = false;
+const rows = shots.map((s,i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'shot';
+  b.title = 'Play ' + s.title + ' (' + s.id + ')';
+  b.innerHTML = '<span class="mono">' + two(i+1) + '</span><img width="160" height="90" alt="" src="frames/' + two(i+1) + '-' + s.id + '.jpg"><span><strong>' + s.title + '</strong><time>' + tc(s.first) + ' – ' + tc(s.end) + '</time></span>';
+  b.addEventListener('click', () => jump(i));
+  list.append(b);
+  return b;
+});
+function select(i) {
+  if (i === current) return;
+  if (current >= 0) rows[current].removeAttribute('aria-current');
+  current = i;
+  const s = shots[i], row = rows[i];
+  row.setAttribute('aria-current','true');
+  $('name').textContent = s.title;
+  $('note').textContent = s.note;
+  $('tag').textContent = two(i+1) + ' / ' + s.type + ' / ' + s.id;
+  $('duration').textContent = tc(s.first) + ' – ' + tc(s.end);
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === shots.length-1;
+  const outer = list.getBoundingClientRect(), inner = row.getBoundingClientRect();
+  if (inner.top < outer.top || inner.bottom > outer.bottom) list.scrollTop += inner.top - outer.top - (outer.height - inner.height) / 2;
+}
+function jump(i) {
+  if (!shots[i]) return;
+  select(i);
+  film.currentTime = (shots[i].first + 0.05) / fps;
+  $('position').textContent = tc(shots[i].first);
+  film.play().catch(e => { if (e.name === 'NotSupportedError') $('error').hidden = false; });
+}
+function sync() {
+  const f = frameAt(film.currentTime);
+  $('position').textContent = tc(f);
+  if (film.seeking) return;
+  const s = shots[current];
+  if (repeat && (f >= s.end || f < s.first || film.ended)) {
+    if (!film.paused || film.ended) jump(current);
+    else film.currentTime = (s.first + 0.05) / fps;
+    return;
+  }
+  if (f >= s.end || f < s.first) select(shots.findIndex(x => f >= x.first && f < x.end));
+}
+let tick;
+function watch() {
+  cancelAnimationFrame(tick);
+  sync();
+  if (!film.paused) tick = requestAnimationFrame(watch);
+}
+$('prev').onclick = () => jump(current-1);
+$('next').onclick = () => jump(current+1);
+loop.onclick = () => {
+  repeat = !repeat;
+  loop.setAttribute('aria-pressed', String(repeat));
+  if (repeat && (film.paused || film.ended)) jump(current);
+};
+film.addEventListener('play',watch);
+for (const event of ['pause','seeked','timeupdate','ended']) film.addEventListener(event,sync);
+film.addEventListener('error', () => { $('error').hidden = false; });
+select(0);
+sync();
+if (film.error) $('error').hidden = false;
+</script>
+</body>
+</html>

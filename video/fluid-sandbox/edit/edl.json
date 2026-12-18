@@ -1,0 +1,227 @@
+{
+  "_readme": [
+    "Edit decision list for the Fluid Sandbox launch video. Times are seconds inside each take.",
+    "Change a take / in / out here and re-run:  python3 edit/build.py cut timeline preview",
+    "Every segment uses cam 2, the frontal camera he looks into. He is only shown while his eyes are on it;",
+    "the rest of each segment plays under a full-screen animation (overlay/scenes.js decides where), and every",
+    "splice between takes sits under an animation too. in/out are snapped to whole frames (24 fps).",
+    "'covered' lists the stretches of a segment (take seconds) that are always under an animation. Only there",
+    "does build.py shorten long pauses (see 'pacing'): the picture jumps, but nobody sees it.",
+    "The pricing passage: after 'T4 sandbox' he stalls for 0.8 s and restarts with the word 'With'. price-a ends",
+    "in that silence and price-b starts between 'With' and '$1', so the line runs 'T4 sandbox. $1 per hour'."
+  ],
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "audio": {
+    "file": "Advanced/mic1.wav",
+    "_sync_note": "How far mic1.wav runs ahead of the picture in each take (negative: behind), measured against the audio the recorder muxed into Cam 1.mp4.",
+    "sync_delay_default": 0.031,
+    "sync_delay": {
+      "2026-12-15_2023": 0.022,
+      "2026-12-15_2030_2": -0.047
+    },
+    "edge_fade": 0.012,
+    "target_lufs": -16,
+    "true_peak_ceiling_db": -1.5,
+    "_limiter_note": "Remove the limiter entry to go back to plain gain only (about -23 LUFS, no peaks touched).",
+    "limiter": {
+      "attack_ms": 5,
+      "release_ms": 50
+    }
+  },
+  "music": {
+    "_note": "Bed under the voice. Remove the file (or this block) for voice only. Levels are LU relative to the voice.",
+    "_source": "Cat Walk by Arulo, mixkit.co/free-stock-music (item 371), Mixkit Stock Music Free License",
+    "file": "music/cat-walk_arulo_mixkit-371.mp3",
+    "start_sec": 0,
+    "delay_sec": 1.3,
+    "_delay_note": "Seconds of silence before the track starts: it enters as he says 'today'.",
+    "even_out": true,
+    "_even_out_note": "A slow 2:1 leveller: the track's quiet intro and loud drops are 12 LU apart as recorded, about 5 LU after.",
+    "under_voice_lu": -18,
+    "end_card_lu": -2,
+    "fade_in_sec": 0.8,
+    "fade_out_sec": 2.2,
+    "bpm": 130.06,
+    "first_beat_sec": 0.157,
+    "_beat_note": "Measured from the track. Cuts are placed on the nearest beat or half-beat that is safe for the picture."
+  },
+  "end_card_sec": 4.0,
+  "segments": [
+    {
+      "id": "hook",
+      "take": "2026-12-15_2021_2",
+      "cam": 2,
+      "in": 1.4,
+      "out": 18.77,
+      "says": "Hey, today we're launching Fluid Sandbox, the most affordable, efficient, and powerful GPU sandbox on the market for just $1 per hour. A Fluid Sandbox is a fully snapshotable virtual computer with a GPU and full root SSH access.",
+      "covered": [
+        [11.2, 18.77]
+      ],
+      "face": {
+        "eyes": [918.3, 436.9],
+        "skin_luma": 161.6
+      }
+    },
+    {
+      "id": "reasons-1",
+      "take": "2026-12-15_2023",
+      "cam": 2,
+      "in": 4.88,
+      "out": 31.5,
+      "says": "So here are four reasons to care. First, you can pause the machine mid-run and stop paying for the GPU that you're not using. Our GPU snapshotting saves the state, so if you're halfway through a run and you're done for the night, just pause it, come back whenever you want, hit resume, and your program pick up right where you left it. Second, your sandbox doesn't expire.",
+      "covered": [
+        [4.88, 8.2],
+        [13.0, 28.05]
+      ],
+      "face": {
+        "eyes": [915.5, 420.5],
+        "skin_luma": 179.2
+      }
+    },
+    {
+      "id": "reasons-2-3",
+      "take": "2026-12-15_2024",
+      "cam": 2,
+      "in": 33.53,
+      "out": 63.83,
+      "says": "If you want to run it for a week, run it for a week. If you want to host your app on it, leave it running and we don't do the 24 hour caps. Third, you can fork a running sandbox. This is really cool for simulation, when you finally hit the conditions you care about and now you want to test a bunch of different scenarios, fork it right there into as many sandboxes as you want. Every one of them start from the exact same point.",
+      "covered": [
+        [33.53, 43.78],
+        [47.25, 63.83]
+      ],
+      "face": {
+        "eyes": [920.1, 429.3],
+        "skin_luma": 170.5
+      }
+    },
+    {
+      "id": "reason-4",
+      "take": "2026-12-15_2024",
+      "cam": 2,
+      "in": 83.96,
+      "out": 101.67,
+      "says": "Last but not least, VM time machine. Take a snapshot before you try something risky. Take another few steps later, you can always roll back to whichever one you want. It's like Git, but for your machine's memory, including the GPU state.",
+      "covered": [
+        [86.95, 101.67]
+      ],
+      "face": {
+        "eyes": [910.9, 448.0],
+        "skin_luma": 153.6
+      }
+    },
+    {
+      "id": "price-a",
+      "take": "2026-12-15_2024",
+      "cam": 2,
+      "in": 116.04,
+      "out": 118.63,
+      "says": "We're launching with T4 sandbox.",
+      "face": {
+        "eyes": [923.5, 427.2],
+        "skin_luma": 175.4
+      }
+    },
+    {
+      "id": "price-b",
+      "take": "2026-12-15_2024",
+      "cam": 2,
+      "in": 119.29,
+      "out": 129.75,
+      "says": "$1 per hour for the whole VM machine. This includes the GPU, CPU, RAM, and disk. No added charge before checkout.",
+      "covered": [
+        [119.29, 129.75]
+      ],
+      "face": {
+        "eyes": [923.5, 427.2],
+        "skin_luma": 175.4
+      }
+    },
+    {
+      "id": "outro",
+      "take": "2026-12-15_2030_2",
+      "cam": 2,
+      "in": 0.62,
+      "out": 8.56,
+      "says": "Try it out today at fluid.sh. Copy the command and give it to your agent, and we're excited to see what you're going to build with it.",
+      "face": {
+        "eyes": [914.6, 433.4],
+        "skin_luma": 159.0
+      }
+    }
+  ],
+  "pacing": {
+    "_note": [
+      "Pauses are measured on the mic: the time between the end of one word and the start of the next.",
+      "Under an animation, a pause longer than max_pause is shortened to sentence_pause (after . ? !),",
+      "comma_pause (after a comma) or phrase_pause (no punctuation). Speech is never sped up.",
+      "At a splice between segments the gap is trimmed to section_pause, on the covered side(s) only.",
+      "Before a word in 'markers' (the start of each numbered reason) the pause is marker_pause instead, so the",
+      "four reasons are set apart by the same beat of silence. The splice before 'Last but not least' cannot be",
+      "lengthened by the build, only trimmed: its length comes from reasons-2-3's out and reason-4's in.",
+      "min_* are the least room a join may leave; the build stops if a join is tighter."
+    ],
+    "max_pause": 0.45,
+    "sentence_pause": 0.4,
+    "comma_pause": 0.27,
+    "phrase_pause": 0.22,
+    "section_pause": 0.46,
+    "marker_pause": 0.7,
+    "markers": ["First", "Second", "Third", "Last"],
+    "_marker_trim_note": "Whole frames taken off one marker's pause, so the cuts after it land on the music's beat.",
+    "marker_trim_frames": {"First": 1, "Third": 1},
+    "min_sentence": 0.4,
+    "min_comma": 0.22,
+    "tail_keep": 0.14,
+    "lead_keep": 0.08,
+    "speech_db_above_floor": 20,
+    "edge_frames": 2
+  },
+  "look": {
+    "_note": [
+      "Levelling, framing and grade of the camera picture (edit/look.py explains how each is applied).",
+      "The camera did not move between takes; it was rolled 2.57 degrees (measured on the pillar, the pole,",
+      "the window frames: verticals lean -1.3 to -3.1 degrees left to right, horizontals slope +2.3 to +3.0)",
+      "and its downward pitch makes verticals converge by 1.69 degrees per 1000 px of width.",
+      "zoom is the enlargement needed to hide the corners the turn exposes (least possible: 1.112).",
+      "eyes_at is where the midpoint between his eyes sits in the finished frame, in every segment;",
+      "each segment's 'face' gives where it was in the camera picture, and how bright his skin was (8-bit luma)."
+    ],
+    "roll_deg": 2.57,
+    "keystone_deg_per_1000px": -1.69,
+    "zoom": 1.115,
+    "eyes_at": [924, 416],
+    "grade": {
+      "_note": [
+        "white_balance: linear gains R G B (the walls and his skin read yellow-orange as shot).",
+        "shoulder_from: where highlights start rolling off (the camera clips red on his forehead otherwise).",
+        "contrast / saturation / orange_trim: small, see look.py. room_*: the room behind him, relative to him.",
+        "skin_target + even_face: each segment's exposure is trimmed by even_face of the way towards the",
+        "same skin brightness. take_stops: the last take was shot a little darker (walls 158 vs 165).",
+        "mask: the soft oval around him, offsets and radii in px relative to eyes_at; inner/outer are the",
+        "fractions of the radii where the blend starts and ends."
+      ],
+      "white_balance": [0.95, 1.0, 1.15],
+      "shoulder_from": 0.72,
+      "contrast": 0.1,
+      "saturation": 0.94,
+      "orange_trim": 0.12,
+      "room_stops": -0.28,
+      "room_saturation": 0.92,
+      "skin_target": 168,
+      "even_face": 0.8,
+      "take_stops": {
+        "2026-12-15_2030_2": 0.16
+      },
+      "mask": {
+        "dx": 0,
+        "dy": 150,
+        "rx": 520,
+        "ry": 560,
+        "inner": 0.55,
+        "outer": 1.5
+      }
+    }
+  }
+}

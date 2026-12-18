@@ -1,0 +1,11 @@
+{
+  "source_lufs": -37.0,
+  "source_true_peak_db": -18.4,
+  "source_loudness_range_lu": 5.0,
+  "mode": "gain + limiter",
+  "gain_db": 21.1,
+  "peaks_reduced_by_up_to_db": 4.2,
+  "result_lufs": -16.0,
+  "result_true_peak_db": -1.6,
+  "result_loudness_range_lu": 4.9
+}
