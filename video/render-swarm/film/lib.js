@@ -19,17 +19,18 @@ const prog = (t, a, d = 0.6, ease = 'outQuint') => EASE[ease](clamp01((t - a) / 
 // Nothing shakes or flashes on a beat: the beats only say when a thing begins.
 const FPS = 24, BEAT = 1 / 3;
 const T = {
-  title: 0.09, t2: 1.42, t3: 2.09,                       // Fluid Sandboxes / are now / full GPU desktops.
-  desk: 4.42,                                            // the real desktop
-  give: 7.42, g2: 8.09, g3: 8.76, g4: 9.42,              // Give your agent swarms / GPU sandboxes / to render videos / N× faster.
-  job: 10.76, one: 12.09,                                // the render on one desktop; the band stops
+  title: 0.09, t2: 0.75, t3: 1.42,                       // FLUID SANDBOXES / ARE NOW / FULL GPU DESKTOPS.
+  desk: 3.42,                                            // the real desktop
+  give: 6.09,                                            // GIVE YOUR / AGENT SWARMS / GPU SANDBOXES: one frame
+  fast: 8.76,                                            // TO RENDER VIDEOS / N× FASTER: a frame of its own, held
+  job: 11.42,                                            // the render on one desktop; the band has stopped
   fork: 13.42, copies: 14.75,                            // fork(): one screen becomes nine
   wall: 15.42, zoom1: 16.09, back1: 17.42, zoom2: 18.75, back2: 20.09, wallEnd: 22.3,
   play: 22.75,                                           // the band is back: the joined video
-  race: 25.42, faster: 27.42, cost: 28.09,               // the same video, a laptop against the swarm
+  race: 25.42, faster: 27.42,                            // your laptop against Fluid Sandboxes
   outro: 29.09, terms: 29.76, lockup: 32.09, stop: 34.5,
 };
-const CUTS = [T.desk, T.give, T.job, T.play, T.race, T.outro];
+const CUTS = [T.desk, T.give, T.fast, T.job, T.play, T.race, T.outro];
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
 // ---- the story: every number on screen comes from here, and these come from the measured take ------------------
@@ -41,13 +42,13 @@ const STORY = {
   sandboxes: K.tiles.length,
   usdPerHour: K.usd_per_hour,
   line1: 'Fluid Sandboxes', line2: 'are now', line3: 'full GPU desktops.',
-  give1: 'Give your agent swarms', give2: 'GPU sandboxes',
+  give: ['Give your', 'agent swarms', 'GPU sandboxes'],
+  fast1: 'to render videos',
   terms: ['training', 'inference', 'fine-tuning', 'rendering', 'robotics', 'simulations'],
-  url: 'fluid.sh',
+  price: '$1 per GPU hour on T4',
 };
 STORY.speedup = Math.round(STORY.laptopS / STORY.swarmS);
-STORY.give3 = 'to render videos';
-STORY.give4 = `${STORY.speedup}× faster.`;
+STORY.fast2 = `${STORY.speedup}× faster`;
 /** What the sandboxes have cost at second s of the run: each is charged by the second while it runs. */
 const costAt = (s) => K.tiles.reduce((sum, x) => sum + Math.max(0, Math.min(s, x.done_at_s) - x.billed_from_s), 0) * STORY.usdPerHour / 3600;
 STORY.usd = costAt(1e9);

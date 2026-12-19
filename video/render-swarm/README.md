@@ -2,17 +2,21 @@
 
 [All assets](../../) · [Brand guide](../../brand/) · [The Sandbox film's style guide](../fluid-sandbox/)
 
-**Draft 3** &nbsp; 19 December 2026 &nbsp; / &nbsp; 34.5 s &nbsp; / &nbsp; 1920 × 1080 &nbsp; / &nbsp; 24 fps &nbsp; / &nbsp; no voice, music only
+**Draft 4** &nbsp; 19 December 2026 &nbsp; / &nbsp; 34.5 s &nbsp; / &nbsp; 1920 × 1080 &nbsp; / &nbsp; 24 fps &nbsp; / &nbsp; no voice, music only
 
-A launch film for desktops in Fluid Sandboxes. Light type on the indigo sheet, then real footage: a Fluid desktop running Blender, forked into eight, nine windows rendering one flight over Yosemite Valley, the frames joined; then the same video on a laptop against the swarm, drawn as fluid.sh draws a race; then what else the sandboxes are for. Drafts 1 and 2 are in this folder's history.
+A launch film for desktops in Fluid Sandboxes. Ad type on the indigo sheet (capitals, each line as wide as the frame, everything centred), then real footage: a Fluid desktop running Blender, forked into eight, nine windows rendering one flight over Yosemite Valley, the frames joined; then your laptop against Fluid Sandboxes as two bars that grow together; then what else the sandboxes are for, and the price. Earlier drafts are in this folder's history.
 
-## What changed from draft 2 (the owner's notes)
+## The owner's notes so far, and what the film does with them
 
-- **Nothing shakes or flashes.** Lines rise out of their own edge, screens glide, scenes change behind a stepped wipe.
-- **A nature scene, not the classroom.** Yosemite Valley at sunrise, built on real ground (below).
-- **Numbers as fluid.sh sets them:** light figures, a number above its small label, hairlines, pill labels; the comparison is the site's race (white paper, grey ink, the indigo accent).
-- **The order he asked for:** "Give your agent swarms GPU sandboxes to render videos N× faster", the fork and the parallel render, a separate time comparison, then "Fluid Sandboxes for training, inference, fine-tuning, rendering, robotics, simulations".
-- **Music with no credit and no fee** ([music/CREDIT.md](music/CREDIT.md)).
+- **Nothing shakes or flashes.** A thing appears, by a rise out of its own edge or a fade, and then holds still. Screens do not drift. Scenes change behind a stepped wipe.
+- **Ad type.** Capitals at weight 800, each line set as wide as the block, everything centred. "Give your agent swarms GPU sandboxes" is one frame; "To render videos N× faster" is a frame of its own, held about two seconds.
+- **Square tags, no pills,** as fluid.sh's buttons are square; they only fade.
+- **A nature scene:** Yosemite Valley at sunrise on real ground (below). No frame shows the desktop's wallpaper.
+- **No numbers over the fork and the wall.** One bar under the wall: the time at its left end, the frames at its right.
+- **The comparison is a graph and nothing else:** "Your laptop" and "Fluid Sandboxes", two bars from one floor that start together and climb at one speed, so their heights are the two times; "N× faster" very large. No cost.
+- **The close:** the Fluid lockup in place of the word, "Sandboxes for", and the changing word large in a white block; then the lockup and "$1 per GPU hour on T4".
+- **Music with no credit and no fee** ([music/CREDIT.md](music/CREDIT.md)); he likes the track.
+- **17×, as measured against the laptop's GPU:** his choice over the larger CPU figure.
 
 ## What is real
 
@@ -25,10 +29,9 @@ Every picture of a desktop is a screen recording of one run on Fluid's developme
 | fork() | `POST /v1/sandboxes/{id}/fork` with `count` 8 | Answered in 1.98 s; all nine rendering within 40 s of the ask |
 | The wall | The nine desktops' own recordings as a time-lapse; each tile's count and finish time are its own | 16 frames each, 12.0 s a frame on a T4 |
 | 3 min 59 s | The fork asked to the last of the 144 frames written | 239.1 s |
-| $0.56 | 2,020 sandbox seconds at the T4 sandbox's price, $1.00 an hour by the second | |
 | The laptop | The same file on a MacBook Pro (M5). On its GPU: 28.7 s a frame, 1 h 09 min for the video. On its CPU: 83.4 s a frame, 3 h 20 min | From four frames each; the laptop did not render all 144 |
 
-**Which laptop figure the film states is one line** (`raw/laptop.json` of the take, then `python3 assets.py`): against the laptop's GPU the swarm is 17 times faster; against its CPU, 50 times. This draft states the GPU's.
+**Which laptop figure the film states is one line** (`raw/laptop.json` of the take, then `python3 assets.py`): against the laptop's GPU the swarm is 17 times faster; against its CPU, 50 times. The film states the GPU's, the owner's choice. The run cost 0.56 USD (2,020 sandbox seconds at 1.00 USD an hour); the film does not say so.
 
 The run's record: `fluid-research/sandbox/2026-12-19_film-take-2`. One thing found on the way: a fog whose density comes from a noise texture made Cycles end renders on the sandboxes' T4s with a GPU fault (5 of 8 desktops in a first attempt); the scene uses fog of one density, with which 400 frames rendered with no fault.
 
@@ -38,15 +41,16 @@ The music is the last 32 seconds of a 180 BPM swing track; every scene begins on
 
 | Seconds | Scene |
 |:---|:---|
-| 0.0–4.4 | **Fluid Sandboxes / are now / full GPU desktops.** |
-| 4.4–7.4 | The real desktop, Blender open on the valley. *A real Linux desktop. One NVIDIA T4. Running in 2.2 s.* |
-| 7.4–10.8 | **Give your agent swarms / GPU sandboxes / to render videos / N× faster.** |
-| 10.8–13.4 | One desktop renders frame 1 in Blender's window, at its own speed. *1 desktop, 12 s a frame, 144 frames.* |
+| 0.0–3.4 | **FLUID SANDBOXES / ARE NOW / FULL GPU DESKTOPS.** |
+| 3.4–6.1 | The real desktop, Blender open on the valley; three square tags under it. |
+| 6.1–8.8 | **GIVE YOUR / AGENT SWARMS / GPU SANDBOXES** |
+| 8.8–11.4 | **TO RENDER VIDEOS / N× FASTER**, held. |
+| 11.4–13.4 | One desktop renders frame 1 in Blender's window, at its own speed. |
 | 13.4–15.4 | `fork()`: the one screen becomes nine. |
-| 15.4–22.7 | Nine sandboxes render it in parallel: a clock, a frame count and the cost; the frame goes into two windows and back. |
+| 15.4–22.7 | Nine sandboxes render it in parallel; one bar counts the time and the frames; the frame goes into two windows and back. |
 | 22.7–25.4 | The joined video plays; a strip shows whose frames are on screen. |
-| 25.4–29.1 | The race: a laptop against nine sandboxes on one clock, then **N× faster**, the two times, the cost. |
-| 29.1–34.5 | **Fluid Sandboxes for** training, inference, fine-tuning, rendering, robotics, simulations; then the lockup. |
+| 25.4–29.1 | Your laptop against Fluid Sandboxes: two bars, then **N× FASTER**. |
+| 29.1–34.5 | The lockup and **SANDBOXES FOR** training, inference, fine-tuning, rendering, robotics, simulations; then the lockup and **$1 PER GPU HOUR ON T4**. |
 
 ## A voice, if one is added
 
