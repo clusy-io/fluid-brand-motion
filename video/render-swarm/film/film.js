@@ -1,342 +1,310 @@
-// Fluid desktops: fork and swarm. A 30 second film in the Sandbox film's world (same kit, same floor,
-// same type). One prompt; an agent builds a scene in Blender on a GPU desktop; one sandbox renders it
-// slowly; the desktop is snapshotted and forked into a wall of sixteen; the swarm renders; the film is done.
-//
-// Everything on screen is a pure function of the time passed to renderAt(t), cut on the music (lib.js).
+// Fluid Sandboxes: full GPU desktops, and a swarm of them rendering one job. A launch film, no voice.
+// Big type on the indigo ground, then real footage: a Fluid desktop running Blender, forked into eight, nine
+// windows rendering one animation, the frames joined, the time and the price. Every picture of a desktop is a
+// recording of the measured take (take.js, made by assets.py); every number comes from STORY (lib.js).
+// The whole film is a function of the time passed to renderAt(t); it returns a promise that settles when every
+// picture that time needs has been drawn.
 
-import { THREE, W, H, COL, machine, monitor, box, at, mesh, surface, faceMat } from '/fluid-sandbox/edit/overlay/kit3d.js';
-import { world, camTrack, el, place, project, fly, pulseRing } from '/fluid-sandbox/edit/overlay/figs/common.js';
-import { path } from '/fluid-sandbox/edit/overlay/kit3d.js';
-import { drawArt, frameImage, buildingAt, BUILDINGS, FRAMES } from './art.js';
+const W = 1920, H = 1080;
+const stage = document.getElementById('stage'), world = document.getElementById('world');
+const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
+document.body.classList.toggle('render', RENDER);
+const A = '/render-swarm/out/assets';
 
-const mode = new URLSearchParams(location.search).get('mode') || 'preview';
-const stage = document.getElementById('stage'), front = document.getElementById('front'), glCanvas = document.getElementById('gl');
-const flat = document.getElementById('flat'), fc = flat.getContext('2d');
-const T = Object.fromEntries(Object.entries(CUTS).map(([k, b]) => [k, beat(b)]));
-const N = STORY.copies, PER = STORY.frames / N;
-
-const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(window.devicePixelRatio || 1);
-renderer.setSize(W, H, false);
-renderer.setClearColor(COL.ground, 1);
-
-// ---- the world: one desktop, then a wall of them ------------------------------------------------------
-const SX = 15, SZ = 11.5, WALL = [SX * 1.5 - SX, 0, SZ * 1.5 - SZ];            // tile pitch; the wall's centre (the first desktop is tile 1,1)
-const w = world(renderer, { floor: 150, shadow: 52, map: 4096, hazeFar: 5.2 });
-w.lamp.key.position.x += WALL[0]; w.lamp.key.position.z += WALL[2]; w.lamp.key.target.position.set(WALL[0], 0, WALL[2]);
-
-const MX = -4.1, DX = 3.3;                                                       // machine and monitor, inside a tile
-const hero = machine(); at(hero.root, MX, 0, 0); w.scene.add(hero.root);
-const heroMon = monitor(1280, 760); at(heroMon.root, DX, 0, 0.3); heroMon.root.rotation.y = -0.1; w.scene.add(heroMon.root);
-const plate = () => at(box(13.4, 0.02, 9.2, { wire: true, op: 0.7, lw: 2 }), -0.4, 0.01, 0);
-const glowPlate = () => at(box(13.8, 0.02, 9.6, { wire: true, edge: COL.lilac, lw: 3.4 }), -0.4, 0.02, 0);
-const heroPlate = plate(), heroGlow = glowPlate(); w.scene.add(heroPlate, heroGlow);
-
-/** A copy: the same silhouette as the machine (a dark tower with its lit GPU) and its own screen. */
-function copy() {
-  const g = new THREE.Group(), led = surface(COL.lilac, { glow: 2.2, rough: 0.35 });
-  const tower = new THREE.Group();
-  tower.add(at(box(4.76, 4.7, 2.0, { face: COL.faceDeep }), 0, 2.47, 0), at(box(3.7, 1.3, 0.4, { r: 0.07 }), -0.15, 1.84, 0.82));
-  tower.add(at(mesh(new THREE.BoxGeometry(2.3, 0.05, 0.05), led, false), -0.5, 2.5, 1.0));
-  for (const x of [-1.2, 0.9]) { const r = mesh(new THREE.TorusGeometry(0.5, 0.03, 10, 40), led, false); tower.add(at(r, x, 1.84, 1.04)); }
-  tower.add(at(box(0.03, 4.3, 0.1, { face: COL.lilac, glow: 0.25 }), 2.385, 2.47, 0.82));
-  g.add(at(tower, MX, 0, 0));
-  const mon = monitor(640, 380); at(mon.root, DX, 0, 0.3); mon.root.rotation.y = -0.1; g.add(mon.root);
-  const glow = glowPlate(); g.add(plate(), glow);
-  return { g, mon, glow, led };
+// ---- pictures ------------------------------------------------------------------------------------------------
+const cache = new Map();
+function bitmap(url) {
+  if (cache.has(url)) { const v = cache.get(url); cache.delete(url); cache.set(url, v); return v; }
+  const p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.blob(); }).then((b) => createImageBitmap(b));
+  cache.set(url, p);
+  if (cache.size > 90) { const first = cache.keys().next().value; cache.get(first).then((b) => b.close && b.close()).catch(() => {}); cache.delete(first); }
+  return p;
 }
-// tiles: index 0 is the first desktop (tile 1,1); wave 1 completes the 2 x 2 around it; wave 2 the rest
-const tiles = [];
-for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tiles.push({ i, j, wave: i === 1 && j === 1 ? 0 : (i === 1 || i === 2) && (j === 1 || j === 2) ? 1 : 2 });
-tiles.sort((a, b) => a.wave - b.wave || Math.hypot(a.i - 1, a.j - 1) - Math.hypot(b.i - 1, b.j - 1));
-tiles.forEach((tl, k) => { tl.k = k; tl.x = (tl.i - 1) * SX; tl.z = (tl.j - 1) * SZ; if (k) { Object.assign(tl, copy()); w.scene.add(tl.g); } });
-const ring = pulseRing(w.scene, THREE, path, COL.white);
-
-// ---- what a screen shows ---------------------------------------------------------------------------------
-// One function draws every screen: Blender's window with the scene in it. st: { mode, p, frame, k, range }.
-const BUCKET = [8, 5];
-function drawScreen(c, cw, ch, st) {
-  const u = ch / 760, top = 54 * u, left = 60 * u, right = st.mode === 'build' ? 250 * u : 0, bottom = 70 * u;
-  c.fillStyle = '#0d0a2e'; c.fillRect(0, 0, cw, ch);
-  if (st.mode === 'boot') {
-    c.fillStyle = '#9d9cf1'; c.font = `500 ${34 * u}px "Geist Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('Fluid Sandbox  ·  desktop', cw / 2, ch / 2 - 10 * u);
-    c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(cw * 0.3, ch * 0.6, cw * 0.4, 6 * u); c.fillStyle = '#fff'; c.fillRect(cw * 0.3, ch * 0.6, cw * 0.4 * clamp01(st.p), 6 * u);
-    return;
-  }
-  // window chrome
-  c.fillStyle = '#150c4a'; c.fillRect(0, 0, cw, top); c.fillRect(0, top, left, ch - top); c.fillRect(0, ch - bottom, cw, bottom);
-  if (right) c.fillRect(cw - right, top, right, ch - top - bottom);
-  for (let i = 0; i < 3; i++) { c.fillStyle = i ? 'rgba(157,156,241,0.6)' : '#fff'; c.beginPath(); c.arc((26 + i * 26) * u, top / 2, 7 * u, 0, 7); c.fill(); }
-  c.fillStyle = '#fff'; c.font = `500 ${24 * u}px "Geist Mono", monospace`; c.textAlign = 'left'; c.textBaseline = 'middle';
-  const title = st.mode === 'build' ? 'Blender  ·  city.blend' : `Render  ·  frame ${String(st.frame).padStart(3, '0')} / ${STORY.frames}`;
-  c.fillText(title, 110 * u, top / 2 + 1);
-  if (st.range) { c.textAlign = 'right'; c.fillStyle = '#9d9cf1'; c.fillText(st.range, cw - 20 * u, top / 2 + 1); c.textAlign = 'left'; }
-  for (let i = 0; i < 7; i++) { c.fillStyle = i === (st.mode === 'build' ? 1 + (Math.floor(st.p * 9) % 4) : 5) ? '#9d9cf1' : 'rgba(157,156,241,0.28)'; c.fillRect(14 * u, top + (16 + i * 46) * u, 32 * u, 32 * u); }
-  if (right) for (let i = 0; i < 11; i++) { c.fillStyle = 'rgba(157,156,241,0.22)'; c.fillRect(cw - right + 18 * u, top + (22 + i * 44) * u, (right - 36 * u) * (0.45 + 0.5 * ((i * 37) % 10) / 10), 12 * u);
-    c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(cw - right + 18 * u, top + (40 + i * 44) * u, (right - 36 * u) * clamp01(st.p * 1.6 - i * 0.09), 6 * u); }
-  const vx = left, vy = top, vw = cw - left - right, vh = ch - top - bottom;
-  if (st.mode === 'build') {
-    const n = st.p * BUILDINGS.length, built = Math.min(BUILDINGS.length, Math.floor(n) + 1), grow = EASE.outQuint(clamp01((n % 1) * 1.6));
-    drawArt(c, vx, vy, vw, vh, 0, 'wire', built, st.p >= 1 ? 1 : grow);
-    // the agent's pointer: on the building it is placing
-    const a = buildingAt(built - 1, 0, vx, vy, vw, vh), b = buildingAt(Math.max(0, built - 2), 0, vx, vy, vw, vh), e = EASE.outQuint(clamp01((n % 1) * 2.2));
-    const px = lerp(b[0], a[0], e), py = lerp(b[1], a[1], e);
-    c.save(); c.translate(px, py); c.fillStyle = '#fff'; c.strokeStyle = '#0d0a2e'; c.lineWidth = 2 * u;
-    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 30 * u); c.lineTo(8 * u, 23 * u); c.lineTo(14 * u, 36 * u); c.lineTo(19 * u, 34 * u); c.lineTo(13 * u, 21 * u); c.lineTo(23 * u, 21 * u); c.closePath(); c.fill(); c.stroke();
-    c.font = `500 ${20 * u}px "Geist Mono", monospace`; const tw = c.measureText('agent').width;
-    c.fillStyle = '#9d9cf1'; c.fillRect(22 * u, 34 * u, tw + 18 * u, 30 * u); c.fillStyle = '#0d0a2e'; c.textBaseline = 'middle'; c.fillText('agent', 31 * u, 50 * u); c.restore();
-    // timeline
-    c.fillStyle = 'rgba(157,156,241,0.3)'; for (let i = 0; i < 48; i++) c.fillRect(left + 20 * u + i * ((cw - left - 40 * u) / 48), ch - bottom + 24 * u, 2 * u, (i % 6 ? 12 : 24) * u);
-  } else {
-    // the render: the frame arrives bucket by bucket over a faint drawing of itself
-    drawArt(c, vx, vy, vw, vh, st.k, 'wire');
-    c.fillStyle = 'rgba(13,10,46,0.5)'; c.fillRect(vx, vy, vw, vh);
-    const total = BUCKET[0] * BUCKET[1], done = Math.min(total, Math.floor(st.p * total)), bw = vw / BUCKET[0], bh = vh / BUCKET[1], img = frameImage(st.k);
-    for (let n = 0; n < done; n++) { const bx = n % BUCKET[0], by = Math.floor(n / BUCKET[0]);
-      c.drawImage(img, (bx / BUCKET[0]) * img.width, (by / BUCKET[1]) * img.height, img.width / BUCKET[0], img.height / BUCKET[1], vx + bx * bw - 0.5, vy + by * bh - 0.5, bw + 1, bh + 1); }
-    if (done < total && st.mode !== 'frozen') { const bx = done % BUCKET[0], by = Math.floor(done / BUCKET[0]); c.strokeStyle = '#fff'; c.lineWidth = 3 * u; c.strokeRect(vx + bx * bw + 2, vy + by * bh + 2, bw - 4, bh - 4); }
-    c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(left + 20 * u, ch - bottom + 30 * u, cw - left - 40 * u, 10 * u);
-    c.fillStyle = st.mode === 'frozen' ? '#9d9cf1' : '#fff'; c.fillRect(left + 20 * u, ch - bottom + 30 * u, (cw - left - 40 * u) * clamp01(st.p), 10 * u);
-    if (st.mode === 'frozen') { c.fillStyle = 'rgba(48,28,140,0.35)'; c.fillRect(vx, vy, vw, vh); }
-  }
+const pad4 = (n) => String(n).padStart(4, '0');
+/** A canvas that shows one picture; draw() returns a promise and skips a picture it already shows. */
+function screen(parent, cls, w, h) {
+  const node = document.createElement('div'); node.className = `scr ${cls}`;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; node.appendChild(c);
+  parent.appendChild(node);
+  const ctx = c.getContext('2d'); let shown = null;
+  return {
+    node, canvas: c,
+    draw(url) {
+      if (url === shown) return Promise.resolve();
+      return bitmap(url).then((b) => { ctx.drawImage(b, 0, 0, w, h); shown = url; });
+    },
+  };
+}
+function el(parent, cls, html = '') { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; parent.appendChild(n); return n; }
+/** Position and size by transform alone (the node's own box is w0 wide). */
+function place(node, x, y, w, w0, opacity = 1, extra = '') {
+  node.style.opacity = clamp01(opacity).toFixed(4);
+  node.style.transform = `translate3d(${x.toFixed(3)}px, ${y.toFixed(3)}px, 0) ${extra} scale(${(w / w0).toFixed(5)})`;
+}
+function show(node, opacity, transform = '') { node.style.opacity = clamp01(opacity).toFixed(4); node.style.transform = transform; }
+/** A word that lands on a hit: over-sized and gone, then its size. */
+function slam(node, t, t0, { from = 1.35, dur = 0.26, until = Infinity, rot = 0 } = {}) {
+  if (t < t0 || t >= until) { node.style.opacity = '0'; return false; }
+  const p = EASE.outQuint(clamp01((t - t0) / dur));
+  node.style.opacity = clamp01((t - t0) / 0.05).toFixed(4);
+  node.style.transform = `rotate(${rot}deg) scale(${lerp(from, 1, p).toFixed(5)})`;
+  return true;
 }
 
-// ---- the render, as a function of time -------------------------------------------------------------------
-const tGo = beat(35.5), tDone = beat(51);                                        // the swarm starts and finishes
-const SLOW_P = (t) => clamp01((t - T.slow - 0.3) / (T.fork - T.slow - 0.3)) * 0.42;   // one sandbox: under half of frame 1 by the fork
-/** Copy k at time t: which of its frames it is on, how far into it, how many it has finished. */
-function work(k, t) {
-  const q = clamp01((t - tGo - k * 0.035) / (tDone - tGo - N * 0.035)), f = q * PER, done = Math.min(PER, Math.floor(f));
-  return { q, done, frame: Math.min(STORY.frames, k * PER + Math.min(PER - 1, done) + 1), p: q >= 1 ? 1 : f % 1, k: Math.round(k * PER + Math.min(PER - 1, done)) };
+// ---- the ground: the indigo sheet and its grid ----------------------------------------------------------------
+const grid = document.getElementById('grid');
+{
+  grid.width = W + 480; grid.height = H + 480;
+  const g = grid.getContext('2d');
+  for (let x = 0; x <= grid.width; x += 48) { g.fillStyle = x % 240 === 0 ? 'rgba(157,156,241,0.20)' : 'rgba(157,156,241,0.08)'; g.fillRect(x, 0, 1.5, grid.height); }
+  for (let y = 0; y <= grid.height; y += 48) { g.fillStyle = y % 240 === 0 ? 'rgba(157,156,241,0.20)' : 'rgba(157,156,241,0.08)'; g.fillRect(0, y, grid.width, 1.5); }
 }
-const doneAt = (t) => { let n = 0; for (let k = 0; k < N; k++) n += work(k, t).done; return n; };
-/** When copy k finishes its j-th frame (for the cards that fly to the strip). */
-const finishTime = (k, j) => tGo + k * 0.035 + ((j + 1) / PER) * (tDone - tGo - N * 0.035);
+const flash = document.getElementById('flash');
+const HITS = [T.title, T.t2, T.t3, T.punch, T.desk, T.give, T.g2, T.g3, T.job, T.laptop, T.fork, ...T.stabs, T.wall, T.zoom1, T.back1, T.zoom2, T.back2, T.done, T.play, T.result, T.faster, T.cost, T.end];
+const CUTS = [T.desk, T.give, T.job, T.fork, T.done, T.play, T.result, T.end];
 
-// ---- cameras: one track per scene, cut hard between them --------------------------------------------------
-const camHook = camTrack(w.cam, [
-  { t: 0, dur: 0, tgt: [0, 0.5, 0], d: 58, az: -0.9, el: 0.5 },
-  { t: 0.05, dur: T.desk, tgt: [0, 1.5, 0], d: 34, az: -0.25, el: 0.3 },
-], 0.03);
-const camDesk = camTrack(w.cam, [
-  { t: T.desk, dur: 0, tgt: [-0.4, 2.2, 0], d: 26, az: 0.62, el: 0.2 },
-  { t: T.desk + 0.1, dur: 1.5, tgt: [-0.4, 2.5, 0], d: 21, az: 0.46, el: 0.16 },
-  { t: beat(12.5), dur: 1.7, tgt: [DX, 3.35, 0.3], d: 10.4, az: 0.04, el: 0.05 },             // in on the screen: the agent at work
-  { t: T.slow, dur: 1.2, tgt: [DX - 0.4, 3.3, 0.3], d: 12.2, az: -0.2, el: 0.07 },            // the slow render
-], 0.012);
-const camFork = camTrack(w.cam, [
-  { t: T.fork, dur: 0, tgt: [DX - 0.4, 3.3, 0.3], d: 12.2, az: -0.27, el: 0.07 },
-  { t: T.fork + 0.02, dur: 1.1, tgt: [-0.4, 2.2, 0], d: 25, az: 0.5, el: 0.3 },               // back: the whole desktop, snapshotted
-  { t: beat(29) - 0.1, dur: 1.3, tgt: [SX / 2 - 0.4, 1.2, SZ / 2], d: 52, az: 0.5, el: 0.5 }, // four
-  { t: beat(31) - 0.1, dur: 1.9, tgt: [WALL[0] - 0.4, 0.4, WALL[2] + 1], d: 92, az: 0.4, el: 0.64 }, // sixteen
-  { t: beat(35), dur: 2.6, tgt: [WALL[0] - 0.4, 0.6, WALL[2]], d: 84, az: 0.3, el: 0.58 },
-], 0.016);
-const camSwarm = camTrack(w.cam, [
-  { t: T.swarm, dur: 0, tgt: [WALL[0] + 5, 1.5, WALL[2] - 1], d: 60, az: -0.42, el: 0.36 },   // low across the wall: every screen working
-  { t: T.swarm + 0.05, dur: 2.8, tgt: [WALL[0] + 7, 1.2, WALL[2]], d: 74, az: -0.2, el: 0.5 },
-  { t: beat(46), dur: 2.8, tgt: [WALL[0] + 9, 0.5, WALL[2] + 1], d: 96, az: 0.08, el: 0.7 },
-], 0.02);
+// ---- 1. the title -----------------------------------------------------------------------------------------------
+const s1 = el(world, 'scene s1');
+const t1a = el(s1, 'huge l1', STORY.line1), t1b = el(s1, 'mid l2', STORY.line2), t1c = el(s1, 'huge box l3', STORY.line3);
+// ---- 3. the ask ------------------------------------------------------------------------------------------------
+const s3 = el(world, 'scene s3');
+const ghosts = el(s3, 'ghosts');
+for (let i = 0; i < 40; i++) el(ghosts, 'ghost');
+const t3a = el(s3, 'mid l1', STORY.give1), t3b = el(s3, 'huge l2', STORY.give2), t3c = el(s3, 'huge box l3', STORY.give3);
 
-// ---- words over the picture ---------------------------------------------------------------------------------
-const cap = el(front, 'cap'), step = el(front, 'step'), big = el(front, 'big'), typed = el(front, 'typed', '<i>&gt;</i><span></span><b></b>');
-const count = el(front, 'count'), stat = el(front, 'stat', `<div class="row"><div class="k">1 sandbox</div><div class="v a"></div><div class="bar"><u class="ab"></u></div></div>
-  <div class="row l"><div class="k">${N} sandboxes</div><div class="v b"></div><div class="bar"><u class="bb"></u></div></div>`);
-const tagM = el(front, 'tag', 'Fluid Sandbox  ·  T4'), tagD = el(front, 'tag w', 'desktop'), tagS = el(front, 'tag w', 'snapshot  ✓');
-const end = el(front, 'end', `<div class="logo"><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""></div><div class="title"></div><div class="url"></div>`);
-end.querySelector('.title').textContent = STORY.title; end.querySelector('.url').textContent = STORY.url;
-const CAPS = [
-  [T.desk + 0.5, T.slow, 'An agent builds the scene on a GPU desktop.'],
-  [T.slow + 0.15, T.fork, `One GPU. ${STORY.frames} frames. ${Math.round(STORY.oneS / 60)} minutes to render.`],
-  [beat(29), beat(34), 'Snapshot the desktop. Fork it.'],
-  [beat(34), T.swarm, `${N} copies of the same instant.`],
-  [T.swarm + 0.2, beat(46.5), 'Every copy renders its own frames.'],
-  [beat(46.5), T.result, `${STORY.speedup}× faster.`],
-];
-const STEPS = [[T.desk, T.slow, '01', 'Build'], [T.slow, T.fork, '02', 'Render'], [T.fork, T.swarm, '03', 'Fork'], [T.swarm, T.result, '04', 'Swarm'], [T.result, T.end, '05', 'Film']];
-const show = (node, on) => { node.style.display = on ? 'block' : 'none'; return on; };
-/** A word that lands: scales down onto the frame and settles. */
-const slam = (node, t, t0, hold, x, y, size, text) => {
-  if (!show(node, t >= t0 && t < t0 + hold)) return;
-  const p = clamp01((t - t0) / 0.32), out = clamp01((t - (t0 + hold - 0.14)) / 0.14);
-  node.textContent = text; node.style.fontSize = size + 'px';
-  place(node, x, y, clamp01(p * 3) * (1 - out), 0, lerp(1.5, 1, EASE.outQuint(p)));
-};
+// ---- 2, 4, 5: the main screen (the source desktop), and the wall it becomes -------------------------------------
+const s2 = el(world, 'scene s2');
+const wallBox = el(s2, 'wallbox');
+const CELL = { w: 432, h: 243, gap: 16, x0: 72, y0: 176 };
+const cellXY = (c) => [CELL.x0 + (c % 3) * (CELL.w + CELL.gap), CELL.y0 + Math.floor(c / 3) * (CELL.h + CELL.gap)];
+// the eight copies take the cells around the middle one in reading order; the source keeps the middle
+const ORDER = [0, 1, 2, 3, 5, 6, 7, 8];
+const tiles = K.tiles.map((k, i) => {
+  const sc = screen(wallBox, `tile${k.source ? ' src' : ''}`, k.whole ? 1920 : 960, k.whole ? 1080 : 540);
+  const head = el(sc.node, 'thead', `<b>${k.source ? 'source' : `copy ${i + 1}`}</b><span>frames ${k.range[0]}–${k.range[1]}</span><i></i>`);
+  const bar = el(sc.node, 'tbar', '<u></u>');
+  return { k, sc, cell: k.source ? 4 : ORDER[i], src: k.source, big: k.whole, stat: head.querySelector('i'), fill: bar.querySelector('u') };
+});
+const main = screen(s2, 'mainscr', 1920, 1080);           // the source desktop, large (scenes 2 and 4)
+const mainTop = el(main.node, 'mtop');
+const chips = ['A real Linux desktop', 'One NVIDIA T4', `Running in ${K.source_start_s.toFixed(1)} s`].map((x, i) => el(s2, `chip c${i}`, x));
+const cap2 = el(s2, 'cap', 'A full desktop. Inside a sandbox.');
+// the job and the laptop
+const jobTag = el(s2, 'tagline', `<b>The job</b>${STORY.frames} frames · Cycles · 1080p`);
+const lap = el(s2, 'lapcard', `<div class="k">On a laptop</div><div class="v"></div><div class="bar"><u></u></div><div class="s"></div><div class="f">MacBook Pro M5 · CPU render · same file</div>`);
+// the fork
+const forkWord = el(s2, 'huge forkword', 'fork()');
+const forkCode = el(s2, 'code', `POST /v1/sandboxes/{id}/fork &nbsp;{ "count": ${STORY.sandboxes - 1} }`);
+// the wall's own numbers
+const wallHead = el(s2, 'wallhead', `<b>${STORY.sandboxes} sandboxes.</b> One render.`);
+const hud = el(s2, 'hud', `<div class="row"><div class="k">Real time</div><div class="v" data-k="clock"></div></div>
+<div class="row"><div class="k">Frames</div><div class="v"><span data-k="n"></span><small>/ ${STORY.frames}</small></div></div>
+<div class="row"><div class="k">Cost so far</div><div class="v" data-k="usd"></div></div><div class="lapse" data-k="lapse"></div>`);
+const hudOf = (k) => hud.querySelector(`[data-k="${k}"]`);
+const allDone = el(s2, 'huge alldone box', `${STORY.frames} frames. Done.`);
 
-// ---- the strip: 240 frames along the bottom, filled by cards that fly in from the screens ---------------------
-const STRIP = { x: 150, y: 866, w: 1620, h: 34 };
-function drawStrip(t, filled, head = -1) {
-  const sw = STRIP.w / STORY.frames;
-  fc.fillStyle = 'rgba(13,10,46,0.55)'; fc.fillRect(STRIP.x - 14, STRIP.y - 12, STRIP.w + 28, STRIP.h + 24);
-  for (let n = 0; n < STORY.frames; n++) {
-    fc.fillStyle = filled(n) ? (n === head ? '#ffffff' : n % PER === 0 ? '#ffffff' : '#c9c8ff') : 'rgba(157,156,241,0.2)';
-    fc.fillRect(STRIP.x + n * sw + 0.6, STRIP.y + (n === head ? -8 : 0), sw - 1.2, STRIP.h + (n === head ? 16 : 0));
-  }
+// ---- 6. the frames joined: the finished animation ----------------------------------------------------------------
+const s6 = el(world, 'scene s6');
+const player = screen(s6, 'player', 1920, 1080);
+const strip = el(s6, 'strip');
+const segs = K.tiles.slice().sort((a, b) => a.range[0] - b.range[0]).map((k) => {
+  const n = el(strip, 'seg', `<u></u><span>${k.source ? 'source' : `copy ${K.tiles.indexOf(k) + 1}`}</span>`);
+  n.style.flex = String(k.range[1] - k.range[0] + 1);
+  return { k, n, fill: n.querySelector('u') };
+});
+const playTag = el(s6, 'tagline', `<b>Joined</b>${STORY.frames} frames from ${STORY.sandboxes} sandboxes`);
+
+// ---- 7. the result ----------------------------------------------------------------------------------------------
+const LAPTOP = `<svg viewBox="0 0 260 170" width="260" height="170" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="40" y="10" width="180" height="116" rx="6"/><path d="M12 150h236l-22-24H34z"/><path d="M108 138h44"/></svg>`;
+const s7 = el(world, 'scene s7');
+const colA = el(s7, 'col a', `<div class="k">One laptop</div><div class="art">${LAPTOP}</div><div class="v">${span(STORY.laptopS)}<div class="strike"></div></div><div class="f">MacBook Pro M5 · CPU</div>`);
+const colB = el(s7, 'col b', `<div class="k">${STORY.sandboxes} Fluid sandboxes</div><div class="art"><div class="mini">${'<i></i>'.repeat(STORY.sandboxes)}</div>${LAPTOP}</div><div class="v">${span(STORY.swarmS)}</div><div class="f">${STORY.sandboxes} × NVIDIA T4</div>`);
+const faster = el(s7, 'huge box faster', `${STORY.speedup}× faster`);
+const costLine = el(s7, 'costline', `<b>${usd(STORY.usd)}</b> for the whole render.`);
+const fine = el(s7, 'fineprint', `T4 sandbox: ${usd(STORY.usdPerHour)} an hour, billed by the second`);
+
+// ---- 8. the end card ----------------------------------------------------------------------------------------------
+const s8 = el(world, 'scene end', `<div class="logo"><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""></div><div class="title"></div><div class="url"></div>`);
+s8.querySelector('.title').textContent = STORY.title; s8.querySelector('.url').textContent = STORY.url;
+
+// ---- the take, as a function of the run's own seconds ------------------------------------------------------------
+/** Film time -> seconds since the fork was asked. The fork and the starts play near their own speed; the render
+ *  is a time-lapse that ends on the run's last frame. */
+const BOOT_S = Math.min(K.all_running_s + 2, 16);
+function runAt(t) {
+  if (t < T.fork) return -1;
+  if (t < T.wall) return lerp(0, BOOT_S, (t - T.fork) / (T.wall - T.fork));
+  return lerp(BOOT_S, STORY.swarmS + 0.5, clamp01((t - T.wall) / (T.wallEnd - T.wall)));
+}
+const LAPSE = Math.round((STORY.swarmS - BOOT_S) / (T.wallEnd - T.wall));
+function tileAt(tl, s) {
+  const k = tl.k, done = k.frame_done_at_s.filter((x) => x <= s).length, total = k.range[1] - k.range[0] + 1;
+  const state = s < k.running_s ? 'forking' : s < k.range_at_s ? 'starting' : s >= k.done_at_s ? 'done' : 'rendering';
+  const n = Math.max(0, Math.min(k.pictures - 1, Math.floor((s - k.rec_start_s) * K.tile_fps)));
+  const url = s < k.rec_start_s + 0.6 ? `${A}/before.jpg` : `${A}/${tl.big ? 'whole' : 'tile'}/s${k.tile}/${pad4(n + 1)}.jpg`;
+  return { done, total, state, url };
 }
 
-// ---- end card: the same stepped water as the Sandbox film ------------------------------------------------------
-function drawEnd(t) {
-  const CW = 69, CH = 121, COLS = Math.ceil(W / CW) + 1, ROWS = Math.ceil(H / CH) + 1, LV = [0, 0.3, 0.52, 0.76, 1];
-  const push = lerp(-0.45, 0, EASE.outQuint(clamp01((t - T.end) / 1.1)));
-  fc.fillStyle = '#301c8c'; fc.fillRect(0, 0, W, H);
-  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) {
-    const a = i / 14, b = j / (ROWS - 1);
-    const wave = 0.055 * Math.sin(2 * Math.PI * (b * 1.7 + t * 0.16) + i * 0.85) + 0.025 * Math.sin(2 * Math.PI * (b * 3.1 + t * 0.29) - i * 0.4);
-    const x = a / 0.86 + b * 0.46 + wave - push, l = x >= 1 ? 0 : 4 - Math.floor(Math.max(0, x) * 4);
-    if (!l) continue;
-    fc.fillStyle = `rgba(255,255,255,${LV[l]})`; fc.fillRect(Math.round(W - (i + 1) * CW), Math.round(H - (j + 1) * CH), CW, CH);
-  }
-  [['.logo', 0.1], ['.title', 0.32], ['.url', 0.5]].forEach(([q, d]) => {
-    const n = end.querySelector(q);
-    n.style.opacity = clamp01((t - T.end - d) / 0.2).toFixed(4);
-    n.style.transform = `translate3d(0, ${((1 - EASE.outQuint(clamp01((t - T.end - d) / 0.6))) * 30).toFixed(3)}px, 0)`;
-  });
-}
+// ---- one frame ---------------------------------------------------------------------------------------------------
+const lerpRect = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
+const R_DESK = [240, 96, 1440], R_JOB = [60, 214, 1160], R_PLAY = [160, 56, 1600];
+const HERO = K.hero;
+function heroUrl(sec) { return `${A}/hero/${pad4(Math.max(1, Math.min(HERO.pictures, Math.round(sec * HERO.fps) + 1)))}.jpg`; }
+const ZOOM_CELL = (tiles.find((x) => x.big && !x.src) || tiles[0]).cell;
 
-// ---- one frame ------------------------------------------------------------------------------------------------
-const PARTS = ['chassis', 'board', 'psu', 'disk', 'cpu', 'ram', 'gpu'];
 function renderAt(t) {
-  t = Math.max(0, Math.min(T.stop - 1e-4, t));
-  const in3d = t < T.result;
-  glCanvas.style.display = in3d ? 'block' : 'none';
-  fc.clearRect(0, 0, W, H);
+  const jobs = [];
+  // the ground drifts; every beat nudges the frame, every hit flashes it
+  grid.style.transform = `translate3d(${(-240 + ((t * 14) % 240)).toFixed(3)}px, ${(-240 + ((t * 9) % 240)).toFixed(3)}px, 0)`;
+  const sinceBeat = ((t - BEAT0) % (2 * BEAT) + 2 * BEAT) % (2 * BEAT);
+  let sinceHit = 9; for (const h of HITS) if (t >= h) sinceHit = Math.min(sinceHit, t - h);
+  let sinceCut = 9; for (const h of CUTS) if (t >= h) sinceCut = Math.min(sinceCut, t - h);
+  const kick = 0.004 * Math.exp(-9 * sinceBeat) + 0.022 * Math.exp(-11 * sinceHit);
+  world.style.transform = `scale(${(1 + kick).toFixed(5)})`;
+  flash.style.opacity = (0.5 * Math.exp(-16 * sinceCut) + 0.1 * Math.exp(-20 * sinceHit)).toFixed(4);
 
-  if (in3d) {
-    // the first desktop: its parts fly in on the cut, its screen boots, the agent builds, the render crawls
-    const live = t >= T.desk;
-    hero.root.visible = heroMon.root.visible = live;
-    PARTS.forEach((name, n) => fly(hero.part[name], t, T.desk - 0.02 + n * 0.07, [n % 2 ? 7 : -7, 5 + n, n % 3 ? 4 : -3], 0.75));
-    heroMon.root.position.y = lerp(-7, 0, EASE.outQuint(clamp01((t - T.desk - 0.42) / 0.7)));
-    heroMon.root.visible = t >= T.desk + 0.42;
-    const frozen = t >= T.fork && t < tGo;
-    hero.live(!live ? 0 : frozen ? lerp(1, 0.15, clamp01((t - T.fork) / 0.5)) : clamp01((t - T.desk - 0.6) / 0.5));
-    hero.spin((frozen ? T.fork : t) * 13);
-    const bootP = (t - T.desk - 0.6) / 0.9, buildP = clamp01((t - T.desk - 1.5) / (T.slow - T.desk - 1.75));
-    const st = t < T.desk + 1.5 ? { mode: 'boot', p: bootP }
-      : t < T.slow ? { mode: 'build', p: buildP }
-      : t < T.fork ? { mode: 'render', p: SLOW_P(t), frame: 1, k: 0 }
-      : t < tGo ? { mode: 'frozen', p: SLOW_P(T.fork), frame: 1, k: 0 }
-      : (() => { const x = work(0, t); return { mode: 'render', p: x.p, frame: x.frame, k: x.k, range: `1–${PER}` }; })();
-    drawScreen(heroMon.ctx2d, 1280, 760, st); heroMon.refresh();
+  // 1. the title
+  s1.style.display = t < T.desk ? '' : 'none';
+  if (t < T.desk) {
+    slam(t1a, t, T.title); slam(t1b, t, T.t2, { from: 1.6 }); slam(t1c, t, T.t3, { from: 1.5 });
+    if (t >= T.punch) t1c.style.transform += ` scale(${(1 + 0.07 * Math.exp(-9 * (t - T.punch))).toFixed(5)})`;
+  }
+  // 3. the ask
+  const in3 = t >= T.give && t < T.job; s3.style.display = in3 ? '' : 'none';
+  if (in3) {
+    slam(t3a, t, T.give, { from: 1.6 }); slam(t3b, t, T.g2); slam(t3c, t, T.g3, { from: 1.5 });
+    [...ghosts.children].forEach((g, i) => { const a = T.give + 0.1 + i * 0.05; g.style.opacity = t >= a ? (0.22 + 0.6 * Math.exp(-7 * (t - a))).toFixed(4) : '0'; });
+  }
 
-    // the copies: they slide out of the first one, frozen on its exact picture, then each takes its frames
-    const tW1 = beat(29), tW2 = beat(31), tSame = beat(34);
-    heroPlate.visible = t >= T.fork; heroGlow.visible = false;
-    const pulse = Math.max(Math.sin(Math.PI * clamp01((t - tSame) / 0.5)), Math.sin(Math.PI * clamp01((t - tSame - BEAT) / 0.5)), Math.sin(Math.PI * clamp01((t - T.fork) / 0.6)));
-    heroGlow.visible = pulse > 0.02 && t >= T.fork; heroGlow.scale.setScalar(1 + 0.04 * pulse);
-    for (const tl of tiles) {
-      if (!tl.k) continue;
-      const born = (tl.wave === 1 ? tW1 : tW2) + 0.03 * tl.k, e = EASE.outQuint(clamp01((t - born) / 0.95));
-      tl.g.visible = t >= born;
-      const fromX = tl.wave === 2 ? Math.max(0, Math.min(1, tl.i - 1)) * SX : 0, fromZ = tl.wave === 2 ? Math.max(0, Math.min(1, tl.j - 1)) * SZ : 0;
-      tl.g.position.set(lerp(fromX, tl.x, e), 0, lerp(fromZ, tl.z, e));
-      const x = work(tl.k, t), running = t >= tGo + tl.k * 0.035;
-      tl.led.emissiveIntensity = running ? 2.2 : 0.35;
-      tl.glow.visible = pulse > 0.02 && t >= tSame - 0.1; tl.glow.scale.setScalar(1 + 0.04 * pulse);
-      if (tl.g.visible) {
-        drawScreen(tl.mon.ctx2d, 640, 380, running ? { mode: 'render', p: x.p, frame: x.frame, k: x.k, range: `${tl.k * PER + 1}–${(tl.k + 1) * PER}` } : { mode: 'frozen', p: SLOW_P(T.fork), frame: 1, k: 0 });
-        tl.mon.refresh();
-      }
+  // 2, 4, 5: the desktop, the job, the fork, the wall
+  const in2 = (t >= T.desk && t < T.give) || (t >= T.job && t < T.play);
+  s2.style.display = in2 ? '' : 'none';
+  if (in2) {
+    const s = runAt(t), desk = t < T.give, job = t >= T.job && t < T.fork, forked = t >= T.fork;
+    // --- the main screen
+    let rect = R_DESK, mo = 1, tilt = '';
+    if (desk) {
+      const p = prog(t, T.desk, 0.7, 'outQuint');
+      rect = lerpRect([384, 258, 1152], R_DESK, p);
+      // the bare desktop, then (on the first chip's hit) Blender open on the scene: its six seconds of loading are cut
+      const cut = T.desk + 0.62;
+      jobs.push(main.draw(heroUrl(t < cut ? 0.6 + (t - T.desk) * 2 : HERO.loaded_at_s + 0.3 + (t - cut) * 1.6)));
+      mainTop.textContent = `sandbox ${K.source_id}  ·  desktop  ·  1920 × 1080`;
+    } else if (job) {
+      rect = lerpRect([150, 130, 1620], R_JOB, prog(t, T.job, 0.6, 'outQuint'));
+      jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 0.2 + (t - T.job))));
+      mainTop.textContent = `classroom.blend  ·  Blender ${K.blender}`;
+    } else if (forked) {
+      const [cx, cy] = cellXY(4);
+      rect = lerpRect(R_JOB, [cx, cy, CELL.w], prog(t, T.fork, 0.42, 'outQuint'));
+      mo = 1 - clamp01((t - T.fork - 0.36) / 0.08);        // the middle tile takes over
+      jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 0.2 + (T.fork - T.job))));
     }
-    ring(-0.4, 0.05, 0, t, T.fork, 1.1, 2, 16);
-    (t < T.desk ? camHook : t < T.fork ? camDesk : t < T.swarm ? camFork : camSwarm)(t);
-    w.bloom = 0.42 + 0.5 * Math.max(0, 1 - (t - T.fork) / 0.5) * (t >= T.fork ? 1 : 0);
-    w.render();
+    place(main.node, rect[0], rect[1], rect[2], 1920, forked ? mo : 1, tilt);
+    mainTop.style.opacity = forked ? '0' : '1';
+    // --- the desktop's words
+    chips.forEach((c, i) => slam(c, t, T.desk + 0.62 + i * 2 * BEAT, { from: 1.3, until: T.give }));
+    show(cap2, desk ? prog(t, T.desk + 1.85, 0.3) : 0, `translate3d(0, ${lerp(26, 0, prog(t, T.desk + 1.85, 0.5, 'outQuint')).toFixed(3)}px, 0)`);
+    // --- the job and the laptop
+    show(jobTag, job ? prog(t, T.job + 0.1, 0.2) : 0);
+    if (job) {
+      const p = prog(t, T.laptop, 0.5, 'outQuint');
+      show(lap, clamp01((t - T.laptop) / 0.08), `translate3d(${lerp(160, 0, p).toFixed(3)}px, 0, 0)`);
+      const left = STORY.laptopS - Math.max(0, t - T.laptop);
+      lap.querySelector('.v').textContent = span(STORY.laptopS);
+      lap.querySelector('.s').textContent = `frame 1 of ${STORY.frames}  ·  ${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(left % 60)).padStart(2, '0')} left`;
+      lap.querySelector('u').style.width = `${(0.4 + 0.25 * Math.max(0, t - T.laptop)).toFixed(3)}%`;
+    } else show(lap, 0);
+    // --- the fork
+    if (slam(forkWord, t, T.fork, { from: 1.8, until: T.wall - 0.1 })) forkWord.style.opacity = (1 - clamp01((t - T.stabs[2]) / 0.34)).toFixed(4);
+    show(forkCode, forked && t < T.wall + 0.6 ? prog(t, T.fork + 0.12, 0.15) * (1 - clamp01((t - T.wall - 0.3) / 0.3)) : 0);
+    // --- the wall
+    wallBox.style.display = forked ? '' : 'none';
+    let zoom = '';
+    if (forked) {
+      // the punch-ins: the frame goes into one window and comes back
+      const zin = (a, b, cell) => {
+        if (t < a || t >= b + 0.3) return null;
+        const p = t < b ? prog(t, a, 0.34, 'outQuint') : 1 - prog(t, b, 0.3, 'outQuint');
+        const [x, y] = cellXY(cell), S = lerp(1, 3.9, p);
+        return { tr: `translate3d(${lerp(0, 960 - (x + CELL.w / 2) * 3.9, p).toFixed(3)}px, ${lerp(0, 540 - (y + CELL.h / 2) * 3.9, p).toFixed(3)}px, 0) scale(${S.toFixed(5)})`, p };
+      };
+      const z = zin(T.zoom1, T.back1, ZOOM_CELL) || zin(T.zoom2, T.back2, 4);
+      zoom = z ? z.tr : '';
+      const zp = z ? z.p : 0;
+      const outP = t >= T.done ? prog(t, T.done + 0.5, 0.4, 'in') : 0;      // the tiles leave for the player
+      tiles.forEach((tl, i) => {
+        const at = tileAt(tl, s);
+        const born = tl.src ? T.fork + 0.36 : T.stabs[Math.min(T.stabs.length - 1, Math.floor(i * T.stabs.length / (tiles.length - 1)))];
+        const [x, y] = cellXY(tl.cell), [cx, cy] = cellXY(4);
+        const p = tl.src ? 1 : EASE.back(clamp01((t - born) / 0.3));
+        let r = [lerp(cx, x, p), lerp(cy, y, p), CELL.w * (tl.src ? 1 : lerp(0.3, 1, clamp01(p)))];
+        if (outP > 0) r = lerpRect(r, [R_PLAY[0] + (R_PLAY[2] - CELL.w) / 2, R_PLAY[1] + 330, CELL.w], outP);
+        place(tl.sc.node, r[0], r[1], r[2], CELL.w, t >= born ? 1 - outP : 0);
+        tl.sc.node.dataset.state = at.state;
+        tl.stat.textContent = at.state === 'done' ? `done ${clock(tl.k.done_at_s)}` : at.state === 'rendering' ? `${at.done} / ${at.total}` : at.state;
+        tl.fill.style.width = `${(100 * at.done / at.total).toFixed(2)}%`;
+        if (t >= born) jobs.push(tl.sc.draw(at.url));
+      });
+      const up = prog(t, T.wall - 0.3, 0.4, 'outQuint'), away = (1 - zp) * (1 - clamp01((t - T.done) / 0.15));
+      show(wallHead, up * away, `translate3d(0, ${lerp(-20, 0, up).toFixed(3)}px, 0)`);
+      show(hud, up * away, `translate3d(${lerp(120, 0, up).toFixed(3)}px, 0, 0)`);
+      const ss = Math.min(STORY.swarmS, Math.max(0, s)), n = tiles.reduce((a, tl) => a + tileAt(tl, s).done, 0);
+      hudOf('clock').textContent = clock(ss); hudOf('n').textContent = String(n); hudOf('usd').textContent = usd(costAt(ss));
+      hudOf('lapse').textContent = t < T.wall ? 'the fork and the starts' : `time-lapse ×${LAPSE}`;
+      slam(allDone, t, T.done, { from: 1.7, until: T.play });
+    } else { show(wallHead, 0); show(hud, 0); allDone.style.opacity = '0'; }
+    s2.style.transform = zoom;
   }
 
-  // ---- words ----
-  const c = CAPS.find((x) => t >= x[0] && t < x[1]);
-  if (show(cap, !!c)) { cap.textContent = c[2]; place(cap, 0, 0, Math.min(clamp01((t - c[0]) / 0.1), clamp01((c[1] - t) / 0.08)), (1 - EASE.outQuint(clamp01((t - c[0]) / 0.35))) * 14); }
-  const s = STEPS.find((x) => t >= x[0] && t < x[1]);
-  if (show(step, !!s)) { step.innerHTML = `<b>${s[2]}</b>${s[3]}`; place(step, 0, 0, clamp01((t - s[0]) / 0.15)); }
-
-  // hook: the two lines and the prompt, typed
-  slam(big, t, 0.12, beat(5.4), 0, 250, 190, 'One prompt.');
-  if (t >= beat(5.6) && t < T.desk) slam(big, t, beat(5.6), T.desk - beat(5.6), 0, 250, 190, 'One GPU desktop.');
-  if (show(typed, t >= beat(1.6) && t < T.desk)) {
-    const n = Math.max(0, Math.min(STORY.prompt.length, Math.floor((t - beat(2)) * 30)));
-    typed.querySelector('span').textContent = STORY.prompt.slice(0, n);
-    typed.querySelector('b').style.opacity = n >= STORY.prompt.length ? (Math.floor(t * 2.6) % 2 ? 0 : 1) : 1;
-    place(typed, 0, 0, clamp01((t - beat(1.6)) / 0.15), (1 - EASE.outQuint(clamp01((t - beat(1.6)) / 0.4))) * 20);
-  }
-  // fork: the word, then the count
-  if (t >= T.fork && t < T.fork + BEAT * 1.0) slam(big, t, T.fork, BEAT, 0, 380, 330, 'Fork');
-  if (show(count, t >= beat(29) && t < T.swarm)) {
-    const n = t < beat(31) ? 4 : N, since = t < beat(31) ? beat(29) : beat(31);
-    count.innerHTML = `×${n}<small>desktops</small>`;
-    place(count, 0, 0, 1, 0, lerp(1.25, 1, EASE.outQuint(clamp01((t - since) / 0.3))));
-  }
-  // labels that sit on things
-  const lab = (node, on, x, y, z, a) => { if (show(node, on)) { const [px, py] = project(w.cam, x, y, z); place(node, px - node.offsetWidth / 2, py - 30, a); } };
-  lab(tagM, t >= T.desk + 1.0 && t < beat(12.3), MX, 5.6, 0, Math.min(clamp01((t - T.desk - 1.0) / 0.15), clamp01((beat(12.3) - t) / 0.12)));
-  lab(tagD, t >= T.desk + 1.3 && t < beat(12.3), DX, 5.9, 0.3, Math.min(clamp01((t - T.desk - 1.3) / 0.15), clamp01((beat(12.3) - t) / 0.12)));
-  lab(tagS, t >= T.fork + 0.25 && t < beat(31), DX, 6.0, 0.3, Math.min(clamp01((t - T.fork - 0.25) / 0.12), clamp01((beat(31) - t) / 0.12)));
-
-  // the snapshot's flash
-  if (t >= T.fork && t < T.fork + 0.22) { fc.fillStyle = `rgba(255,255,255,${(0.8 * (1 - (t - T.fork) / 0.22)).toFixed(3)})`; fc.fillRect(0, 0, W, H); }
-
-  // swarm: the strip fills from the screens; one sandbox against sixteen
-  if (show(stat, t >= T.swarm + 0.25 && t < T.result)) {
-    const Q = clamp01((t - tGo) / (tDone - tGo)), sim = Q * STORY.manyS;
-    stat.querySelector('.a').textContent = clock(STORY.oneS); stat.querySelector('.ab').style.width = (100 * sim / STORY.oneS).toFixed(2) + '%';
-    stat.querySelector('.b').textContent = clock(sim); stat.querySelector('.bb').style.width = (100 * Q).toFixed(2) + '%';
-    place(stat, 0, 0, clamp01((t - T.swarm - 0.25) / 0.2), (1 - EASE.outQuint(clamp01((t - T.swarm - 0.25) / 0.5))) * 24);
-  }
-  if (t >= T.swarm && t < T.result) {
-    const sw = STRIP.w / STORY.frames;
-    drawStrip(t, (n) => { const k = Math.floor(n / PER); return t >= finishTime(k, n % PER) + 0.42; });
-    // cards on their way from a screen to their place in the strip
-    for (const tl of tiles) {
-      const [sx, sy] = project(w.cam, tl.x + DX, 3.35, tl.z + 0.3);
-      for (let j = 0; j < PER; j++) {
-        const a = (t - finishTime(tl.k, j)) / 0.42;
-        if (a <= 0 || a >= 1) continue;
-        const e = EASE.io(a), n = tl.k * PER + j, tx = STRIP.x + n * sw + sw / 2, ty = STRIP.y + STRIP.h / 2;
-        const x = lerp(sx, tx, e), y = lerp(sy, ty, e) - 90 * Math.sin(Math.PI * e), cw2 = lerp(34, sw, e), ch2 = lerp(20, STRIP.h, e);
-        fc.fillStyle = `rgba(255,255,255,${0.95 - 0.2 * e})`; fc.fillRect(x - cw2 / 2, y - ch2 / 2, cw2, ch2);
-      }
-    }
-    fc.fillStyle = '#fff'; fc.font = '500 26px "Geist Mono", monospace'; fc.textAlign = 'left'; fc.textBaseline = 'alphabetic';
-    fc.fillText(`${String(doneAt(t)).padStart(3, '0')} / ${STORY.frames} frames`, STRIP.x, STRIP.y - 26);
+  // 6. the finished animation
+  const in6 = t >= T.play && t < T.result; s6.style.display = in6 ? '' : 'none';
+  if (in6) {
+    const p = clamp01((t - T.play) / (T.result - T.play - 0.25)), f = Math.max(1, Math.min(STORY.frames, 1 + Math.floor(p * STORY.frames)));
+    const inP = prog(t, T.play, 0.45, 'outQuint');
+    place(player.node, lerp(R_PLAY[0] + 120, R_PLAY[0], inP), lerp(R_PLAY[1] + 68, R_PLAY[1], inP), lerp(R_PLAY[2] - 240, R_PLAY[2], inP), 1920);
+    jobs.push(player.draw(`${A}/final/${pad4(f)}.jpg`));
+    segs.forEach((sg) => { sg.fill.style.width = `${(100 * clamp01((f - sg.k.range[0] + 1) / (sg.k.range[1] - sg.k.range[0] + 1))).toFixed(2)}%`; sg.n.classList.toggle('on', f >= sg.k.range[0] && f <= sg.k.range[1]); });
+    show(strip, inP); show(playTag, prog(t, T.play + 0.15, 0.2));
   }
 
-  // result: the film itself, played through, over the full strip
-  if (t >= T.result && t < T.end) {
-    fc.fillStyle = '#301c8c'; fc.fillRect(0, 0, W, H);
-    fc.strokeStyle = 'rgba(255,255,255,0.07)'; fc.lineWidth = 1;
-    for (let x = 0; x <= W; x += 48) { fc.beginPath(); fc.moveTo(x + 0.5, 0); fc.lineTo(x + 0.5, H); fc.stroke(); }
-    for (let y = 0; y <= H; y += 48) { fc.beginPath(); fc.moveTo(0, y + 0.5); fc.lineTo(W, y + 0.5); fc.stroke(); }
-    const u = clamp01((t - T.result) / (T.end - T.result)), k = Math.round(u * (FRAMES - 1));
-    const z = lerp(1.06, 1, EASE.outQuint(clamp01((t - T.result) / 0.5))), fw = 1056 * z, fh = 594 * z, fx = 96, fy = 170 - (fh - 594) / 2;
-    drawArt(fc, fx, fy, fw, fh, k, 'shaded');
-    fc.strokeStyle = '#fff'; fc.lineWidth = 3; fc.strokeRect(fx, fy, fw, fh);
-    drawStrip(t, () => true, k);
-    fc.fillStyle = '#9d9cf1'; fc.font = '500 26px "Geist Mono", monospace'; fc.textAlign = 'left'; fc.textBaseline = 'alphabetic';
-    fc.fillText(`${STORY.frames} FRAMES  ·  ${N} SANDBOXES`, 1230, 300);
-    fc.fillStyle = '#fff'; fc.font = '640 190px Geist, sans-serif'; fc.fillText(span(STORY.manyS), 1222, 500);
-    fc.fillStyle = '#c9c8ff'; fc.font = '480 44px Geist, sans-serif'; fc.fillText(`not ${span(STORY.oneS)}`, 1232, 578);
+  // 7. the result
+  const in7 = t >= T.result && t < T.end; s7.style.display = in7 ? '' : 'none';
+  if (in7) {
+    slam(colA, t, T.result, { from: 1.25 }); slam(colB, t, T.result + BEAT, { from: 1.25 });
+    colA.querySelector('.strike').style.transform = `scaleX(${prog(t, T.faster, 0.25, 'outQuint').toFixed(4)})`;
+    colA.style.color = t >= T.faster ? 'rgba(201,200,255,0.6)' : '#fff';
+    slam(faster, t, T.faster, { from: 2.2, rot: -4 });
+    show(costLine, prog(t, T.cost, 0.12), `translate3d(0, ${lerp(40, 0, prog(t, T.cost, 0.4, 'outQuint')).toFixed(3)}px, 0)`);
+    show(fine, prog(t, T.fine, 0.25));
   }
-  if (show(end, t >= T.end)) drawEnd(t);
+
+  // 8. the end card
+  const in8 = t >= T.end; s8.style.display = in8 ? '' : 'none';
+  if (in8) {
+    [['.logo', 0.0], ['.title', 2 * BEAT], ['.url', 4 * BEAT]].forEach(([q, d]) => {
+      const n = s8.querySelector(q);
+      n.style.opacity = clamp01((t - T.end - d) / 0.12).toFixed(4);
+      n.style.transform = `translate3d(0, ${((1 - EASE.outQuint(clamp01((t - T.end - d) / 0.6))) * 36).toFixed(3)}px, 0)`;
+    });
+  }
+  return Promise.all(jobs);
 }
 window.renderAt = renderAt;
 
-// ---- preview: fit the stage to the window, play in real time ---------------------------------------------------
-if (mode === 'render') document.body.classList.add('render');
-else {
-  const fit = () => { const k = Math.min(innerWidth / W, (innerHeight - 40) / H); stage.style.transform = `scale(${k})`; };
-  addEventListener('resize', fit); fit();
-  const seek = document.getElementById('seek'), clockEl = document.getElementById('clock'), playBtn = document.getElementById('play');
-  seek.max = T.stop; let playing = false, t0 = 0, at0 = 0;
-  const audio = new Audio('../out/music.wav');
-  const tick = () => { if (!playing) return; const t = at0 + (performance.now() - t0) / 1000; if (t >= T.stop) { playing = false; playBtn.textContent = 'Play'; return; }
-    seek.value = t; clockEl.textContent = t.toFixed(2); renderAt(t); requestAnimationFrame(tick); };
-  const toggle = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play';
-    if (playing) { at0 = Number(seek.value) >= T.stop - 0.05 ? 0 : Number(seek.value); t0 = performance.now(); audio.currentTime = at0; audio.play().catch(() => {}); tick(); } else audio.pause(); };
-  playBtn.onclick = toggle; addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
-  seek.oninput = () => { playing = false; audio.pause(); playBtn.textContent = 'Play'; clockEl.textContent = Number(seek.value).toFixed(2); renderAt(Number(seek.value)); };
+// ---- the preview's player ----------------------------------------------------------------------------------------
+const seek = document.getElementById('seek'), clk = document.getElementById('clock'), play = document.getElementById('play');
+seek.max = String(T.stop);
+function fit() { const s = Math.min(innerWidth / W, (innerHeight - (RENDER ? 0 : 40)) / H); stage.style.transform = RENDER ? '' : `scale(${s})`; }
+addEventListener('resize', fit); fit();
+let playing = false, t0 = 0, busy = false;
+async function tick() {
+  if (!playing) return;
+  const t = (performance.now() - t0) / 1000;
+  if (t >= T.stop) { playing = false; play.textContent = 'Play'; return; }
+  if (!busy) { busy = true; seek.value = String(t); clk.textContent = t.toFixed(2); await renderAt(t).catch(() => {}); busy = false; }
+  requestAnimationFrame(tick);
 }
-document.fonts.ready.then(async () => {
-  await Promise.all(['640 190px Geist', '500 26px "Geist Mono"'].map((f) => document.fonts.load(f)));
-  renderAt(Number(new URLSearchParams(location.search).get('t') || 0));
-  window.OVERLAY_READY = true;
-});
+play.onclick = () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; t0 = performance.now() - Number(seek.value) * 1000; if (playing) tick(); };
+seek.oninput = () => { playing = false; play.textContent = 'Play'; clk.textContent = Number(seek.value).toFixed(2); renderAt(Number(seek.value)); };
+document.fonts.ready.then(() => renderAt(0)).then(() => { window.OVERLAY_READY = true; }, (e) => { console.error(String(e)); });
