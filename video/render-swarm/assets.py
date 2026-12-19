@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """assets.py [TAKE_DIR]: the film's pictures and numbers, made from the measured take.
 
-TAKE_DIR is the take's raw folder (default: the record of 19 December 2026 in the research folder). It reads the
-take's times, the nine screen recordings, the recording of the source alone, the 145 rendered frames and the laptop's
+TAKE_DIR is the take's raw folder (default: the second take of 19 December 2026 in the research folder). It reads the
+take's times, the nine screen recordings, the recording of the source alone, the rendered frames and the laptop's
 timing, and writes:
 
     out/assets/hero/NNNN.jpg         the source desktop alone, 10 pictures a second, 1920 wide
     out/assets/tile/sK/NNNN.jpg      each desktop of the take, 2 pictures a second, 960 wide
     out/assets/whole/sK/NNNN.jpg     the same at 1920 wide for the desktops the film goes into
     out/assets/final/NNNN.jpg        the rendered animation's frames
-    out/assets/before.jpg            the source's screen just before the fork
+    out/assets/before.jpg            the source's screen with Blender open, shown in a copy until its own window is up
     film/take.js                     window.TAKE: every time and number the film states
 
 Needs FFmpeg. Nothing here is invented: a number that is not in the take's files is not written."""
@@ -22,7 +22,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 RAW = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path.home() /
-                   "Desktop/clusy v2/fluid-research/sandbox/2026-12-19_film-take/raw")
+                   "Desktop/clusy v2/fluid-research/sandbox/2026-12-19_film-take-2/raw")
 OUT = HERE / "out" / "assets"
 TILE_FPS = 2
 
@@ -81,14 +81,16 @@ n = 0
 for f in range(1, take["frames"] + 1):
     shutil.copy(RAW / "frames" / f"frame_{f:04d}.jpg", d / f"{f:04d}.jpg")
     n += 1
-ff("-i", RAW / "shots" / "before" / "source.png", "-q:v", "3", OUT / "before.jpg")
+# what a copy shows until its own window is up: the source's screen with Blender open on the scene
+ff("-ss", f"{hero_doc['loaded_at_s'] + 1.0:.2f}", "-i", RAW / "rec" / "hero.mkv", "-frames:v", "1", "-q:v", "3", OUT / "before.jpg")
 
 doc = {
     "frames": take["frames"], "samples": take["samples"], "blender": "5.3.1",
     "source_id": take["source"][:9] + "…", "source_start_s": state["source"]["start_s"],
     "answer_s": take["answer_s"], "all_running_s": take["all_running_s"], "last_frame_s": take["last_frame_s"],
     "frame_mean_s": take["frame_mean_s"], "sandbox_seconds": take["sandbox_seconds"],
-    "laptop_s": laptop["whole_job_s"], "laptop": laptop["what"], "one_t4_s": laptop.get("one_t4_s"),
+    "laptop_s": laptop["whole_job_s"], "laptop": laptop["what"], "laptop_label": laptop["label"],
+    "one_t4_s": laptop.get("one_t4_s"),
     "usd_per_hour": 1.00, "tile_fps": TILE_FPS, "hero": hero_doc, "tiles": tiles,
 }
 (HERE / "film" / "take.js").write_text(

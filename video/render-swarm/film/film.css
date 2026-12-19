@@ -1,95 +1,102 @@
+/* The film's type and layout. Type follows fluid.sh: one light grotesk (Geist at 360 to 400), tight tracking,
+   tabular figures, a number above its small label, hairlines, pill labels; the mono face only for what is typed. */
 @font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
 @font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
-#grid { position: absolute; left: 0; top: 0; }
-#world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
-#flash { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #fff; opacity: 0; pointer-events: none; }
+#grid, #world, #wipe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: 1080px; background: #4533ae; transform: scaleY(0); }
 .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .scene > * { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
-.mono, .k, .f { font-family: "Geist Mono", monospace; }
 
-/* the big words */
-.huge { width: 1920px; text-align: center; font-size: 176px; font-weight: 700; letter-spacing: -0.055em; line-height: 1; white-space: nowrap; }
-.mid { width: 1920px; text-align: center; font-size: 96px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; color: #c9c8ff; white-space: nowrap; }
-.box { width: max-content; left: 0; right: 0; margin: 0 auto; padding: 0.06em 0.2em 0.12em; background: #fff; color: #301c8c; }
-.s1 .huge { font-size: 204px; } .s1 .mid { font-size: 104px; }
-.s1 .l1 { top: 236px; } .s1 .l2 { top: 478px; } .s1 .l3 { top: 618px; }
-.s3 .huge { font-size: 204px; } .s3 .mid { font-size: 104px; }
-.s3 .l1 { top: 232px; } .s3 .l2 { top: 372px; } .s3 .l3 { top: 618px; }
-.ghosts { width: 1920px; height: 1080px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); gap: 20px; padding: 20px; box-sizing: border-box; }
-.ghost { border: 2px solid #9d9cf1; opacity: 0; }
+/* lines of type that rise out of their own edge */
+.line { overflow: hidden; white-space: nowrap; }
+.line > span { display: block; will-change: transform; }
+.huge { left: 120px; font-size: 184px; font-weight: 400; letter-spacing: -0.05em; line-height: 1.14; }
+.huge.dim > span { color: #c9c8ff; }
+.s1 .l1 { top: 216px; } .s1 .l2 { top: 418px; } .s1 .l3 { top: 620px; }
+.s3 .huge { font-size: 140px; }
+.s3 .l1 { top: 172px; } .s3 .l2 { top: 332px; } .s3 .l3 { top: 492px; } .s3 .l4 { top: 668px; }
+.accent > span { display: inline-block; padding: 0 0.16em; background: #fff; color: #301c8c; }
+.s3 .l4 { font-size: 184px; }
+
+/* pills */
+.pill { padding: 10px 22px 12px; border-radius: 100px; background: #fff; color: #301c8c; font-size: 30px; font-weight: 450; letter-spacing: -0.02em; white-space: nowrap; }
+.pill.c0 { left: 96px; top: 250px; } .pill.c1 { left: 1420px; top: 430px; } .pill.c2 { left: 150px; top: 716px; }
+.pill.jobpill { left: 72px; top: 126px; }
+.pill.code { left: 72px; top: 964px; font-family: "Geist Mono", monospace; font-size: 27px; font-weight: 450; letter-spacing: 0; }
+.pill.playpill { left: 160px; top: 8px; font-size: 26px; padding: 7px 18px 9px; }
 
 /* screens */
 .scr { transform-origin: 0 0; }
 .scr canvas { display: block; }
 .mainscr canvas, .player canvas { width: 1920px; height: 1080px; }
-.mainscr, .player { border: 4px solid #fff; box-shadow: 0 40px 120px rgba(13, 10, 46, 0.6); }
-.mtop { position: absolute; left: 0; bottom: 100%; margin-bottom: 18px; font-family: "Geist Mono", monospace; font-size: 30px; font-weight: 500; color: #c9c8ff; white-space: nowrap; }
-.chip { font-family: "Geist Mono", monospace; font-size: 30px; font-weight: 500; padding: 12px 20px; background: #0d0a2e; border: 2px solid #fff; white-space: nowrap; }
-.chip.c0 { left: 96px; top: 250px; } .chip.c1 { left: 1420px; top: 430px; } .chip.c2 { left: 150px; top: 716px; }
-.cap { width: 1920px; text-align: center; top: 952px; font-size: 54px; font-weight: 600; letter-spacing: -0.02em; }
-.tagline { left: 60px; top: 112px; font-family: "Geist Mono", monospace; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; color: #c9c8ff; text-transform: uppercase; white-space: nowrap; }
-.tagline b { color: #301c8c; background: #fff; font-weight: 600; padding: 4px 12px; margin-right: 20px; }
-.s6 .tagline { left: 160px; top: 6px; font-size: 26px; }
-.lapcard { left: 1250px; top: 214px; width: 610px; box-sizing: border-box; padding: 38px 40px 34px; background: #0d0a2e; border: 2px solid #9d9cf1; }
-.lapcard .k { font-size: 32px; letter-spacing: 0.06em; color: #9d9cf1; text-transform: uppercase; }
-.lapcard .v { font-size: 116px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.08; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lapcard .bar { height: 12px; margin: 22px 0 16px; background: rgba(255, 255, 255, 0.16); }
-.lapcard .bar u { display: block; height: 12px; background: #fff; }
-.lapcard .s { font-family: "Geist Mono", monospace; font-size: 29px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lapcard .f { font-size: 23px; color: #9d9cf1; margin-top: 26px; white-space: nowrap; }
+.mainscr, .player { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
+.mtop { position: absolute; left: 0; bottom: 100%; margin-bottom: 18px; font-size: 30px; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.72); white-space: nowrap; }
+.cap { width: 1920px; text-align: center; top: 950px; font-size: 56px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2; }
 
-/* the wall */
+/* a number above its small label, hairlines between */
+.side { left: 1452px; top: 214px; width: 410px; }
+.stat .v { font-size: 124px; font-weight: 360; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat .v small { font-size: 44px; font-weight: 400; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.6); margin-left: 12px; }
+.stat .k { margin-top: 8px; font-size: 27px; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.72); white-space: nowrap; }
+.stat .k em { font-style: normal; color: rgba(255, 255, 255, 0.5); }
+.side .rule { height: 2px; margin: 26px 0 24px; background: rgba(255, 255, 255, 0.26); }
+
+/* the fork and the wall */
+.forkword { left: 1452px; top: 330px; font-family: "Geist Mono", monospace; font-size: 118px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.2; }
+.wallhead { left: 72px; top: 62px; font-size: 68px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.2; }
 .wallbox { width: 1920px; height: 1080px; }
 .wallbox > * { position: absolute; left: 0; top: 0; }
-.tile { border: 2px solid rgba(157, 156, 241, 0.75); background: #0d0a2e; }
+.tile { outline: 2px solid rgba(255, 255, 255, 0.45); background: #0d0a2e; }
 .tile canvas { width: 432px; height: 243px; }
-.tile[data-state="forking"] canvas, .tile[data-state="starting"] canvas { filter: saturate(0.3) brightness(0.55); }
-.tile[data-state="done"] { border-color: #fff; }
-.thead { position: absolute; left: 0; right: 0; bottom: 5px; height: 25px; padding: 0 9px; box-sizing: border-box; display: flex; gap: 10px; align-items: center; background: rgba(13, 10, 46, 0.9); font-family: "Geist Mono", monospace; font-size: 13.5px; white-space: nowrap; }
-.thead b { font-weight: 600; } .thead span { color: #c9c8ff; } .thead i { font-style: normal; margin-left: auto; font-variant-numeric: tabular-nums; }
+.tile[data-state="forking"] canvas, .tile[data-state="starting"] canvas { filter: saturate(0.4) brightness(0.6); }
+.tile[data-state="done"] { outline-color: #fff; }
+.thead { position: absolute; left: 0; right: 0; bottom: 5px; height: 26px; padding: 0 10px; box-sizing: border-box; display: flex; gap: 10px; align-items: center; background: rgba(13, 10, 46, 0.9); font-size: 14.5px; letter-spacing: -0.01em; white-space: nowrap; }
+.thead b { font-weight: 550; } .thead span { color: #c9c8ff; } .thead i { font-style: normal; margin-left: auto; font-variant-numeric: tabular-nums; }
 .tile[data-state="done"] .thead { background: #fff; color: #301c8c; } .tile[data-state="done"] .thead span { color: #301c8c; }
 .tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #0d0a2e; }
 .tbar u { display: block; height: 5px; background: #fff; }
-.wallhead { left: 72px; top: 76px; font-size: 60px; font-weight: 500; letter-spacing: -0.03em; color: #c9c8ff; white-space: nowrap; }
-.wallhead b { color: #fff; font-weight: 700; }
-.forkword { width: 520px; left: 1384px; top: 330px; font-size: 168px; text-shadow: 0 8px 60px rgba(13, 10, 46, 0.6); }
-.code { left: 72px; top: 968px; font-family: "Geist Mono", monospace; font-size: 30px; font-weight: 500; padding: 10px 18px; background: #0d0a2e; border: 2px solid #9d9cf1; white-space: nowrap; }
-.hud { left: 1440px; top: 172px; width: 420px; }
-.hud .row { margin-bottom: 26px; }
-.hud .k { font-size: 25px; letter-spacing: 0.06em; color: #9d9cf1; text-transform: uppercase; }
-.hud .v { font-size: 132px; font-weight: 700; letter-spacing: -0.055em; line-height: 1.02; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hud .v small { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: #c9c8ff; margin-left: 12px; }
-.hud .lapse { font-family: "Geist Mono", monospace; font-size: 22px; color: #9d9cf1; }
-.alldone { top: 420px; font-size: 150px; box-shadow: 0 30px 120px rgba(13, 10, 46, 0.7); }
 
-/* the joined film */
-.strip { left: 160px; top: 976px; width: 1600px; height: 50px; display: flex; gap: 5px; }
-.seg { position: relative; height: 14px; background: rgba(255, 255, 255, 0.18); }
-.seg u { position: absolute; left: 0; top: 0; height: 14px; background: #fff; }
-.seg span { position: absolute; left: 0; top: 22px; font-family: "Geist Mono", monospace; font-size: 17px; color: #9d9cf1; white-space: nowrap; }
+/* the joined video */
+.strip { left: 160px; top: 984px; width: 1600px; height: 50px; display: flex; gap: 5px; }
+.seg { position: relative; height: 10px; background: rgba(255, 255, 255, 0.2); }
+.seg u { position: absolute; left: 0; top: 0; height: 10px; background: #fff; }
+.seg span { position: absolute; left: 0; top: 20px; font-size: 19px; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
 .seg.on span { color: #fff; }
 
-/* the result */
-.col { width: 860px; top: 96px; text-align: center; }
-.col.a { left: 70px; } .col.b { left: 990px; }
-.col .k { font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; color: #9d9cf1; white-space: nowrap; }
-.col .art { height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; margin: 10px 0 26px; }
-.col .mini { display: grid; grid-template-columns: repeat(3, 58px); gap: 7px; }
-.col .mini i { height: 32px; border: 2.5px solid #fff; background: rgba(255, 255, 255, 0.16); }
-.col .v { position: relative; display: inline-block; font-size: 168px; font-weight: 700; letter-spacing: -0.055em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.col .strike { position: absolute; left: -3%; right: -3%; top: 52%; height: 12px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
-.col .f { font-size: 25px; color: #9d9cf1; margin-top: 18px; }
-.faster { top: 236px; font-size: 112px; box-shadow: 0 24px 90px rgba(13, 10, 46, 0.7); }
-.costline { width: 1920px; text-align: center; top: 800px; font-size: 80px; font-weight: 500; letter-spacing: -0.03em; }
-.costline b { font-weight: 700; }
-.fineprint { width: 1920px; text-align: center; top: 916px; font-family: "Geist Mono", monospace; font-size: 27px; color: #9d9cf1; }
+/* the race, as fluid.sh draws one: white paper, grey ink, one accent */
+.s7 .paper { width: 1920px; height: 1080px; background: #fff; }
+.rlabel { left: 160px; top: 96px; padding: 9px 20px 11px; border-radius: 100px; background: #f5f5f5; color: #5c5c5c; font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; }
+.rclock { left: 160px; top: 168px; width: 1600px; display: flex; align-items: baseline; justify-content: space-between; color: #2b2b2b; }
+.rclock span { font-size: 190px; font-weight: 360; letter-spacing: -0.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rclock em { font-style: normal; font-size: 28px; letter-spacing: -0.02em; color: #767676; }
+.rrule { left: 160px; width: 1600px; height: 2px; background: #e0e0e0; transform-origin: 0 50%; }
+.rrule.r1 { top: 398px; } .rrule.r2 { top: 708px; }
+.lane { left: 160px; width: 1600px; display: grid; grid-template-columns: 380px 1220px; align-items: center; }
+.lane.a { top: 446px; } .lane.b { top: 574px; }
+.lane .who { font-size: 38px; letter-spacing: -0.03em; color: #5c5c5c; white-space: nowrap; }
+.lane .who small { display: block; margin-top: 4px; font-size: 22px; letter-spacing: -0.01em; color: #8c8c8c; }
+.lane.b .who { color: #301c8c; }
+.lane .run { position: relative; width: 940px; height: 26px; }
+.lane .run i { display: block; width: 940px; height: 26px; border-radius: 0 13px 13px 0; background: #8c8c8c; transform-origin: 0 50%; transform: scaleX(0); }
+.lane.b .run i { background: #301c8c; }
+.lane .run b { position: absolute; top: -9px; margin-left: 18px; font-size: 36px; font-weight: 400; letter-spacing: -0.03em; color: #2b2b2b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cells { left: 160px; top: 748px; width: 1600px; display: grid; grid-template-columns: 1.35fr 1fr 1.1fr; gap: 48px; align-items: end; }
+.cell .v { font-size: 104px; font-weight: 360; letter-spacing: -0.05em; line-height: 1.05; color: #2b2b2b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cell.big .v { font-size: 150px; color: #301c8c; }
+.cell .k { margin-top: 10px; font-size: 26px; letter-spacing: -0.02em; color: #767676; white-space: nowrap; }
 
-/* the end card */
-.end .logo { left: 120px; top: 356px; } .end .logo img { height: 149px; display: block; }
-.end .title { left: 120px; top: 548px; font-size: 62px; font-weight: 360; letter-spacing: -0.02em; white-space: nowrap; }
-.end .url { left: 120px; top: 658px; font-family: "Geist Mono", monospace; font-size: 44px; font-weight: 500; color: #9d9cf1; }
+/* what else they are for, and the lockup */
+.s8 .o1 { top: 292px; }
+.forline { left: 120px; top: 502px; font-size: 184px; font-weight: 400; letter-spacing: -0.05em; line-height: 1.14; white-space: nowrap; }
+.forline .for { color: #c9c8ff; margin-right: 0.22em; }
+.forline .term { display: inline-block; overflow: hidden; vertical-align: top; height: 1.3em; }
+.forline .term b { display: block; font-weight: 400; }
+.lock { left: 120px; top: 392px; }
+.lock img { height: 160px; display: block; }
+.lock .url { margin-top: 44px; font-family: "Geist Mono", monospace; font-size: 50px; font-weight: 450; color: #c9c8ff; }
 
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
 #bar input { flex: 1; }

@@ -1,13 +1,17 @@
 # Music
 
-**Swing Has Swung** by Shane Ivers, https://www.silvermansound.com
+**Swing is the Answer** by Diego Nava, from Mixkit: https://mixkit.co/free-stock-music/jazz/
 
-Licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/): free for any use,
-commercial too, with this credit wherever the film is posted:
+Mixkit lists it under its Stock Music Free License: free to use in commercial and personal projects, online videos
+and ads included, with no credit required. Two things to know before a use that is not an online video:
 
-> Music: Swing Has Swung by Shane Ivers - https://www.silvermansound.com
+- Third-party summaries of that licence say it leaves out music on CD or DVD, in video games, and in TV and radio
+  broadcast. The licence's own text is at https://mixkit.co/license/#musicFree (it loads in a browser; read it there
+  before any such use).
+- Mixkit may end the licence for someone who breaks its terms.
 
-The composer also sells a licence with no credit needed (30 USD, uncompressed WAV) on the track's page:
-https://www.silvermansound.com/free-music/swing-has-swung
+No credit is needed anywhere. The film uses the track's last 32 seconds, from 1:10.55 to its own final hit; nothing
+else is changed.
 
-The film uses 33 seconds of it, from 1:36.00 to the track's own last chord. Nothing else is changed.
+The second draft used "Swing Has Swung" by Shane Ivers (CC BY 4.0, which needs a credit wherever the film is posted,
+or his 30 USD licence). The owner asked for music that needs neither, so it was replaced.
