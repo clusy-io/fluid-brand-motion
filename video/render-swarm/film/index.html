@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid desktops: fork and swarm</title>
+<link rel="stylesheet" href="film.css">
+<script type="importmap">
+{ "imports": { "three": "/fluid-sandbox/edit/node_modules/three/build/three.module.js", "three/addons/": "/fluid-sandbox/edit/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <canvas id="flat" width="1920" height="1080"></canvas>
+  <div id="front"></div>
+</div>
+<div id="bar">
+  <button id="play">Play</button>
+  <input id="seek" type="range" min="0" step="0.01" value="0">
+  <span id="clock"></span>
+</div>
+<script src="lib.js"></script>
+<script type="module" src="film.js"></script>
+</body>
+</html>
