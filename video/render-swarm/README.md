@@ -26,9 +26,9 @@ Every picture of a desktop is a screen recording of one run on Fluid's developme
 | The wall | The nine desktops' own recordings as a time-lapse; each tile's count and finish time are its own | 16 frames each, 12.0 s a frame on a T4 |
 | 3 min 59 s | The fork asked to the last of the 144 frames written | 239.1 s |
 | $0.56 | 2,020 sandbox seconds at the T4 sandbox's price, $1.00 an hour by the second | |
-| The laptop | The same file on a MacBook Pro (M5). On its GPU: 28.7 s a frame, 1 h 09 min for the video. On its CPU: about 85 s a frame, about 3 h 25 min | From four frames (GPU) and two (CPU); the laptop did not render all 144 |
+| The laptop | The same file on a MacBook Pro (M5). On its GPU: 28.7 s a frame, 1 h 09 min for the video. On its CPU: 83.4 s a frame, 3 h 20 min | From four frames each; the laptop did not render all 144 |
 
-**Which laptop figure the film states is one line** (`raw/laptop.json` of the take, then `python3 assets.py`): against the laptop's GPU the swarm is 17 times faster; against its CPU, about 51 times. This draft states the GPU's.
+**Which laptop figure the film states is one line** (`raw/laptop.json` of the take, then `python3 assets.py`): against the laptop's GPU the swarm is 17 times faster; against its CPU, 50 times. This draft states the GPU's.
 
 The run's record: `fluid-research/sandbox/2026-12-19_film-take-2`. One thing found on the way: a fog whose density comes from a noise texture made Cycles end renders on the sandboxes' T4s with a GPU fault (5 of 8 desktops in a first attempt); the scene uses fog of one density, with which 400 frames rendered with no fault.
 
