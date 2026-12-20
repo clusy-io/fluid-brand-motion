@@ -71,3 +71,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
 #bar input { flex: 1; }
 body.render #bar { display: none; }
+
+/* the title's ground: footage under a veil of the sheet's indigo */
+.veil { width: 1920px; height: 1080px; background: rgba(48, 28, 140, 0.66); }
+.hook canvas { filter: saturate(0.85); }

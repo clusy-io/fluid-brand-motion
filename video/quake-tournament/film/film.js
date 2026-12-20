@@ -105,6 +105,10 @@ const between = (t, a, c) => t >= a && t < c;
 
 // ---- 1. the title ---------------------------------------------------------------------------------------------------
 const s1 = el(world, 'scene s1');
+// behind the title: the final's first highlight, real footage under the sheet's own colour
+const HOOK = K.matches[K.matches.length - 1].clips[0];
+const hook = screen(s1, 'full hook', 1920, 1080);
+el(s1, 'veil');
 const name1 = el(s1, 'nameline n1', `<span><img src="${LOCKUP}" alt=""></span>`);
 const t1 = poster(s1, [[K.words.title1], [K.words.title2]], { top: 400, cap: 190 });
 
@@ -139,7 +143,7 @@ const mid = (id) => Y[id] + SH + GAP / 2;
 const lines = [
   line(X1 + SW, mid('sf1') - 1.5, 65, 3), line(X1 + SW + 65 - 1.5, mid('sf1'), 3, Y.final + SH / 2 - mid('sf1')), line(X1 + SW + 65, Y.final + SH / 2 - 1.5, 65, 3),
   line(X1 + SW, mid('sf2') - 1.5, 65, 3), line(X1 + SW + 65 - 1.5, Y.final + SH + GAP + SH / 2, 3, mid('sf2') - (Y.final + SH + GAP + SH / 2)), line(X1 + SW + 65, Y.final + SH + GAP + SH / 2 - 1.5, 65, 3),
-  line(X2 + SW, mid('final') - 1.5, 130, 3),
+  line(X2 + SW, mid('final') - 1.5, 76, 3),
 ];
 const champ = el(bk, 'champ', `<small>${K.words.champion}</small><div>${name(FIN.winner).replace(' ', '<br>')}</div>`);
 champ.style.left = `${XC}px`; champ.style.top = `${mid('final') - 96}px`;
@@ -218,7 +222,10 @@ function renderAt(t) {
   wipeAt(t);
 
   s1.style.display = t < T.how ? '' : 'none';
-  if (t < T.how) { rise(name1, t, T.title); rise(t1[0], t, T.t2); rise(t1[1], t, T.t3); }
+  if (t < T.how) {
+    jobs.push(hook.draw(frame(`${HOOK.dir}/main`, 1 + Math.floor(t * FPS + 1e-6), HOOK.frames)));
+    rise(name1, t, T.title); rise(t1[0], t, T.t2); rise(t1[1], t, T.t3);
+  }
 
   const in2 = between(t, T.how, T.bracket); s2.style.display = in2 ? '' : 'none';
   if (in2) {

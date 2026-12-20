@@ -30,77 +30,58 @@ const K0 = {
   {
    "id": "sf1",
    "title": "Semi-final 1",
-   "a": "Fable",
-   "b": "Opus",
+   "a": "Astra",
+   "b": "Luna",
    "score": {
-    "Fable": 4,
-    "Opus": 3
+    "Astra": 2,
+    "Luna": 0
    },
-   "winner": "Fable",
+   "winner": "Astra",
    "won_by": "score",
    "minutes": 8.0,
-   "turns": 1052,
+   "turns": 948,
    "map_name": "The Edge",
    "rules": "dm",
-   "kills": 8,
-   "own": 1,
+   "kills": 2,
+   "own": 0,
    "clips": [
     {
-     "dir": "sf2/c0",
+     "dir": "sf1/c0",
      "frames": 90,
-     "pov": "Fable",
-     "other": "Opus",
-     "line": "Opus was machinegunned by Fable",
+     "pov": "Astra",
+     "other": "Luna",
+     "line": "Luna was machinegunned by Astra",
      "kind": "kill",
      "kill_frame": 63,
      "before": {
-      "Fable": -1,
-      "Opus": 0
+      "Astra": 0,
+      "Luna": 0
      },
      "after": {
-      "Fable": 0,
-      "Opus": 0
+      "Astra": 1,
+      "Luna": 0
      },
-     "said": "Opponent very close at right, filling the right side of screen",
-     "game_s": 120.0
+     "said": "Opponent still exposed just left of the crosshair in the corner.",
+     "game_s": 387.8
     },
     {
-     "dir": "sf2/c1",
+     "dir": "sf1/c1",
      "frames": 90,
-     "pov": "Opus",
-     "other": "Fable",
-     "line": "Fable was blown away by Opus's super shotgun",
+     "pov": "Astra",
+     "other": "Luna",
+     "line": "Luna was machinegunned by Astra",
      "kind": "kill",
      "kill_frame": 63,
      "before": {
-      "Fable": 0,
-      "Opus": 0
+      "Astra": 1,
+      "Luna": 0
      },
      "after": {
-      "Fable": 0,
-      "Opus": 1
+      "Astra": 2,
+      "Luna": 0
      },
-     "said": "Blood spatter on screen, I'm taking hits; opponent near the stairs ahead around (490,295).",
-     "game_s": 160.7
-    },
-    {
-     "dir": "sf2/c2",
-     "frames": 90,
-     "pov": "Fable",
-     "other": "Opus",
-     "line": "Opus was gunned down by Fable",
-     "kind": "kill",
-     "kill_frame": 63,
-     "before": {
-      "Fable": 3,
-      "Opus": 3
-     },
-     "after": {
-      "Fable": 4,
-      "Opus": 3
-     },
-     "said": "Enemy on stairs at crosshair, bleeding",
-     "game_s": 463.1
+     "said": "Blood sprays from the close opponent just left of center.",
+     "game_s": 422.0
     }
    ]
   },
@@ -184,88 +165,126 @@ const K0 = {
   {
    "id": "final",
    "title": "Final",
-   "a": "Fable",
-   "b": "Opus",
+   "a": "Astra",
+   "b": "Fable",
    "score": {
-    "Fable": 4,
-    "Opus": 3
+    "Astra": 8,
+    "Fable": 14
    },
    "winner": "Fable",
    "won_by": "score",
    "minutes": 8.0,
-   "turns": 1052,
-   "map_name": "The Edge",
-   "rules": "dm",
-   "kills": 8,
+   "turns": 1067,
+   "map_name": "The Warehouse",
+   "rules": "arena",
+   "kills": 23,
    "own": 1,
    "clips": [
     {
-     "dir": "sf2/c0",
+     "dir": "final/c0",
      "frames": 90,
-     "pov": "Fable",
-     "other": "Opus",
-     "line": "Opus was machinegunned by Fable",
-     "kind": "kill",
-     "kill_frame": 63,
-     "before": {
-      "Fable": -1,
-      "Opus": 0
-     },
-     "after": {
-      "Fable": 0,
-      "Opus": 0
-     },
-     "said": "Opponent very close at right, filling the right side of screen",
-     "game_s": 120.0
-    },
-    {
-     "dir": "sf2/c1",
-     "frames": 90,
-     "pov": "Opus",
+     "pov": "Astra",
      "other": "Fable",
-     "line": "Fable was blown away by Opus's super shotgun",
+     "line": "Fable was railed by Astra",
      "kind": "kill",
      "kill_frame": 63,
      "before": {
-      "Fable": 0,
-      "Opus": 0
+      "Astra": 0,
+      "Fable": 0
      },
      "after": {
-      "Fable": 0,
-      "Opus": 1
+      "Astra": 1,
+      "Fable": 0
      },
-     "said": "Blood spatter on screen, I'm taking hits; opponent near the stairs ahead around (490,295).",
-     "game_s": 160.7
+     "said": "Metal wall ahead; opponent is nearby to the left.",
+     "game_s": 16.7
     },
     {
-     "dir": "sf2/c2",
+     "dir": "final/c1",
      "frames": 90,
      "pov": "Fable",
-     "other": "Opus",
-     "line": "Opus was gunned down by Fable",
+     "other": "Astra",
+     "line": "Astra was cut in half by Fable's chaingun",
      "kind": "kill",
      "kill_frame": 63,
      "before": {
-      "Fable": 3,
-      "Opus": 3
+      "Astra": 3,
+      "Fable": 1
      },
      "after": {
-      "Fable": 4,
-      "Opus": 3
+      "Astra": 3,
+      "Fable": 2
      },
-     "said": "Enemy on stairs at crosshair, bleeding",
-     "game_s": 463.1
+     "said": "Small object far down corridor near 487,280, maybe enemy",
+     "game_s": 70.3
+    },
+    {
+     "dir": "final/c2",
+     "frames": 90,
+     "pov": "Astra",
+     "other": "Fable",
+     "line": "Fable was railed by Astra",
+     "kind": "kill",
+     "kill_frame": 63,
+     "before": {
+      "Astra": 3,
+      "Fable": 6
+     },
+     "after": {
+      "Astra": 4,
+      "Fable": 6
+     },
+     "said": "Opponent in the corridor just right of center.",
+     "game_s": 143.1
+    },
+    {
+     "dir": "final/c3",
+     "frames": 90,
+     "pov": "Fable",
+     "other": "Astra",
+     "line": "Astra was railed by Fable",
+     "kind": "kill",
+     "kill_frame": 63,
+     "before": {
+      "Astra": 7,
+      "Fable": 9
+     },
+     "after": {
+      "Astra": 7,
+      "Fable": 10
+     },
+     "said": "Enemy soldier ahead by the wall at about (483,255)",
+     "game_s": 243.9
+    },
+    {
+     "dir": "final/c4",
+     "frames": 90,
+     "pov": "Fable",
+     "other": "Astra",
+     "line": "Astra was railed by Fable",
+     "kind": "kill",
+     "kill_frame": 63,
+     "before": {
+      "Astra": 9,
+      "Fable": 13
+     },
+     "after": {
+      "Astra": 9,
+      "Fable": 14
+     },
+     "said": "Railgun trail down corridor, enemy possibly at far end near door around 470,285",
+     "game_s": 429.5
     }
    ]
   }
  ],
  "totals": {
-  "turns": 1052,
-  "in": 2248402,
-  "out": 114893,
-  "usd": 17.052,
-  "kills": 8,
-  "game_minutes": 8.0
+  "turns": 3067,
+  "in": 6021492,
+  "out": 318472,
+  "usd": 45.501999999999995,
+  "kills": 33,
+  "game_minutes": 24.0
  }
 };
 K0.words = {
