@@ -19,7 +19,7 @@ const prog = (t, a, d = 0.6, ease = 'outQuint') => EASE[ease](clamp01((t - a) / 
 // Nothing shakes or flashes on a beat: the beats only say when a thing begins.
 const FPS = 24, BEAT = 1 / 3;
 const T = {
-  title: 0.09, t2: 0.75, t3: 1.42,                       // FLUID SANDBOXES / ARE NOW / FULL GPU DESKTOPS.
+  title: 0.09, t2: 0.75, t3: 1.42,                       // [Fluid Sandboxes, in the wordmark's cells] / are now / full GPU desktops.
   desk: 3.42,                                            // the real desktop
   give: 6.09,                                            // GIVE YOUR / AGENT SWARMS / GPU SANDBOXES: one frame
   fast: 8.76,                                            // TO RENDER VIDEOS / N× FASTER: a frame of its own, held
@@ -27,8 +27,8 @@ const T = {
   fork: 13.42, copies: 14.75,                            // fork(): one screen becomes nine
   wall: 15.42, zoom1: 16.09, back1: 17.42, zoom2: 18.75, back2: 20.09, wallEnd: 22.3,
   play: 22.75,                                           // the band is back: the joined video
-  race: 25.42, faster: 27.42,                            // your laptop against Fluid Sandboxes
-  outro: 29.09, terms: 29.76, lockup: 32.09, stop: 34.5,
+  race: 25.42, faster: 27.76,                            // your laptop against Fluid Sandboxes; the bars take 1.7 s
+  outro: 29.42, terms: 30.09, lockup: 32.09, stop: 34.5,
 };
 const CUTS = [T.desk, T.give, T.fast, T.job, T.play, T.race, T.outro];
 window.TIMELINE = { fps: FPS, duration: T.stop };
@@ -45,7 +45,7 @@ const STORY = {
   give: ['Give your', 'agent swarms', 'GPU sandboxes'],
   fast1: 'to render videos',
   terms: ['training', 'inference', 'fine-tuning', 'rendering', 'robotics', 'simulations'],
-  price: '$1 per GPU hour on T4',
+  price: '$1', priceOf: '/ GPU hour for NVIDIA T4',
 };
 STORY.speedup = Math.round(STORY.laptopS / STORY.swarmS);
 STORY.fast2 = `${STORY.speedup}× faster`;

@@ -2,19 +2,20 @@
 
 [All assets](../../) · [Brand guide](../../brand/) · [The Sandbox film's style guide](../fluid-sandbox/)
 
-**Draft 4** &nbsp; 19 December 2026 &nbsp; / &nbsp; 34.5 s &nbsp; / &nbsp; 1920 × 1080 &nbsp; / &nbsp; 24 fps &nbsp; / &nbsp; no voice, music only
+**Draft 5** &nbsp; 19 December 2026 &nbsp; / &nbsp; 34.5 s &nbsp; / &nbsp; 1920 × 1080 &nbsp; / &nbsp; 24 fps &nbsp; / &nbsp; no voice, music only
 
-A launch film for desktops in Fluid Sandboxes. Ad type on the indigo sheet (capitals, each line as wide as the frame, everything centred), then real footage: a Fluid desktop running Blender, forked into eight, nine windows rendering one flight over Yosemite Valley, the frames joined; then your laptop against Fluid Sandboxes as two bars that grow together; then what else the sandboxes are for, and the price. Earlier drafts are in this folder's history.
+A launch film for desktops in Fluid Sandboxes. Large light type on the indigo sheet (sentence case, one colour, everything centred), then real footage: a Fluid desktop running Blender, forked into eight, nine windows rendering one flight over Yosemite Valley, the frames joined; then your laptop against Fluid Sandboxes as two bars that grow together; then what else the sandboxes are for, and the price. Earlier drafts are in this folder's history.
 
 ## The owner's notes so far, and what the film does with them
 
 - **Nothing shakes or flashes.** A thing appears, by a rise out of its own edge or a fade, and then holds still. Screens do not drift. Scenes change behind a stepped wipe.
-- **Ad type.** Capitals at weight 800, each line set as wide as the block, everything centred. "Give your agent swarms GPU sandboxes" is one frame; "To render videos N× faster" is a frame of its own, held about two seconds.
+- **Large type, centred, one colour.** Geist at 400, sentence case, a block's lines all one size (the size at which its longest line fills the frame). Capitals were tried in draft 4 and thrown out, and so was a second colour for some words. "Give your agent swarms GPU sandboxes" is one frame; "to render videos N× faster" is a frame of its own, held about two seconds.
+- **The name in the wordmark's cells.** At the start and at the close, "Fluid Sandboxes" is the lockup followed by SANDBOXES drawn in the same block cells (`cellWord` in film.js): the owner's ask, and the one place the brand guide's "use the files" rule is stretched.
 - **Square tags, no pills,** as fluid.sh's buttons are square; they only fade.
 - **A nature scene:** Yosemite Valley at sunrise on real ground (below). No frame shows the desktop's wallpaper.
 - **No numbers over the fork and the wall.** One bar under the wall: the time at its left end, the frames at its right.
-- **The comparison is a graph and nothing else:** "Your laptop" and "Fluid Sandboxes", two bars from one floor that start together and climb at one speed, so their heights are the two times; "N× faster" very large. No cost.
-- **The close:** the Fluid lockup in place of the word, "Sandboxes for", and the changing word large in a white block; then the lockup and "$1 per GPU hour on T4".
+- **The comparison is a graph and nothing else:** "Your laptop" and "Fluid Sandboxes", two bars from one floor that start together and climb at one speed (1.7 s for the taller), so their heights are the two times; "N× faster" very large. No cost.
+- **The close:** the name, "for", and the changing word large in a white block; then the name over a very large "$1" and "/ GPU hour for NVIDIA T4".
 - **Music with no credit and no fee** ([music/CREDIT.md](music/CREDIT.md)); he likes the track.
 - **17×, as measured against the laptop's GPU:** his choice over the larger CPU figure.
 
@@ -41,16 +42,16 @@ The music is the last 32 seconds of a 180 BPM swing track; every scene begins on
 
 | Seconds | Scene |
 |:---|:---|
-| 0.0–3.4 | **FLUID SANDBOXES / ARE NOW / FULL GPU DESKTOPS.** |
+| 0.0–3.4 | The name in cells, then **are now / full GPU desktops.** |
 | 3.4–6.1 | The real desktop, Blender open on the valley; three square tags under it. |
-| 6.1–8.8 | **GIVE YOUR / AGENT SWARMS / GPU SANDBOXES** |
-| 8.8–11.4 | **TO RENDER VIDEOS / N× FASTER**, held. |
+| 6.1–8.8 | **Give your / agent swarms / GPU sandboxes** |
+| 8.8–11.4 | **to render videos / N× faster**, held. |
 | 11.4–13.4 | One desktop renders frame 1 in Blender's window, at its own speed. |
 | 13.4–15.4 | `fork()`: the one screen becomes nine. |
 | 15.4–22.7 | Nine sandboxes render it in parallel; one bar counts the time and the frames; the frame goes into two windows and back. |
 | 22.7–25.4 | The joined video plays; a strip shows whose frames are on screen. |
-| 25.4–29.1 | Your laptop against Fluid Sandboxes: two bars, then **N× FASTER**. |
-| 29.1–34.5 | The lockup and **SANDBOXES FOR** training, inference, fine-tuning, rendering, robotics, simulations; then the lockup and **$1 PER GPU HOUR ON T4**. |
+| 25.4–29.4 | Your laptop against Fluid Sandboxes: two bars, then **N× faster**. |
+| 29.4–34.5 | The name, **for** training, inference, fine-tuning, rendering, robotics, simulations; then **$1** / GPU hour for NVIDIA T4. |
 
 ## A voice, if one is added
 

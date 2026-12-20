@@ -1,5 +1,5 @@
 // Fluid Sandboxes: full GPU desktops, and a swarm of them rendering one video. A launch film, no voice.
-// Ad type on the indigo sheet (all capitals, each line set as wide as the frame, everything centred), then real
+// Large light type on the indigo sheet (one size a block, the longest line as wide as the frame, all centred), then real
 // footage: a Fluid desktop running Blender, forked into eight, nine windows rendering one flight over Yosemite
 // Valley, the frames joined; then the laptop against the swarm as two bars that grow together; then what else the
 // sandboxes are for, and the price. Every picture of a desktop is a recording of the measured take (take.js, made by
@@ -54,27 +54,56 @@ function rise(node, t, t0, dur = 0.5) {
   node.style.visibility = t >= t0 ? 'visible' : 'hidden';
 }
 
-// ---- ad type: a block of lines in capitals, each set as wide as the block, the block centred in the frame --------------
+// ---- large type: a centred block of lines, all one size: the size at which its longest line fills the width -----------
 const posters = [];
-/** lines: [text, class?]. Sizes are worked out once the type is loaded (fitPosters). */
-function poster(parent, lines, { width = 1660, cap = 330, max = 900, gap = 0.06 } = {}) {
+/** lines: [text, class?]. Sizes are worked out once the type is loaded (fitPosters). top: where the block begins;
+ *  left out, the block is centred in the frame's height. */
+function poster(parent, lines, { width = 1640, cap = 230, top = null, lead = 1.1 } = {}) {
   const nodes = lines.map(([text, cls]) => { const n = el(parent, `pline ${cls || ''}`, '<span></span>'); n.firstChild.textContent = text; return n; });
-  posters.push({ nodes, width, cap, max, gap });
+  posters.push({ nodes, width, cap, top, lead });
   return nodes;
 }
 function fitPosters() {
   for (const p of posters) {
-    const sizes = p.nodes.map((n) => {
+    const size = Math.min(p.cap, ...p.nodes.map((n) => {
       n.style.fontSize = '100px';
-      const pad = n.classList.contains('box') ? 0.36 : 0;                       // a boxed line's side padding, in em
-      return Math.min(p.cap, 100 * p.width / (n.firstChild.offsetWidth + pad * 100));
-    });
-    const high = (s) => sizes.reduce((a, x) => a + x * s * (0.9 + p.gap), 0);
-    const k = Math.min(1, p.max / high(1));
-    let y = (H - high(k)) / 2;
-    p.nodes.forEach((n, i) => { const s = sizes[i] * k; n.style.fontSize = `${s.toFixed(2)}px`; n.style.top = `${y.toFixed(1)}px`; y += s * (0.9 + p.gap); });
+      return 100 * p.width / (n.firstChild.offsetWidth + (n.classList.contains('box') ? 40 : 0));
+    }));
+    let y = p.top === null ? (H - p.nodes.length * size * p.lead) / 2 : p.top;
+    p.nodes.forEach((n) => { n.style.fontSize = `${size.toFixed(2)}px`; n.style.top = `${y.toFixed(1)}px`; y += size * p.lead; });
   }
 }
+
+// ---- the name: the lockup, and SANDBOXES drawn in the wordmark's own cells (6 by 10.5, a drop half a cell right and a
+// third of a cell down at 32%), the letters of the same block face FLUID is drawn in ---------------------------------------
+const GLYPH = {
+  S: ['███████', '██     ', '███████', '     ██', '███████'],
+  A: [' █████ ', '██   ██', '███████', '██   ██', '██   ██'],
+  N: ['███    ██', '████   ██', '██ ██  ██', '██  ██ ██', '██   ████'],
+  D: ['██████ ', '██   ██', '██   ██', '██   ██', '██████ '],
+  B: ['██████ ', '██   ██', '██████ ', '██   ██', '██████ '],
+  O: [' ██████ ', '██    ██', '██    ██', '██    ██', ' ██████ '],
+  X: ['██   ██', ' ██ ██ ', '  ███  ', ' ██ ██ ', '██   ██'],
+  E: ['███████', '██     ', '█████  ', '██     ', '███████'],
+};
+function cellWord(word) {
+  const CW = 6, CH = 10.5, DX = 3, DY = 3.36;
+  const rows = [0, 1, 2, 3, 4].map((r) => [...word].map((ch) => GLYPH[ch][r]).join(' '));
+  const runs = (ox, oy, o) => rows.map((row, y) => {
+    let out = '', x = 0; const cs = [...row];
+    while (x < cs.length) {
+      if (cs[x] === ' ') { x++; continue; }
+      const a = x; while (x < cs.length && cs[x] !== ' ') x++;
+      out += `<rect x="${ox + a * CW}" y="${oy + y * CH}" width="${(x - a) * CW}" height="${CH}"${o === 1 ? '' : ` opacity="${o}"`}/>`;
+    }
+    return out;
+  }).join('');
+  const w = [...rows[0]].length * CW + DX, h = 5 * CH + DY;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" fill="#ffffff">${runs(DX, DY, 0.32)}${runs(0, 0, 1)}</svg>`;
+}
+const SANDBOXES = `data:image/svg+xml,${encodeURIComponent(cellWord('SANDBOXES'))}`;
+/** The name as one line: the Fluid lockup and SANDBOXES in the same cells, both `h` tall. */
+const nameLine = (parent, cls) => el(parent, `nameline ${cls}`, `<span><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""><img src="${SANDBOXES}" alt=""></span>`);
 
 // ---- the ground: the indigo sheet and its grid, still ------------------------------------------------------------
 const grid = document.getElementById('grid');
@@ -105,16 +134,17 @@ const tag = (parent, cls, html) => el(parent, `row ${cls}`, html.map((x) => `<sp
 
 // ---- 1. the title; 3a. the ask; 3b. what for ------------------------------------------------------------------------
 const s1 = el(world, 'scene s1');
-const t1 = poster(s1, [[STORY.line1], [STORY.line2, 'dim'], [STORY.line3]]);
+const name1 = nameLine(s1, 'n1');
+const t1 = poster(s1, [[STORY.line2], [STORY.line3]], { top: 418, cap: 200 });
 const s3 = el(world, 'scene s3');
 const t3 = poster(s3, STORY.give.map((x) => [x]));
 const s4 = el(world, 'scene s4');
-const t4 = poster(s4, [[STORY.fast1], [STORY.fast2, 'box']], { cap: 420 });
+const t4 = poster(s4, [[STORY.fast1], [STORY.fast2, 'box']], { cap: 250, lead: 1.18 });
 
 // ---- 2, 5: the source desktop, the render on it, and the wall it becomes ---------------------------------------------
 const s2 = el(world, 'scene s2');
 const wallBox = el(s2, 'wallbox');
-const CELL = { w: 448, h: 252, gap: 16, x0: 272, y0: 134 };
+const CELL = { w: 432, h: 243, gap: 16, x0: 296, y0: 176 };
 const cellXY = (c) => [CELL.x0 + (c % 3) * (CELL.w + CELL.gap), CELL.y0 + Math.floor(c / 3) * (CELL.h + CELL.gap)];
 const ORDER = [0, 1, 2, 3, 5, 6, 7, 8];                   // the eight copies around the middle cell; the source keeps it
 const tiles = K.tiles.map((k, i) => {
@@ -157,11 +187,10 @@ const fasterLines = [...s7.querySelectorAll('.times .pline')];
 
 // ---- 8. what else they are for, and the price -------------------------------------------------------------------------
 const s8 = el(world, 'scene s8');
-const o1 = el(s8, 'brandline', `<img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""><span>Sandboxes</span>`);
-const o2 = el(s8, 'forword', 'for');
+const name8 = nameLine(s8, 'n8');
+const o2 = el(s8, 'pline forword', '<span>for</span>');
 const term = el(s8, 'pline term box', '<span></span>');
-const lock = el(s8, 'lock', `<img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""><div class="price"></div>`);
-lock.querySelector('.price').textContent = STORY.price;
+const price = el(s8, 'price', `<b>${STORY.price}</b><span>${STORY.priceOf}</span>`);
 
 // ---- the take, as a function of the run's own seconds ------------------------------------------------------------
 /** Film time -> seconds since the fork was asked. The fork and the starts play near their own speed; the render
@@ -183,12 +212,12 @@ function tileAt(tl, s) {
 
 // ---- one frame ---------------------------------------------------------------------------------------------------
 const lerpRect = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
-const R_DESK = [240, 74, 1440], R_JOB = [320, 150, 1280], R_PLAY = [240, 104, 1440];
+const R_DESK = [270, 112, 1380], R_JOB = [330, 172, 1260], R_PLAY = [270, 132, 1380];
 const HERO = K.hero;
 function heroUrl(sec) { return `${A}/hero/${pad4(Math.max(1, Math.min(HERO.pictures, Math.round(sec * HERO.fps) + 1)))}.jpg`; }
 const ZOOM_CELL = (tiles.find((x) => x.big && !x.src) || tiles[0]).cell;
 const between = (t, a, b) => t >= a && t < b;
-const ZOOM = 3.7;
+const ZOOM = 3.8;
 
 function renderAt(t) {
   const jobs = [];
@@ -196,7 +225,7 @@ function renderAt(t) {
 
   // 1. the title
   s1.style.display = t < T.desk ? '' : 'none';
-  if (t < T.desk) { rise(t1[0], t, T.title); rise(t1[1], t, T.t2); rise(t1[2], t, T.t3); }
+  if (t < T.desk) { rise(name1, t, T.title); rise(t1[0], t, T.t2); rise(t1[1], t, T.t3); }
   // 3a. the ask, one frame
   const in3 = between(t, T.give, T.fast); s3.style.display = in3 ? '' : 'none';
   if (in3) t3.forEach((n, i) => rise(n, t, T.give + 0.08 + i * BEAT));
@@ -283,7 +312,7 @@ function renderAt(t) {
   const in7 = between(t, T.race, T.outro); s7.style.display = in7 ? '' : 'none';
   if (in7) {
     // both bars begin at the same moment and climb at the same speed: the swarm's stops almost at once
-    const a = T.race + 0.5, end = T.faster - 0.2;
+    const a = T.race + 0.4, end = T.faster - 0.24;
     const now = STORY.laptopS * clamp01((t - a) / (end - a));
     const ha = BAR.tall * Math.min(now, STORY.laptopS) / STORY.laptopS, hb = BAR.tall * Math.min(now, STORY.swarmS) / STORY.laptopS;
     bars.a.querySelector('i').style.height = `${ha.toFixed(2)}px`; bars.b.querySelector('i').style.height = `${hb.toFixed(2)}px`;
@@ -294,17 +323,17 @@ function renderAt(t) {
     rise(fasterLines[0], t, T.faster); rise(fasterLines[1], t, T.faster + BEAT);
   }
 
-  // 8. what else they are for, and the price
+  // 8. what else they are for, and the price: the name holds still, what is under it changes
   const in8 = t >= T.outro; s8.style.display = in8 ? '' : 'none';
   if (in8) {
     const gone = t >= T.lockup;
-    o1.style.opacity = gone ? '0' : clamp01((t - T.outro - 0.1) / 0.3).toFixed(4);
-    o2.style.opacity = gone ? '0' : clamp01((t - T.terms + 0.2) / 0.2).toFixed(4);
-    const i = Math.min(STORY.terms.length - 1, Math.max(0, Math.floor((t - T.terms) / (BEAT * 1.15))));
+    rise(name8, t, T.outro + 0.1);
+    o2.style.display = gone ? 'none' : ''; if (!gone) rise(o2, t, T.terms - 0.3, 0.3);
+    const i = Math.min(STORY.terms.length - 1, Math.max(0, Math.floor((t - T.terms) / BEAT)));
     term.firstChild.textContent = STORY.terms[i];
     term.style.display = !gone && t >= T.terms ? '' : 'none';
-    if (!gone && t >= T.terms) rise(term, t, T.terms + i * BEAT * 1.15, 0.2);
-    fade(lock, t, T.lockup, { dur: 0.4 });
+    if (!gone && t >= T.terms) rise(term, t, T.terms + i * BEAT, 0.2);
+    fade(price, t, T.lockup, { dur: 0.35 });
   }
   return Promise.all(jobs);
 }
@@ -325,11 +354,11 @@ async function tick() {
 }
 play.onclick = () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; t0 = performance.now() - Number(seek.value) * 1000; if (playing) tick(); };
 seek.oninput = () => { playing = false; play.textContent = 'Play'; clk.textContent = Number(seek.value).toFixed(2); renderAt(Number(seek.value)); };
-document.fonts.load('800 100px Geist').then(() => document.fonts.ready).then(() => {
+Promise.all([document.fonts.load('400 100px Geist'), document.fonts.load('500 100px Geist')]).then(() => document.fonts.ready).then(() => {
   // the closing word is one size for every term: the size at which the longest fills the block
   let longest = STORY.terms[0];
   for (const x of STORY.terms) { term.firstChild.textContent = x; term.style.fontSize = '100px'; if (term.firstChild.offsetWidth > (term._w || 0)) { term._w = term.firstChild.offsetWidth; longest = x; } }
-  term.style.fontSize = `${Math.min(250, 100 * 1500 / (term._w + 36)).toFixed(2)}px`;
+  term.style.fontSize = `${Math.min(230, 100 * 1500 / (term._w + 40)).toFixed(2)}px`;
   fitPosters();
   return renderAt(0);
 }).then(() => { window.OVERLAY_READY = true; }, (e) => { console.error(String(e)); });
