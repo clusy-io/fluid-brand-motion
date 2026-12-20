@@ -75,3 +75,7 @@ body.render #bar { display: none; }
 /* the title's ground: footage under a veil of the sheet's indigo */
 .veil { width: 1920px; height: 1080px; background: rgba(48, 28, 140, 0.66); }
 .hook canvas { filter: saturate(0.85); }
+
+/* a match's own film */
+.row.eptop { top: 120px; }
+.row.bknext { top: 968px; }

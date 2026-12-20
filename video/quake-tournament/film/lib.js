@@ -14,7 +14,7 @@ const prog = (t, a, d = 0.6, ease = 'outQuint') => EASE[ease](clamp01((t - a) / 
 // ---- the clock: every cut sits on a beat of the track -----------------------------------------------------------
 // "Swing is the Answer" (Diego Nava, Mixkit) from 49.217 s of the track to its last hit: 180 BPM, the first beat
 // 0.09 s in. Nothing shakes or flashes on a beat: the beats only say when a thing begins.
-const FPS = 30, BEAT = 1 / 3;
+const FPS = 60, BEAT = 1 / 3;
 const B0 = 0.09, at = (beats) => B0 + beats * BEAT;
 const K = window.TAKE;
 const CLIP = K.clip_beats * BEAT;                         // one highlight's length (every highlight is the same)

@@ -25,7 +25,7 @@ const server = createServer((req, res) => {
 });
 const args = process.argv.slice(2);
 await new Promise((r) => server.listen(args[0] === 'serve' ? Number(args[1] || 4180) : 0, '127.0.0.1', r));
-const PAGE = `http://127.0.0.1:${server.address().port}/quake-tournament/film/index.html`;
+const PAGE = `http://127.0.0.1:${server.address().port}/quake-tournament/film/${process.env.EP ? 'episode.html' : 'index.html'}`;
 if (args[0] === 'serve') { console.log(`preview: ${PAGE}   (Ctrl-C to stop)`); await new Promise(() => {}); }
 
 const SCALE = args[0] === 'frames' ? Number(args[1] || 1) : 1;
@@ -39,7 +39,7 @@ async function openPage() {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
-  await page.goto(`${PAGE}?mode=render`);
+  await page.goto(`${PAGE}?mode=render${process.env.EP ? `&ep=${process.env.EP}` : ''}`);
   await page.waitForFunction(() => window.OVERLAY_READY === true, null, { timeout: 30000 }).catch(() => { failed = true; });
   if (failed) { await browser.close(); server.close(); process.exit(1); }
   return page;

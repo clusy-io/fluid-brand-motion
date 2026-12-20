@@ -264,7 +264,7 @@ function renderAt(t) {
       povTag.firstChild.textContent = `${name(cl.pov)}: its screen`;
       pipWho.textContent = `${M[cl.other].short}: its screen`;
       killTag.firstChild.textContent = cl.line;
-      killTag.style.opacity = after ? clamp01((n - cl.kill_frame) / 4).toFixed(4) : '0';
+      killTag.style.opacity = after ? clamp01((n - cl.kill_frame) / (FPS / 8)).toFixed(4) : '0';
       said.innerHTML = cl.said ? `<b>${M[cl.pov].short}</b> &rsaquo; ${cl.said}` : '';
       said.style.opacity = after ? '0' : clamp01((t - t0 - 0.15) / 0.25).toFixed(4);
     }
