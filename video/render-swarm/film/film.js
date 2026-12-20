@@ -204,7 +204,11 @@ function runAt(t) {
 function tileAt(tl, s) {
   const k = tl.k, done = k.frame_done_at_s.filter((x) => x <= s).length, total = k.range[1] - k.range[0] + 1;
   const state = s < k.running_s ? 'forking' : s < k.range_at_s ? 'starting' : s >= k.done_at_s ? 'done' : 'rendering';
-  const n = Math.max(0, Math.min(k.pictures - 1, Math.floor((s - k.rec_start_s) * K.tile_fps)));
+  // What a tile shows holds still: its window as it stood just before its last finished frame was written (the
+  // frame complete on the screen), and before its first is finished, its window a few seconds into that frame.
+  // A recording played straight at this speed would show every frame's noise settle 30 times a second.
+  const at = done > 0 ? k.frame_done_at_s[done - 1] - 0.6 : k.range_at_s + 4.0;
+  const n = Math.max(0, Math.min(k.pictures - 1, Math.floor((at - k.rec_start_s) * K.tile_fps)));
   // until its own window is up, a copy shows what it is a copy of: the source's screen at the fork
   const url = s < k.range_at_s + 0.4 ? `${A}/before.jpg` : `${A}/${tl.big ? 'whole' : 'tile'}/s${k.tile}/${pad4(n + 1)}.jpg`;
   return { done, total, state, url };
@@ -240,13 +244,13 @@ function renderAt(t) {
     const s = runAt(t), desk = t < T.give, job = between(t, T.job, T.fork), forked = t >= T.fork;
     // --- the main screen: still, but for its one glide into the wall
     let rect = R_DESK, mo = 1;
-    if (desk) jobs.push(main.draw(heroUrl(HERO.loaded_at_s + 0.4 + (t - T.desk) * 1.4)));           // Blender open on the scene
-    else if (job) { rect = R_JOB; jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 0.2 + (t - T.job)))); }   // frame 1 arriving, at its own speed
+    if (desk) jobs.push(main.draw(heroUrl(HERO.loaded_at_s + 2.0)));                                // Blender open on the scene, at rest
+    else if (job) { rect = R_JOB; jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 2.4 + (t - T.job)))); }   // frame 1 arriving, at its own speed, once the view has settled
     else if (forked) {
       const [cx, cy] = cellXY(4);
       rect = lerpRect(R_JOB, [cx, cy, CELL.w], prog(t, T.fork, 1.0, 'io'));
       mo = 1 - clamp01((t - T.fork - 0.95) / 0.1);                                               // the middle tile takes over
-      jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 0.2 + (T.fork - T.job))));
+      jobs.push(main.draw(heroUrl(HERO.first_pixels_s + 2.4 + (T.fork - T.job))));
     }
     place(main.node, rect[0], rect[1], rect[2], 1920, forked ? mo : 1);
     // --- the desktop's labels: square tags that only fade
@@ -267,12 +271,12 @@ function renderAt(t) {
     if (forked) {
       // the frame goes into one window and comes back, slowly enough to follow
       const zin = (a, b, cell) => {
-        if (t < a || t >= b + 0.8) return null;
-        const p = t < b ? prog(t, a, 0.9, 'io') : 1 - prog(t, b, 0.8, 'io');
+        if (t < a || t >= b + 1.0) return null;
+        const p = t < b ? prog(t, a, 1.1, 'io') : 1 - prog(t, b, 1.0, 'io');
         const [x, y] = cellXY(cell), S = lerp(1, ZOOM, p);
         return { tr: `translate3d(${lerp(0, 960 - (x + CELL.w / 2) * ZOOM, p).toFixed(3)}px, ${lerp(0, 540 - (y + CELL.h / 2) * ZOOM, p).toFixed(3)}px, 0) scale(${S.toFixed(5)})`, p };
       };
-      const z = zin(T.zoom1, T.back1, ZOOM_CELL) || zin(T.zoom2, T.back2, 4);
+      const z = zin(T.zoom1, T.back1, 4);
       zoom = z ? z.tr : '';
       const zp = z ? z.p : 0;
       let k = 0;
@@ -301,7 +305,8 @@ function renderAt(t) {
   // 6. the finished video
   const in6 = between(t, T.play, T.race); s6.style.display = in6 ? '' : 'none';
   if (in6) {
-    const p = clamp01((t - T.play - 0.15) / (T.race - T.play - 0.45)), f = Math.max(1, Math.min(STORY.frames, 1 + Math.floor(p * STORY.frames)));
+    // three of the video's frames to each picture of the film, evenly (the frames are blended over five: assets.py)
+    const f = Math.max(1, Math.min(STORY.frames, 1 + 3 * Math.round((t - T.play - 0.2) * FPS)));
     place(player.node, R_PLAY[0], R_PLAY[1], R_PLAY[2], 1920);
     jobs.push(player.draw(`${A}/final/${pad4(f)}.jpg`));
     segs.forEach((sg) => { sg.fill.style.width = `${(100 * clamp01((f - sg.k.range[0] + 1) / (sg.k.range[1] - sg.k.range[0] + 1))).toFixed(2)}%`; sg.n.classList.toggle('on', f >= sg.k.range[0] && f <= sg.k.range[1]); });

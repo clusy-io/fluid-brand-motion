@@ -25,7 +25,7 @@ const T = {
   fast: 8.76,                                            // TO RENDER VIDEOS / N× FASTER: a frame of its own, held
   job: 11.42,                                            // the render on one desktop; the band has stopped
   fork: 13.42, copies: 14.75,                            // fork(): one screen becomes nine
-  wall: 15.42, zoom1: 16.09, back1: 17.42, zoom2: 18.75, back2: 20.09, wallEnd: 22.3,
+  wall: 15.42, zoom1: 16.76, back1: 19.42, wallEnd: 22.3,   // one slow look into the middle window
   play: 22.75,                                           // the band is back: the joined video
   race: 25.42, faster: 27.76,                            // your laptop against Fluid Sandboxes; the bars take 1.7 s
   outro: 29.42, terms: 30.09, lockup: 32.09, stop: 34.5,

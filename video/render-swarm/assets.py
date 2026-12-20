@@ -76,11 +76,13 @@ lit = next((i / 10 for i in range(int(given * 10) + 3, len(levels)) if levels[i]
 hero_doc = {"fps": 10, "pictures": len(list(d.glob("*.jpg"))), "range_at_s": given, "first_pixels_s": lit,
             "loaded_at_s": round(at["loaded"] - hero["rec"]["start"], 2)}
 
+# The rendered frames, each blended with the four before it (weights 1 2 3 2 1): the film plays three of them to a
+# picture, and the blend is that speed's motion blur; it also takes out the denoiser's frame-to-frame shimmer.
 d = fresh(OUT / "final")
-n = 0
-for f in range(1, take["frames"] + 1):
-    shutil.copy(RAW / "frames" / f"frame_{f:04d}.jpg", d / f"{f:04d}.jpg")
-    n += 1
+ff("-framerate", "24", "-start_number", "1", "-i", RAW / "frames" / "frame_%04d.jpg", "-vf", "tmix=frames=5:weights='1 2 3 2 1'",
+   "-q:v", "2", "-start_number", "1", d / "%04d.jpg")
+n = len(list(d.glob("*.jpg")))
+assert n == take["frames"], (n, take["frames"])
 # what a copy shows until its own window is up: the source's screen with Blender open on the scene
 ff("-ss", f"{hero_doc['loaded_at_s'] + 1.0:.2f}", "-i", RAW / "rec" / "hero.mkv", "-frames:v", "1", "-q:v", "3", OUT / "before.jpg")
 
