@@ -9,6 +9,7 @@ source desktop (rec/hero.mkv) and film.json (which stages the wall shows, and th
     out/assets/tile/sK/STAGE/NNNN.jpg   each sandbox's rollout at each stage, 25 pictures a second, 960 wide
     out/assets/whole/sK/STAGE/NNNN.jpg  the same at 1920 wide for the sandbox the film goes into
     out/assets/final/NNNN.jpg           that sandbox's last policy walking, 1920 wide
+    out/assets/trio/sK/NNNN.jpg         the forks shown walking large: an upright cut of each one's last policy
     film/take.js                        window.TAKE: every time and number the film states
 
 A rollout is filmed at 50 pictures a second; every second one is kept and the film plays one to a frame (24 a second:
@@ -105,6 +106,15 @@ ff("-i", fin, "-vf", "select='not(mod(n\\,2))'", "-vsync", "0", "-q:v", "2", "-s
 final_n = len(list(d.glob("*.jpg")))
 fin_doc = json.loads(fin.with_suffix(".json").read_text())
 
+# The forks shown walking large: an upright cut (720 x 1080, the robot in the middle) of each one's last policy
+trio = {"sets": film["trio"], "from": film.get("trio_from", 60), "pictures": film.get("trio_pictures", 76)}
+for k in [k for row in trio["sets"] for k in row]:
+    d = fresh(OUT / "trio" / f"s{k}")
+    clip = RAW / "swarm" / f"s{k}" / "final" / f"{film['final_iteration']:05d}.mp4"
+    ff("-i", clip, "-vf", f"select='not(mod(n\\,2))*gte(n\\,{2 * trio['from']})*lt(n\\,{2 * (trio['from'] + trio['pictures'])})',crop=720:1080:600:0",
+       "-vsync", "0", "-q:v", "2", "-start_number", "1", d / "%04d.jpg")
+    assert len(list(d.glob("*.jpg"))) == trio["pictures"], (k, len(list(d.glob("*.jpg"))))
+
 d = fresh(OUT / "hero")
 ff("-i", RAW / "rec" / "hero.mkv", "-t", film.get("hero_seconds", 14), "-q:v", "3", d / "%04d.jpg")
 hero = {"fps": 24, "pictures": len(list(d.glob("*.jpg"))), "desk_at_s": film.get("hero_desk_at_s", 1.0), "job_at_s": film.get("hero_job_at_s", 6.0)}
@@ -121,7 +131,7 @@ doc = {
     "stages": stages, "winner": w,
     "final": {"it": film["final_iteration"], "pictures": final_n, "from": film.get("final_from", 1),
               "went_m": fin_doc["went_m"], "seconds": fin_doc["seconds"], "speed_m_s": round(fin_doc["went_m"] / fin_doc["seconds"], 2)},
-    "hero": hero, "tiles": tiles,
+    "trio": trio, "hero": hero, "tiles": tiles,
 }
 (HERE / "film" / "take.js").write_text(
     "// Made by assets.py from the measured take. Do not edit: run the take again and make it again.\n"

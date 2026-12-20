@@ -135,7 +135,7 @@ const tag = (parent, cls, html) => el(parent, `row ${cls}`, html.map((x) => `<sp
 
 // ---- 1. the title; 3a. the ask; 3b. what for ------------------------------------------------------------------------
 const s1 = el(world, 'scene s1');
-const name1 = nameLine(s1, 'n1');
+const name1 = el(s1, 'nameline n1', '<span><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""></span>');
 const t1 = poster(s1, [[STORY.line2], [STORY.line3]], { top: 418, cap: 200 });
 const s3 = el(world, 'scene s3');
 const t3 = poster(s3, STORY.give.map((x) => [x]));
@@ -166,17 +166,24 @@ const wallHead = el(s2, 'pline wallhead', `<span>The live run, forked: ${STORY.s
 const meter = el(s2, 'meter', `<div class="mt" data-k="clock"></div><div class="mbar"><u></u></div><div class="mf">iteration <span data-k="n"></span></div>`);
 const find = (root, k) => root.querySelector(`[data-k="${k}"]`);
 
-// ---- 6. the best policy, walking --------------------------------------------------------------------------------------
+// ---- 6. the forks walking, large: three, then three more ----------------------------------------------------------------
 const s6 = el(world, 'scene s6');
-const player = screen(s6, 'player', 1920, 1080);
-const playTags = tag(s6, 'playtags', [`Unitree G1 · walking at ${K.final.speed_m_s.toFixed(1)} m/s`, `Trained in ${Math.round(K.run_s / 60)} minutes on one T4`]);
+const PANEL = { w: 560, h: 840, gap: 40, x0: 80, y0: 150 };
+const panels = [0, 1, 2].map((i) => {
+  const sc = screen(s6, 'panel', 720, 1080);
+  const label = el(sc.node, 'plabel', '<b></b>');
+  place(sc.node, PANEL.x0 + i * (PANEL.w + PANEL.gap), PANEL.y0, PANEL.w, PANEL.w);
+  return { sc, label };
+});
+const byTile = (k) => K.tiles.find((x) => x.tile === k);
+const playTags = tag(s6, 'playtags', ['Unitree G1 · asked to walk at 1 m/s', `Each trained ${Math.round(K.run_s / 60)} minutes on one T4`]);
 
 // ---- 7. the race: two bars that start together and grow at one speed, so their lengths are the two times ---------------
 const BAR = { tall: 700 };
 const s7 = el(world, 'scene s7', `<div class="paper"></div>
 <div class="racecap">${STORY.sandboxes} training runs</div>
 <div class="bar a"><i></i><b data-k="la"></b></div><div class="bar b"><i></i><b data-k="lb"></b></div>
-<div class="who a">One GPU</div><div class="who b">Fluid Sandboxes</div>
+<div class="who a">Your computer<small>one T4</small></div><div class="who b">Fluid Sandboxes<small>${numberWord(STORY.sandboxes)} T4s</small></div>
 <div class="times"><div class="pline big"><span>${STORY.speedup}×</span></div><div class="pline word"><span>faster</span></div></div>`);
 const bars = { a: s7.querySelector('.bar.a'), b: s7.querySelector('.bar.b') };
 const fasterLines = [...s7.querySelectorAll('.times .pline')];
@@ -193,12 +200,12 @@ const price = el(s8, 'price', `<b>${STORY.price}</b><span>${STORY.priceOf}</span
 // plays the same few stages of training in every tile, in step, each from the moment the robot is set down, at the
 // rollout's own speed. Between stages the picture cuts; within one nothing but the robot moves.
 const NS = K.stages.length;
-const STAGE_T = K.stages.map((_, i) => T.wall + i * (T.wallEnd - T.wall + 0.45) / NS);
+const STAGE_T = K.stages.map((_, i) => T.wall + i * (T.walk - T.wall) / NS);
 const stageAt = (t) => { let i = 0; for (let j = 0; j < NS; j++) if (t >= STAGE_T[j]) i = j; return i; };
 /** The iteration and the run's seconds the wall's bar shows at film time t: straight lines between the stages. */
 function runAt(t) {
   if (t <= T.wall) return { it: K.fork.iteration, s: K.stages[0].at_s };
-  const pts = [...K.stages.map((st, i) => [STAGE_T[i], st.it, st.at_s]), [T.wallEnd, K.end_iteration, K.run_s]];
+  const pts = [...K.stages.map((st, i) => [STAGE_T[i], st.it, st.at_s]), [STAGE_T[NS - 1] + 0.6, K.end_iteration, K.run_s]];
   for (let i = 0; i < pts.length - 1; i++) {
     if (t < pts[i + 1][0]) { const p = (t - pts[i][0]) / (pts[i + 1][0] - pts[i][0]); return { it: lerp(pts[i][1], pts[i + 1][1], p), s: lerp(pts[i][2], pts[i + 1][2], p) }; }
   }
@@ -235,7 +242,7 @@ function renderAt(t) {
   if (in4) { rise(t4[0], t, T.fast + 0.08); rise(t4[1], t, T.fast + 0.08 + BEAT); }
 
   // 2, 5: the desktop, the run on one, the fork, the wall
-  const in2 = between(t, T.desk, T.give) || between(t, T.job, T.play);
+  const in2 = between(t, T.desk, T.give) || between(t, T.job, T.walk);
   s2.style.display = in2 ? '' : 'none';
   if (in2) {
     const desk = t < T.give, job = between(t, T.job, T.fork), forked = t >= T.fork;
@@ -297,13 +304,18 @@ function renderAt(t) {
     s2.style.transform = zoom;
   }
 
-  // 6. the best policy walks, at the rollout's own speed
-  const in6 = between(t, T.play, T.race); s6.style.display = in6 ? '' : 'none';
+  // 6. the forks walk, at the rollouts' own speed: three, and three more when the band comes back
+  const in6 = between(t, T.walk, T.race); s6.style.display = in6 ? '' : 'none';
   if (in6) {
-    const f = Math.max(1, Math.min(K.final.pictures, K.final.from + Math.floor((t - T.play + 0.34) * FPS + 1e-6)));
-    place(player.node, R_PLAY[0], R_PLAY[1], R_PLAY[2], 1920);
-    jobs.push(player.draw(`${A}/final/${pad4(f)}.jpg`));
-    fade(playTags, t, T.play + 0.3);
+    const set = t < T.walk2 ? 0 : 1, since = t - (set ? T.walk2 : T.walk) + (set ? 0 : 0.34);
+    const f = Math.max(1, Math.min(K.trio.pictures, 1 + Math.floor(since * FPS + 1e-6)));
+    panels.forEach((pn, i) => {
+      const k = K.trio.sets[set][i];
+      pn.label.firstChild.textContent = byTile(k).name;
+      pn.sc.node.dataset.state = k === K.winner ? 'done' : 'training';
+      jobs.push(pn.sc.draw(`${A}/trio/s${k}/${pad4(f)}.jpg`));
+    });
+    fade(playTags, t, T.walk + 0.3);
   }
 
   // 7. the race

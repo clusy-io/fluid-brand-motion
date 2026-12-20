@@ -60,6 +60,22 @@ window.TAKE = {
   "seconds": 10.0,
   "speed_m_s": 0.9
  },
+ "trio": {
+  "sets": [
+   [
+    0,
+    3,
+    4
+   ],
+   [
+    8,
+    2,
+    6
+   ]
+  ],
+  "from": 60,
+  "pictures": 76
+ },
  "hero": {
   "fps": 24,
   "pictures": 336,

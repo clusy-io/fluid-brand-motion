@@ -13,24 +13,25 @@ const EASE = {
 const prog = (t, a, d = 0.6, ease = 'outQuint') => EASE[ease](clamp01((t - a) / d));
 
 // ---- the film's clock: every cut sits on a beat of the track ----------------------------------------------------
-// The music is "Swing is the Answer" (Diego Nava, Mixkit, no credit needed) from 70.55 s of the track to its last
-// hit: 180 BPM, the first beat 0.09 s in. For 11 seconds the band plays; then eight bars of stop-time, one hit a bar
-// with silence between, where the fork and the swarm's training sit; the band comes back when a robot walks.
+// The music is "Swing is the Answer" (Diego Nava, Mixkit, no credit needed) from 65.22 s of the track to its last
+// hit: 180 BPM, the first beat 0.09 s in. For 16.7 seconds the band plays; then eight bars of stop-time, one hit a bar
+// with silence between, where the fork and the nine runs sit; the band comes back while the forks walk.
 // Nothing shakes or flashes on a beat: the beats only say when a thing begins.
 const FPS = 24, BEAT = 1 / 3;
+const B0 = 0.09, at = (beats) => B0 + beats * BEAT;        // a film time by its beat
 const T = {
-  title: 0.09, t2: 0.75, t3: 1.42,                       // [Fluid Sandboxes, in the wordmark's cells] / GPU desktops / you can fork.
-  desk: 3.42,                                            // the real desktop: one training run
-  give: 6.09,                                            // Give your / agent swarms / GPU sandboxes: one frame
-  fast: 8.76,                                            // to train robot policies / N× faster: a frame of its own, held
-  job: 11.42,                                            // the run on one desktop; the band has stopped
-  fork: 13.42, copies: 14.75,                            // fork(): one screen becomes nine
-  wall: 15.42, zoom1: 18.09, back1: 20.42, wallEnd: 22.3,   // nine rewards train; one slow look into the best one
-  play: 22.75,                                           // the band is back: the robot walks
-  race: 25.42, faster: 27.76,                            // one GPU against Fluid Sandboxes; the bars take 1.7 s
-  outro: 29.42, terms: 30.09, lockup: 32.09, stop: 34.5,
+  title: at(0), t2: at(2), t3: at(4),                    // [the Fluid lockup] / Fastest GPU VMs / for reinforcement learning.
+  desk: at(10),                                          // the real desktop: one training run, held four seconds
+  give: at(22),                                          // Give your / agents / GPU sandboxes: one frame
+  fast: at(30),                                          // to train robot policies / N× faster: a frame of its own, held four seconds
+  job: at(42),                                           // the run on one desktop
+  fork: at(50), copies: at(54),                          // the band stops. fork(): one screen becomes nine
+  wall: at(56), zoom1: at(64), back1: at(70),            // nine rewards train; one slow look into the best one
+  walk: at(76), walk2: at(84),                           // three forks walking, large; the band is back: three more
+  race: at(90), faster: at(97),                          // your computer against Fluid Sandboxes; the bars take 1.7 s, the figure holds 2.3 s
+  outro: at(104), terms: at(106), lockup: at(112), stop: 39.83,
 };
-const CUTS = [T.desk, T.give, T.fast, T.job, T.play, T.race, T.outro];
+const CUTS = [T.desk, T.give, T.fast, T.job, T.walk, T.race, T.outro];
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
 // ---- the story: every number on screen comes from here, and these come from the measured take ------------------
@@ -40,8 +41,8 @@ const STORY = {
   swarmS: K.swarm_s,                   // the first run's start -> the last of the nine at its last iteration
   sandboxes: K.tiles.length,
   usdPerHour: K.usd_per_hour,
-  line2: 'GPU desktops', line3: 'you can fork.',
-  give: ['Give your', 'agent swarms', 'GPU sandboxes'],
+  line2: 'Fastest GPU VMs', line3: 'for reinforcement learning.',
+  give: ['Give your', 'agents', 'GPU sandboxes'],
   fast1: 'to train robot policies',
   terms: ['rendering', 'inference', 'fine-tuning', 'simulations', 'training', 'robotics'],
   price: '$1', priceOf: '/ GPU hour for NVIDIA T4',
@@ -55,4 +56,5 @@ const span = (s) => {
   if (s >= 3570) { const m = Math.round(s / 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; }
   return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
 };
+const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 const thousands = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
