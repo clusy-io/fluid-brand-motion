@@ -1,0 +1,96 @@
+/* The film's type and layout. Words are ad type: Geist at 800, capitals, tight, every line centred. Labels are square
+   tags, as fluid.sh's buttons are square. The comparison is drawn on white paper with grey ink and the one accent. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#grid, #world, #wipe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: 1080px; background: #4533ae; transform: scaleY(0); }
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.scene > * { position: absolute; left: 0; top: 0; }
+
+/* large type: light, sentence case, one colour; a line rises out of its own edge and holds still */
+.pline { left: 0; width: 1920px; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 400; letter-spacing: -0.05em; line-height: 1.1; }
+.pline > span { display: inline-block; will-change: transform; }
+.pline.box > span { padding: 0 20px; background: #fff; color: #301c8c; }
+.pline.cap { top: 910px; font-size: 56px; letter-spacing: -0.03em; line-height: 1.2; }
+.pline.forkword { top: 58px; font-family: "Geist Mono", monospace; font-size: 88px; font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; }
+.pline.wallhead { top: 64px; font-size: 62px; letter-spacing: -0.04em; line-height: 1.2; }
+/* the name: the lockup and SANDBOXES in the same cells */
+.nameline { left: 0; width: 1920px; text-align: center; overflow: hidden; line-height: 0; }
+.nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
+.nameline img { height: 122px; display: block; }
+.nameline.n1 { top: 236px; }
+.nameline.n8 { top: 212px; }
+
+/* square tags: they fade and hold still */
+.row { left: 0; width: 1920px; display: flex; justify-content: center; gap: 20px; }
+.tag { display: inline-flex; align-items: center; height: 60px; padding: 0 26px; background: #fff; color: #301c8c; font-size: 29px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+.row.desktags { top: 924px; }
+.row.jobtags { top: 84px; }
+.row.forktags { top: 950px; }
+.row.playtags { top: 46px; }
+.row.code .tag { font-family: "Geist Mono", monospace; font-size: 27px; font-weight: 500; letter-spacing: 0; }
+.corner { left: 270px; top: 62px; font-size: 28px; font-weight: 500; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+
+/* screens */
+.scr { transform-origin: 0 0; }
+.scr canvas { display: block; }
+.mainscr canvas { width: 1920px; height: 1080px; }
+.mainscr { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
+/* the finished pictures, large */
+.player { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
+.player canvas { width: 1920px; height: 1080px; }
+.showname { left: 0; top: 944px; width: 1920px; text-align: center; font-size: 40px; font-weight: 450; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* the wall: 22 tiles */
+.wallbox { width: 1920px; height: 1080px; }
+.wallbox > * { position: absolute; left: 0; top: 0; }
+.tile { outline: 2px solid rgba(255, 255, 255, 0.45); background: #0d0a2e; width: 288px; height: 162px; overflow: hidden; }
+.tile canvas { width: 288px; height: 162px; }
+.tile[data-state="forking"] canvas { filter: saturate(0.5) brightness(0.62); }
+.tile[data-state="rendering"] canvas { filter: saturate(0.25) brightness(0.3); }
+.tile[data-state="done"] { outline-color: #fff; }
+.thead { position: absolute; left: 0; top: 0; height: 26px; padding: 0 9px; box-sizing: border-box; display: flex; align-items: center; gap: 9px; background: rgba(13, 10, 46, 0.78); font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thead b { font-weight: 550; }
+.thead i { font-style: normal; opacity: 0.8; }
+.tile[data-state="done"] .thead { background: #fff; color: #301c8c; }
+.tbar { position: absolute; left: 0; bottom: 0; width: 288px; height: 5px; background: rgba(255, 255, 255, 0.16); }
+.tbar u { display: block; height: 5px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+.tile[data-state="done"] .tbar { display: none; }
+/* the one bar under the wall: the time at its left end, the frames at its right */
+.meter { left: 100px; top: 958px; width: 1720px; display: grid; grid-template-columns: 170px 1fr 380px; align-items: center; column-gap: 28px; }
+.meter .mt { font-size: 56px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.meter .mf { font-size: 44px; font-weight: 450; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.meter .mbar { height: 16px; background: rgba(255, 255, 255, 0.2); }
+.meter .mbar u { display: block; height: 16px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+
+/* the race: two bars from one floor, grown at one speed */
+.s7 .paper { width: 1920px; height: 1080px; background: #fff; }
+.bar { top: auto; bottom: 200px; width: 290px; height: 0; }
+.bar.a { left: 170px; } .bar.b { left: 640px; }
+.bar i { position: absolute; left: 0; bottom: 0; width: 290px; height: 0; background: #8c8c8c; }
+.bar.b i { background: #301c8c; }
+.bar b { position: absolute; left: 145px; transform: translateX(-50%); bottom: 18px; font-size: 104px; font-weight: 450; letter-spacing: -0.05em; line-height: 1; color: #2b2b2b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar.b b { color: #301c8c; }
+.who { top: 896px; width: 470px; text-align: center; font-size: 50px; font-weight: 450; letter-spacing: -0.03em; color: #5c5c5c; white-space: nowrap; }
+.who.a { left: 80px; } .who.b { left: 550px; color: #301c8c; }
+.who small { display: block; margin-top: 2px; font-size: 30px; font-weight: 450; letter-spacing: -0.01em; color: #8c8c8c; }
+.who.b small { color: #6f61c4; }
+.racecap { left: 1110px; top: 92px; height: 60px; padding: 0 26px; display: flex; align-items: center; background: #301c8c; color: #fff; font-size: 29px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+.times { left: 1090px; top: 206px; width: 760px; }
+.times .pline { position: relative; width: 760px; }
+.times .big { font-size: 450px; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; color: #301c8c; }
+.times .word { font-size: 190px; line-height: 1.05; color: #2b2b2b; }
+
+/* what else they are for, and the price */
+.pline.forword { top: 384px; font-size: 120px; line-height: 1.1; }
+.pline.term { top: 540px; font-weight: 450; line-height: 1.14; }
+.price { top: 400px; width: 1920px; text-align: center; white-space: nowrap; }
+.price b { display: block; font-size: 400px; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
+.price span { display: block; margin-top: 6px; font-size: 92px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; }
+body.render #bar { display: none; }
