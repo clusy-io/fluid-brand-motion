@@ -1,0 +1,70 @@
+/* The film's type and layout: Geist on the pictures, white boxes, one accent. body.wide 1920x1080, body.tall 1080x1920. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+.wide { --w: 1920px; --h: 1080px; } .tall { --w: 1080px; --h: 1920px; }
+#stage { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#grid, #world, #wipe, .scene { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: var(--h); background: #4533ae; transform: scaleY(0); }
+.scene > * { position: absolute; left: 0; top: 0; }
+
+.pline { left: 0; width: var(--w); text-align: center; overflow: hidden; white-space: nowrap; font-weight: 500; letter-spacing: -0.055em; line-height: 1.16; }
+.pline > span { display: inline-block; will-change: transform; padding-right: 0.05em; }
+.pline.box > span { padding: 0 0.24em 0.05em 0.2em; background: #fff; color: #301c8c; }
+.nameline { left: 0; width: var(--w); text-align: center; overflow: hidden; line-height: 0; }
+.nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
+.nameline img { height: 122px; display: block; }
+.wide .nameline.n8 { top: 212px; }
+.nameline.stack { top: 330px; } .nameline.stack > span { display: flex; justify-content: center; margin-bottom: 44px; } .nameline.stack img { height: 138px; }
+
+.scr { transform-origin: 0 0; }
+.scr canvas { display: block; }
+.shade { width: var(--w); height: var(--h); }
+.wide .shade { background: linear-gradient(180deg, rgba(34,20,110,0.66) 0, rgba(34,20,110,0.46) 300px, rgba(34,20,110,0) 600px); }
+.tall .shade { background: linear-gradient(180deg, rgba(34,20,110,0.52) 0, rgba(34,20,110,0.46) 560px, rgba(34,20,110,0) 1000px); }
+.deskscr { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
+
+/* the field's small tag */
+.minute { background: #fff; color: #301c8c; font-weight: 500; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wide .minute { left: 60px; top: 930px; font-size: 78px; line-height: 1; padding: 6px 24px 14px; }
+.tall .minute { left: 65px; top: 1136px; font-size: 88px; line-height: 1; padding: 8px 28px 16px; }
+
+/* the fork */
+.tile { overflow: hidden; outline: 2px solid rgba(255, 255, 255, 0.9); }
+.tile canvas { width: 100%; height: 100%; }
+.label { background: #fff; color: #301c8c; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; padding: 5px 14px 10px; white-space: nowrap; }
+
+/* the time: two bars from one floor, on white. The two times are equal in size */
+.s7 .paper { width: var(--w); height: var(--h); background: #fff; }
+.s7 .bar { top: auto; width: 0; height: 0; }
+.bar i { position: absolute; left: 0; bottom: 0; height: 0; background: #8c8c8c; }
+.bar.b i { background: #301c8c; }
+.bar b { position: absolute; transform: translateX(-50%); bottom: 16px; font-weight: 500; letter-spacing: -0.058em; line-height: 1; color: #5c5c5c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar.b b { color: #301c8c; }
+.s7 .who { text-align: center; font-weight: 450; letter-spacing: -0.04em; color: #5c5c5c; white-space: nowrap; }
+.s7 .who.b { color: #301c8c; }
+.s7 .cap { display: flex; align-items: center; background: #301c8c; color: #fff; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+.times .pline { position: relative; text-align: left; font-weight: 500; letter-spacing: -0.06em; line-height: 1.04; color: #301c8c; }
+.s7 .note { font-weight: 450; letter-spacing: -0.025em; line-height: 1.32; color: #3f3f3f; white-space: nowrap; }
+.wide .s7 .bar { bottom: 170px; } .wide .s7 .bar.a { left: 120px; } .wide .s7 .bar.b { left: 700px; } .wide .bar i { width: 440px; } .wide .bar b { left: 220px; font-size: 118px; }
+.wide .s7 .who { top: 926px; width: 560px; font-size: 68px; } .wide .s7 .who.a { left: 60px; } .wide .s7 .who.b { left: 640px; }
+.wide .s7 .cap { left: 1290px; top: 84px; height: 84px; padding: 0 30px; font-size: 54px; }
+.wide .s7 .times { left: 1282px; top: 330px; width: 600px; } .wide .times .pline { width: 600px; } .wide .times .big { font-size: 340px; } .wide .times .word { font-size: 178px; }
+.wide .s7 .note { left: 1290px; top: 920px; font-size: 40px; }
+.tall .s7 .cap { left: 65px; top: 278px; height: 92px; padding: 0 32px; font-size: 60px; }
+.tall .s7 .bar { bottom: 640px; } .tall .s7 .bar.a { left: 90px; } .tall .s7 .bar.b { left: 570px; } .tall .bar i { width: 420px; } .tall .bar b { left: 210px; font-size: 100px; }
+.tall .s7 .who { top: 1294px; width: 480px; font-size: 58px; } .tall .s7 .who.a { left: 60px; } .tall .s7 .who.b { left: 540px; }
+.tall .s7 .times { left: 556px; top: 590px; width: 500px; } .tall .times .pline { width: 500px; } .tall .times .big { font-size: 290px; line-height: .95; } .tall .times .word { font-size: 148px; }
+.tall .s7 .note { left: 65px; top: 1400px; font-size: 42px; }
+
+/* the end */
+.price { width: var(--w); text-align: center; white-space: nowrap; }
+.price b { display: block; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
+.price span { display: block; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
+.wide .price { top: 372px; } .wide .price b { font-size: 360px; } .wide .price span { margin-top: 6px; font-size: 84px; }
+.tall .price { top: 676px; } .tall .price b { font-size: 330px; } .tall .price span { margin-top: 8px; font-size: 78px; }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; }
+body.render #bar { display: none; }
