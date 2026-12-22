@@ -11,7 +11,7 @@ S=32.957; X=$(echo "123.925 - ($LAST - $OUTRO)" | bc -l)
 t() { echo "$S + $1" | bc -l; }
 ffmpeg -v error -y -i music/techno-fest-vibes.mp3 -filter_complex "
 [0:a]atrim=$S:$(t $FALL),asetpts=PTS-STARTPTS,afade=t=in:d=0.02[a];
-[0:a]atrim=$(t $FALL):$(t $HUSH),asetpts=PTS-STARTPTS,lowpass=f=260,lowpass=f=260,volume=1.25,afade=t=out:st=$(echo "$HUSH - $FALL - 0.05" | bc -l):d=0.05,apad=whole_dur=$(echo "$WALK - $FALL" | bc -l),atrim=0:$(echo "$WALK - $FALL" | bc -l)[b];
+[0:a]atrim=$(t $FALL):$(t $HUSH),asetpts=PTS-STARTPTS,lowpass=f=320,lowpass=f=320,volume=0.5,afade=t=out:st=$(echo "$HUSH - $FALL - 0.05" | bc -l):d=0.05,apad=whole_dur=$(echo "$WALK - $FALL" | bc -l),atrim=0:$(echo "$WALK - $FALL" | bc -l)[b];
 [0:a]atrim=$(t $WALK):$(echo "$S + $OUTRO + 0.012" | bc -l),asetpts=PTS-STARTPTS[c];
 [0:a]atrim=$(echo "$X - 0.012" | bc -l),asetpts=PTS-STARTPTS[d];
 [a][b][c]concat=n=3:v=0:a=1[e];[e][d]acrossfade=d=0.024:c1=tri:c2=tri,apad=whole_dur=$STOP,atrim=0:$STOP,afade=t=out:st=$(echo "$STOP - 0.5" | bc -l):d=0.5" -ar 48000 out/music.wav

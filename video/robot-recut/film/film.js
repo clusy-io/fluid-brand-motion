@@ -22,11 +22,11 @@ const [h3, h4] = pair(s1, K.words.hook2, { cap: wt(172, 180) }, { cap: wt(152, 1
 // ---- 2. the desktop, and into its live window -------------------------------------------------------------------------------
 const s2 = el(world, 'scene s2');
 const desk = screen(s2, 'deskscr', 1920, 1080), deskShade = el(s2, 'shade');
-const own = TALL ? [line(s2, '', 'A full', { cap: 190, top: 268 }), line(s2, 'box', 'GPU desktop.', { cap: 160, top: 480 })] : [line(s2, '', K.words.own, { cap: 176, top: 52 })];
+const own = TALL ? [line(s2, '', 'A full GPU', { cap: 190, top: 268 }), line(s2, 'box', 'desktop.', { cap: 180, top: 480 })] : [line(s2, '', K.words.own, { cap: 176, top: 52 })];
 const trains = TALL ? K.words.trains2.map((x, i) => line(s2, i ? 'box' : '', x, { cap: 126, top: 290 + i * 172 })) : [line(s2, '', K.words.trains, { width: 1640, cap: 130, top: 84 })];
 const LIVE = K.desk.live, R_DESK = wt([256, 270, 1408, 792], [0, 760, 1080, 607.5]);
-const IN = wt(W / LIVE[2], (H * 0.62) / LIVE[3]);         // how much the desktop is enlarged when its live window fills the frame (tall: its height does, as far as it stays sharp)
-const R_IN = [W / 2 - (LIVE[0] + LIVE[2] / 2) * IN, wt(0, H * 0.02) + H / 2 - (LIVE[1] + LIVE[3] / 2) * IN, 1920 * IN, 1080 * IN];
+const IN = wt(W / LIVE[2], (H + 8) / LIVE[3]);            // how much the desktop is enlarged when its live window fills the frame
+const R_IN = [W / 2 - (LIVE[0] + LIVE[2] / 2) * IN, H / 2 - (LIVE[1] + LIVE[3] / 2) * IN, 1920 * IN, 1080 * IN];
 
 // ---- 3. the field: it falls, and on the beat it walks ---------------------------------------------------------------------------
 const s3 = el(world, 'scene s3');
@@ -72,12 +72,12 @@ const nine = full(s6); el(s6, 'shade');
 const [n1, n2] = pair(s6, K.words.nine, { cap: wt(184, 160) }, { cap: wt(164, 160), top: wt(256, 460) });
 
 // ---- 7. the time: two bars from zero, to scale ------------------------------------------------------------------------------------------
-const BAR = wt(620, 760);                                  // the taller bar, in pixels: K.time.one
+const BAR = wt(620, 622);                                  // the taller bar, in pixels: K.time.one
 const s7 = el(world, 'scene s7', `<div class="paper"></div><div class="cap">Nine training runs</div>
 <div class="bar a"><i></i><b></b></div><div class="bar b"><i></i><b></b></div>
 <div class="who a">Your computer</div><div class="who b">Fluid Sandboxes</div>
 <div class="times"><div class="pline big"><span>${K.time.times}</span></div><div class="pline word"><span>faster</span></div></div>
-<div class="note">One T4 in turn, calculated,<br>against nine T4s.</div>`);
+<div class="note">One T4 in turn, calculated,${wt('<br>', ' ')}against nine T4s.</div>`);
 const bars = [...s7.querySelectorAll('.bar')], timesLines = [...s7.querySelectorAll('.times .pline')], note = s7.querySelector('.note');
 const hm = (s) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 
@@ -85,7 +85,7 @@ const hm = (s) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)} 
 const s8 = el(world, 'scene s8');
 const name8 = TALL ? el(s8, 'nameline stack', `<span><img src="${LOCKUP}" alt=""></span><span><img src="${SANDBOXES}" alt=""></span>`) : nameLine(s8, 'n8');
 const e1 = TALL ? pair(s8, K.words.end2, { cap: 150, top: 760 }, { cap: 150, top: 940 }) : [line(s8, 'box', K.words.end, { cap: 150, top: 500, width: 1640 })];
-const price = el(s8, 'price', '<b>$1</b><span>/ GPU hour for NVIDIA T4</span>'), site = line(s8, 'site', 'fluid.sh', { cap: wt(96, 110), top: wt(880, 1130) });
+const price = el(s8, 'price', '<b>$1</b><span>/ GPU hour for NVIDIA T4</span>'), site = line(s8, 'site', 'fluid.sh', { cap: wt(96, 110), top: wt(880, 1160) });
 
 function renderAt(t) {
   const jobs = [];
@@ -98,7 +98,7 @@ function renderAt(t) {
   }
 
   if (show(s2, between(t, T.desk - 0.02, T.fall))) {
-    const land = prog(t, T.desk + 0.06, 0.55), z = prog(t, T.zoom, T.full - T.zoom, 'io'), d = mix(R_DESK, R_IN, z);
+    const land = prog(t, T.desk + 0.06, 0.55), z = prog(t, T.zoom, T.full - T.zoom + wt(0, 0.12), 'io'), d = mix(R_DESK, R_IN, z);
     place(desk.node, d[0], d[1] + (1 - land) * H * 0.75, d[2], 1920);
     jobs.push(desk.draw(frame('desk', K.desk.from + nth(t, T.desk), K.frames.desk)));
     deskShade.style.opacity = z.toFixed(4);
@@ -108,7 +108,7 @@ function renderAt(t) {
 
   if (show(s3, between(t, T.fall, T.specs))) {
     const walks = t >= T.walk;
-    jobs.push(field.draw(walks ? shot('walk', nth(t, T.walk)) : shot('fall', nth(t, T.fall))));
+    jobs.push(field.draw(walks ? shot('walk', nth(t, T.walk)) : shot('fall', nth(t, T.fall) + 1)));
     rise(f1, t, T.fall + 0.05, 0.4); rise(f2, t, T.one, 0.4);
     if (show(minute[0], !walks)) fade(minute[0], t, T.fall + 0.05, { dur: 0.12 }); show(minute[1], walks);
   }
@@ -132,7 +132,7 @@ function renderAt(t) {
         const hh = Math.round(CW * r[3] / r[2]); if (s.canvas.height !== hh) s.canvas.height = hh;
         box(s.node, r); jobs.push(drawTile(s, t, g, own_));
       }
-      if (show(s.label, on && g > 0.98)) { const r = large(s.i); s.label.style.transform = `translate3d(${(r[0] + wt(18, 14)).toFixed(1)}px, ${(r[1] + r[3] - wt(66, 70)).toFixed(1)}px, 0)`; fade(s.label, t, T.big + 0.7, { dur: 0.12 }); }
+      if (show(s.label, on && g > 0.98)) { const r = large(s.i); s.label.style.transform = `translate3d(${(r[0] + wt(18, 14)).toFixed(1)}px, ${(TALL && s.i > 5 ? r[1] + 14 : r[1] + r[3] - wt(66, 70)).toFixed(1)}px, 0)`; fade(s.label, t, T.big + 0.7, { dur: 0.12 }); }
     }
   }
 

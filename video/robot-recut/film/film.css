@@ -16,13 +16,17 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
 .nameline img { height: 122px; display: block; }
 .wide .nameline.n8 { top: 212px; }
-.nameline.stack { top: 330px; } .nameline.stack > span { display: flex; justify-content: center; margin-bottom: 44px; } .nameline.stack img { height: 138px; }
+.nameline.stack { top: 340px; } .nameline.stack > span { display: flex; justify-content: center; margin-bottom: 44px; } .nameline.stack img { height: 116px; }
 
 .scr { transform-origin: 0 0; }
 .scr canvas { display: block; }
 .shade { width: var(--w); height: var(--h); }
 .wide .shade { background: linear-gradient(180deg, rgba(34,20,110,0.66) 0, rgba(34,20,110,0.46) 300px, rgba(34,20,110,0) 600px); }
 .tall .shade { background: linear-gradient(180deg, rgba(34,20,110,0.52) 0, rgba(34,20,110,0.46) 560px, rgba(34,20,110,0) 1000px); }
+/* the field keeps its own colours below the first line; a boxed word needs no shade */
+.wide .s3 .shade { background: linear-gradient(180deg, rgba(34,20,110,0.58) 0, rgba(34,20,110,0.42) 200px, rgba(34,20,110,0) 400px); }
+.tall .s3 .shade { background: linear-gradient(180deg, rgba(34,20,110,0.50) 0, rgba(34,20,110,0.40) 420px, rgba(34,20,110,0) 640px); }
+.s4 .shade { display: none; }
 .deskscr { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
 
 /* the field's small tag */
@@ -53,17 +57,17 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .wide .s7 .times { left: 1282px; top: 330px; width: 600px; } .wide .times .pline { width: 600px; } .wide .times .big { font-size: 340px; } .wide .times .word { font-size: 178px; }
 .wide .s7 .note { left: 1290px; top: 920px; font-size: 40px; }
 .tall .s7 .cap { left: 65px; top: 278px; height: 92px; padding: 0 32px; font-size: 60px; }
-.tall .s7 .bar { bottom: 640px; } .tall .s7 .bar.a { left: 90px; } .tall .s7 .bar.b { left: 570px; } .tall .bar i { width: 420px; } .tall .bar b { left: 210px; font-size: 100px; }
-.tall .s7 .who { top: 1294px; width: 480px; font-size: 58px; } .tall .s7 .who.a { left: 60px; } .tall .s7 .who.b { left: 540px; }
-.tall .s7 .times { left: 556px; top: 590px; width: 500px; } .tall .times .pline { width: 500px; } .tall .times .big { font-size: 290px; line-height: .95; } .tall .times .word { font-size: 148px; }
-.tall .s7 .note { left: 65px; top: 1400px; font-size: 42px; }
+.tall .s7 .bar { bottom: 730px; } .tall .s7 .bar.a { left: 69px; } .tall .s7 .bar.b { left: 591px; } .tall .bar i { width: 420px; } .tall .bar b { left: 210px; font-size: 100px; }
+.tall .s7 .who { top: 1194px; width: 480px; font-size: 58px; } .tall .s7 .who.a { left: 39px; } .tall .s7 .who.b { left: 561px; }
+.tall .s7 .times { left: 577px; top: 520px; width: 500px; } .tall .times .pline { width: 500px; } .tall .times .big { font-size: 290px; line-height: .95; } .tall .times .word { font-size: 148px; }
+.tall .s7 .note { left: 65px; top: 384px; font-size: 42px; white-space: nowrap; }
 
 /* the end */
 .price { width: var(--w); text-align: center; white-space: nowrap; }
 .price b { display: block; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
 .price span { display: block; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
 .wide .price { top: 372px; } .wide .price b { font-size: 360px; } .wide .price span { margin-top: 6px; font-size: 84px; }
-.tall .price { top: 676px; } .tall .price b { font-size: 330px; } .tall .price span { margin-top: 8px; font-size: 78px; }
+.tall .price { top: 716px; } .tall .price b { font-size: 330px; } .tall .price span { margin-top: 8px; font-size: 78px; }
 
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
 #bar input { flex: 1; }
