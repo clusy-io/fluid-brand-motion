@@ -1,0 +1,75 @@
+/* The film's type and layout: Geist on the indigo sheet, square tags, one accent. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#grid, #world, #wipe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: 1080px; background: #4533ae; transform: scaleY(0); }
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.scene > * { position: absolute; left: 0; top: 0; }
+
+.pline { left: 0; width: 1920px; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 400; letter-spacing: -0.05em; line-height: 1.1; }
+.pline > span { display: inline-block; will-change: transform; }
+.pline.box > span { padding: 0 24px; background: #fff; color: #301c8c; }
+.nameline { left: 0; width: 1920px; text-align: center; overflow: hidden; line-height: 0; }
+.nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
+.nameline img { height: 122px; display: block; }
+.nameline.n8 { top: 212px; }
+
+.row { left: 0; width: 1920px; display: flex; justify-content: center; gap: 20px; }
+.tag { display: inline-flex; align-items: center; height: 60px; padding: 0 26px; background: #fff; color: #301c8c; font-size: 31px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* pictures: a window onto a canvas; the window moves and changes its shape, the picture always fills it */
+.win { overflow: hidden; background: #0d0a2e; }
+.win > .scr { position: absolute; left: 0; top: 0; }
+.scr { transform-origin: 0 0; }
+.scr canvas { display: block; }
+.shade { width: 1920px; height: 1080px; }
+.s1 .shade { background: linear-gradient(180deg, rgba(24,14,78,0.86) 0, rgba(24,14,78,0.62) 250px, rgba(24,14,78,0) 470px); }
+
+.pline.w1 { top: 44px; font-size: 118px; line-height: 1.16; letter-spacing: -0.045em; }
+.pline.w2 { top: 190px; font-size: 104px; line-height: 1.2; letter-spacing: -0.045em; }
+.half { width: 936px; text-align: center; overflow: hidden; white-space: nowrap; font-size: 92px; font-weight: 400; letter-spacing: -0.045em; line-height: 1.16; }
+.half > span { display: inline-block; }
+.half small { font-size: 44px; letter-spacing: -0.02em; margin-left: 16px; }
+.half.l { left: 16px; top: 42px; } .half.r { left: 968px; top: 42px; }
+
+.deskscr { outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 44px 120px rgba(13, 10, 46, 0.55); }
+.pline.deskline { top: 944px; font-size: 88px; letter-spacing: -0.045em; line-height: 1.2; }
+
+/* a style: its name in its car's own colour, and what it was rewarded for */
+.s4 .shade { background: linear-gradient(180deg, rgba(24,14,78,0.80) 0, rgba(24,14,78,0.52) 260px, rgba(24,14,78,0) 480px); }
+.pline.stylename { top: 56px; font-size: 160px; font-weight: 500; letter-spacing: -0.055em; line-height: 1.16; }
+.pline.stylename > span { padding: 0 34px 4px; }
+.pline.stylereward { top: 262px; font-size: 88px; letter-spacing: -0.04em; line-height: 1.24; }
+
+/* the grid */
+.s6 .shade { background: linear-gradient(180deg, rgba(24,14,78,0.88) 0, rgba(24,14,78,0.60) 300px, rgba(24,14,78,0) 520px); }
+.pline.g1 { top: 56px; font-size: 146px; font-weight: 450; letter-spacing: -0.055em; line-height: 1.16; }
+.pline.g2 { top: 222px; font-size: 146px; font-weight: 450; letter-spacing: -0.055em; line-height: 1.16; }
+
+/* the race: the lap, and who is where */
+.s7 .shade { background: linear-gradient(90deg, rgba(13,10,46,0.30) 0, rgba(13,10,46,0) 560px); }
+.lap { left: 46px; top: 46px; }
+.board { left: 46px; top: 716px; }
+.board .r { position: absolute; left: 0; height: 74px; display: flex; align-items: stretch; will-change: transform; }
+.board .r b { display: flex; align-items: center; width: 268px; padding: 0 22px; box-sizing: border-box; font-size: 46px; font-weight: 550; letter-spacing: -0.04em; white-space: nowrap; }
+.board .p { position: absolute; left: 0; width: 64px; height: 74px; display: flex; align-items: center; justify-content: center; background: #0d0a2e; color: #fff; font-size: 44px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.board .g { display: flex; align-items: center; padding: 0 18px; background: rgba(13, 10, 46, 0.80); font-size: 40px; font-weight: 450; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; width: 150px; box-sizing: border-box; justify-content: flex-end; white-space: nowrap; }
+.s8shade { width: 1920px; height: 1080px; background: linear-gradient(180deg, rgba(24,14,78,0.88) 0, rgba(24,14,78,0.62) 380px, rgba(24,14,78,0) 640px); }
+.pline.won { top: 70px; font-size: 176px; font-weight: 500; letter-spacing: -0.055em; line-height: 1.16; }
+.pline.won > span { padding: 0 38px 4px; }
+.pline.by { top: 296px; font-size: 112px; letter-spacing: -0.045em; line-height: 1.2; }
+
+/* the end */
+.pline.forword { top: 384px; font-size: 120px; line-height: 1.1; }
+.pline.term { top: 540px; font-size: 176px; font-weight: 450; line-height: 1.14; }
+.price { top: 372px; width: 1920px; text-align: center; white-space: nowrap; }
+.price b { display: block; font-size: 360px; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
+.price span { display: block; margin-top: 6px; font-size: 84px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
+.pline.site { top: 880px; font-size: 96px; line-height: 1.2; letter-spacing: -0.04em; font-weight: 450; }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; }
+body.render #bar { display: none; }
