@@ -97,6 +97,7 @@ const colX = (k) => k * (BW * PITCH + GX), rowZ = (r) => -r * (BH * PITCH + GZ);
 const LEFT = -BW * PITCH / 2, midZ = rowZ((NR - 1) / 2);
 const cells = [];                                                             // every game played, in its place: wins fill a block from the left
 K.cks.forEach((c, k) => { const n = {}; [...c.games].sort((a, b) => b[2] - a[2]).forEach((g) => { const i = n[g[0]] = (n[g[0]] ?? -1) + 1; cells.push({ k, r: g[0], i, score: g[2], g, x: colX(k) + (Math.floor(i / BH) - (BW - 1) / 2) * PITCH, z: rowZ(g[0]) + (i % BH - (BH - 1) / 2) * PITCH }); }); });
+const WON = K.cks.map((c) => c.games.filter((g) => g[2] === 2).length);
 const TOTAL = cells.length, order = K.cks.map((_, k) => cells.filter((c) => c.k === k).sort((a, b) => ((a.i * 7919 + a.r * 104729) % 97) - ((b.i * 7919 + b.r * 104729) % 97)));
 order.forEach((list) => list.forEach((c, j) => { c.late = j / list.length; }));
 const DONE = [2, 3.5, 4.8, 5.7, 6.6, 7.5, 8.4, 9.3, 10.2, 11, 11.7].slice(0, NC).map((b) => b * BEAT);     // when a checkpoint's games are over
@@ -110,7 +111,7 @@ const bandT = el(S5, 'band'), bandL = el(S5, 'band'), bandR = el(S5, 'band'), ba
 const svg = el(S5, '', `<svg id="lines" width="${W}" height="${H}"><path id="l0" fill="none" stroke="#301c8c" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path id="l1" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle id="tip" r="17" fill="#fff" stroke="#301c8c" stroke-width="8"/><path id="to" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.75"/></svg>`);
 const yl = K.ladder.map((l) => el(S5, 'yl', l.rating > 0 ? `${l.name}<small>${thousands(l.rating)} Elo</small>` : l.name)), xl = K.cks.map((c) => el(S5, 'xl', `${c.min}`));
 const xt = el(S5, 'xl', 'Minutes of training'); xt.style.cssText = 'width:360px;text-align:right;font-size:28px;color:#cfcbff';
-const foot = el(S5, 'foot', K.words.foot), count = el(S5, 'count'), keyBox = el(S5, 'key', '<span style="--c:#fff">Won</span><span style="--c:#8d84ea">Drawn</span><span style="--c:#231d49">Lost</span>'), num = el(S5, 'num'), rate = el(S5, 'tag');
+const foot = el(S5, 'foot', K.words.foot), count = el(S5, 'count'), keyBox = el(S5, 'key', '<span style="--c:#fff">Won</span><span style="--c:#8d84ea">Drawn</span><span style="--c:#231d49">Lost</span>'), num = el(S5, 'num'), won = el(S5, 'num'), rate = el(S5, 'tag');
 const TINT = { 2: 0xffffff, 1: 0x8d84ea, 0: 0x0a0428 }, games = new Map(), gameOf = (c) => { if (!games.has(c)) games.set(c, new Game({ moves: c.g[4] ? c.g[4].split(' ') : [], why: '', result: '*' })); return games.get(c); };
 const tint = new THREE.Color();
 function chartBoards(u, cam, width, skip = null) {
@@ -149,7 +150,10 @@ function overlay(st, u, on) {
   count.innerHTML = `${thousands(got)} games against ${NR} opponents`; count.style.opacity = keyBox.style.opacity = on;
   // what everybody understands, large: how many of the moves it writes are legal; and small, at the line's end, the rating
   let legal = 0; for (let k = 1; k < NC; k++) legal = lerp(legal, K.cks[k].legal, EASE.smooth(clamp01((u - live[k - 1] - (live[k] - live[k - 1]) * 0.35) / ((live[k] - live[k - 1]) * 0.65))));
-  num.innerHTML = `${Math.round(legal)}%<small>of its moves<br>are legal</small>`; num.style.opacity = side; num.style.transform = `translate(${nx}px, 214px)`;
+num.innerHTML = `${Math.round(legal)}%<small>legal at the<br>first try</small>`; num.style.opacity = side; num.style.transform = `translate(${nx}px, 206px)`;
+  // the other number: the games won of the same 336, counted as the newest column's games end
+  const at0 = DONE.reduce((n, x, k) => (u >= x - 0.75 ? k : n), 0), old = WON[Math.max(0, at0 - 1)], w = Math.round(lerp(old, WON[at0], clamp01((u - DONE[at0] + 0.75) / 0.75)));
+  won.innerHTML = `${w}<small>of 336<br>games won</small>`; won.style.opacity = side; won.style.transform = `translate(${nx}px, 464px)`;
   rate.textContent = `${thousands(val)} Elo`; rate.style.opacity = tip ? full : 0; rate.style.transform = `translate(${nx}px, ${(y - 32).toFixed(2)}px)`;
 }
 function sceneChart(t) {
@@ -159,7 +163,7 @@ function sceneChart(t) {
 
 // ==== 6. into one of them: the model beats Stockfish's weakest setting ========================================
 const S6 = scene('s-dive');
-const v0 = poster(S6, [[K.words.last]], { width: 1640, cap: 116, top: 60 })[0], v1 = poster(S6, [[K.words.win]], { width: 1640, cap: 116, top: 60 })[0], v2 = tags(S6, 'low', K.words.win_tags); v2.style.top = '962px';
+const v0 = poster(S6, [[K.words.last]], { width: 1640, cap: 116, top: 60 })[0], v1 = poster(S6, [[K.words.win]], { width: 1640, cap: 116, top: 60 })[0], v2 = tags(S6, 'low', K.words.win_tags), v3 = tags(S6, 'low', K.words.win_note); v2.style.top = v3.style.top = '962px';
 const SLOW = Math.min(7, nWin - 1), diveTimes = WIN.steps.map((_, i) => { const e = at(4, 1.5), n = nWin - 1 - SLOW; return i >= n ? e - (nWin - 1 - i) * BEAT : lerp(at(0, 1.4), e - SLOW * BEAT, i / n); });   // the mate on bar 21, beat 1.5
 function sceneDive(t) {
   const u = t - T.dive, p = EASE.io(clamp01(u / at(1, 1))), q = EASE.smooth(clamp01((u - at(1)) / at(2, 2)));
@@ -171,7 +175,8 @@ function sceneDive(t) {
   list.push({ pos: [GOAL.x, 0, GOAL.z], game: WIN, cover: open, edge: tint.setHex(0xffffff).lerp(new THREE.Color(0x1c1060), open).getHex(), men: EASE.smooth(clamp01((u - 0.45) / 0.45)),
     ply: plyAt(diveTimes, u, slow ? 0.4 : Math.min(0.3, (diveTimes[1] - diveTimes[0]) * 0.9)), marks: W / w > 30, fall: clamp01((u - diveTimes[nWin - 1] - 0.4) / 0.85), fallTo: K.win.fall });
   cam.sun = SUN * p; show(st); st.draw(list, lift(cam, lerp(0.1 * p, 0.17, q))); overlay(st, 99, 1 - clamp01(u / 0.3)); S5.style.display = u < 0.35 ? '' : 'none';
-  rise(v0, u, at(1, 1), { until: diveTimes[nWin - 1] + 0.3 }); rise(v1, u, diveTimes[nWin - 1] + 0.42); tagIn(v2, u, at(2));
+  const mated = diveTimes[nWin - 1] + 0.42;                       // with the mate, what it is: how many of these games it won
+  rise(v0, u, at(1, 1), { until: diveTimes[nWin - 1] + 0.3 }); rise(v1, u, diveTimes[nWin - 1] + 0.42); tagIn(v2, u, at(2)); v2.style.opacity = u < mated ? 1 : 0; tagIn(v3, u, mated);
 }
 
 // ==== 7. the name =============================================================================================
