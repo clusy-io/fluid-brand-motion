@@ -1,0 +1,51 @@
+/* Geist in the brand's indigo on a pale sheet; square corners; one accent. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #f3f2f8; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #301c8c; }
+#world, .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.scene > * { position: absolute; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; } body.render #bar { display: none; }
+
+.scr { left: 0; top: 0; transform-origin: 0 0; } .scr canvas { display: block; }
+/* a line that comes up out of its own lower edge */
+.up { overflow: hidden; white-space: nowrap; } .up > span { display: inline-block; will-change: transform; }
+
+/* 1: the part builds itself */
+.big1 { left: 108px; font-size: 128px; font-weight: 480; letter-spacing: -0.05em; line-height: 1.12; }
+.big1.a { top: 84px; } .big1.b { top: 226px; }
+.step { left: 112px; top: 600px; width: 1000px; }
+.step .what { font-size: 92px; font-weight: 480; letter-spacing: -0.045em; line-height: 1.15; }
+.step .code { margin-top: 18px; font: 460 47px/1.42 "Geist Mono", monospace; letter-spacing: -0.03em; color: #23203a; white-space: pre; }
+.given { transform-origin: 0 0; left: 0; top: 0; } .given img { display: block; width: 440px; height: 440px; outline: 2px solid #c9c5ea; }
+.givensay { left: 580px; top: 720px; font-size: 56px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; }
+
+/* 2: the desktop */
+.tags { left: 1268px; top: 716px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.tag { display: inline-flex; align-items: center; height: 100px; padding: 0 34px; background: #301c8c; color: #fff; font-size: 58px; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+
+/* 3: before and after */
+.side { width: 800px; text-align: center; }
+.side .when { font-size: 72px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
+.side .got { font-size: 98px; font-weight: 520; letter-spacing: -0.055em; line-height: 1.1; }
+.rule { left: 959px; top: 360px; width: 2px; height: 720px; background: #c9c5ea; transform-origin: 50% 100%; }
+
+/* 4: the same picture asked again */
+.minute { left: 108px; top: 70px; font-size: 128px; font-weight: 480; letter-spacing: -0.05em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fails { left: 330px; top: 640px; font-size: 84px; font-weight: 480; letter-spacing: -0.045em; line-height: 1.15; }
+.graph { left: 0; top: 0; width: 1920px; height: 1080px; }
+.end { font-weight: 520; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; font-size: 104px; font-variant-numeric: tabular-nums; }
+.end small { display: block; margin-top: 6px; font-size: 50px; font-weight: 450; letter-spacing: -0.035em; }
+.end.runs { color: #7d75c9; }
+.ax { font-size: 46px; font-weight: 450; letter-spacing: -0.03em; white-space: nowrap; }
+
+/* 5: the number; 6: the wall; 7: the name */
+.mid { left: 0; width: 1920px; text-align: center; }
+.count { top: 210px; font-size: 330px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+.count2 { top: 590px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; } .count3 { top: 716px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
+.walltag { left: 108px; top: 84px; }
+.name { top: 200px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 124px; display: block; }
+.for { top: 430px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; } .for2 { top: 552px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; }
+.price { top: 690px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.15; }
+.site { top: 850px; font-size: 104px; font-weight: 520; letter-spacing: -0.045em; line-height: 1.2; }
