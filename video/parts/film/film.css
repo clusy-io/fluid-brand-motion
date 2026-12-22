@@ -41,12 +41,16 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .end.runs { color: #7d75c9; }
 .ax { font-size: 46px; font-weight: 450; letter-spacing: -0.03em; white-space: nowrap; }
 
-/* 5: the number; 6: the wall; 7: the name */
+/* 5: the wall, with the number over it; 6: the name on the indigo sheet, as in the other films */
 .mid { left: 0; width: 1920px; text-align: center; }
-.count { top: 230px; font-size: 300px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
-.count2 { top: 590px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; } .count3 { top: 716px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
+.num b { display: inline-block; background: #301c8c; color: #fff; }
+.num.a { left: 108px; top: 56px; } .num.a b { padding: 0 44px 8px; font-size: 230px; font-weight: 500; letter-spacing: -0.06em; line-height: 1.12; }
+.num.b { left: 108px; top: 336px; } .num.b b { padding: 0 34px; font-size: 62px; font-weight: 500; letter-spacing: -0.035em; line-height: 106px; }
 .walltag { left: 108px; top: 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.name { top: 200px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 124px; display: block; }
-.for { top: 430px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; } .for2 { top: 552px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; }
-.price { top: 690px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.15; }
-.site { top: 850px; font-size: 104px; font-weight: 520; letter-spacing: -0.045em; line-height: 1.2; }
+.col { top: 0; width: 161px; height: 1080px; background: #301c8c; transform-origin: 50% 100%; transform: scaleY(0); }
+.sheet { background: #301c8c; color: #fff; } .sheet canvas { left: 0; top: 0; }
+.name { top: 212px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 122px; display: block; }
+.for { top: 384px; font-size: 120px; font-weight: 400; letter-spacing: -0.05em; line-height: 1.1; }
+.term { top: 540px; font-size: 176px; font-weight: 450; letter-spacing: -0.05em; line-height: 1.14; } .term b { display: inline-block; font-weight: 450; padding: 0 24px; background: #fff; color: #301c8c; }
+.price { top: 762px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.15; }
+.site { top: 880px; font-size: 96px; font-weight: 450; letter-spacing: -0.04em; line-height: 1.2; }

@@ -1,6 +1,6 @@
 # Fluid Sandboxes: a vision model learns to write CAD code
 
-A film of 37 seconds, 1920x1080, 60 frames a second. A picture of a machine part goes in, a small open vision model writes the
+A film of 32 seconds, 1920x1080, 60 frames a second. A picture of a machine part goes in, a small open vision model writes the
 CadQuery code that builds it, and an hour and a half of training on one GPU is the difference between code that fails and code
 that builds the part.
 

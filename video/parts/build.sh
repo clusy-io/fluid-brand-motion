@@ -4,14 +4,17 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p out
-LEN=38.0
+LEN=31.7
 # the music: "Cat Walk" from a bar of its own to its last hit (music/CREDIT.md)
-ffmpeg -nostdin -v error -y -ss 77.351 -t $LEN -i music/cat-walk.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=37.2:d=0.8" -ar 48000 out/music.wav
+CUT="afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=30.9:d=0.8"
+I=$(ffmpeg -nostdin -hide_banner -ss 82.889 -t $LEN -i music/cat-walk.mp3 -af "$CUT,ebur128" -f null - 2>&1 | grep 'I:' | tail -1 | awk '{print $2}')
+GAIN=$(awk -v i="$I" 'BEGIN{print -14 - i}')                                  # one gain for the whole piece: -14 LUFS, peaks held at -1.5 dB
+ffmpeg -nostdin -v error -y -ss 82.889 -t $LEN -i music/cat-walk.mp3 -af "$CUT,volume=${GAIN}dB,alimiter=limit=0.84:level=false" -ar 48000 out/music.wav
 # PARTS="26 38" draws only that stretch again and keeps the other frames
 WORKERS=${WORKERS:-6} node render.mjs frames 1 ${PARTS:-}
 NAME=out/fluid-sandboxes-parts-1080p.mp4
 ffmpeg -nostdin -v error -y -framerate 60 -i out/frames/f_%05d.png -i out/music.wav -t $LEN \
   -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
-  -c:a aac -b:a 320k -ar 48000 -af "loudnorm=I=-14:TP=-1.5:LRA=11" -movflags +faststart "$NAME"
+  -c:a aac -b:a 320k -ar 48000 -movflags +faststart "$NAME"
 echo "$NAME"

@@ -6,7 +6,16 @@ window.TAKE = {
  ],
  "beats": {
   "given": 10.75,
-  "desk": 14
+  "desk": 14,
+  "swap": 16,
+  "pair": 25,
+  "res": 30,
+  "grow": 33,
+  "wall": 51,
+  "say": 55.5,
+  "end": 60,
+  "site": 64,
+  "stop": 68.67
  },
  "tags": [
   "Qwen3.5-4B",
@@ -119,24 +128,20 @@ window.TAKE = {
  "asked": 160,
  "num": [
   "8% to 81%",
-  "shape match, on 160 parts",
-  "it never saw"
+  "shape match, on 160 parts it never saw"
  ],
  "walltag": [
   "Built by its own code",
   "90 minutes on one GPU"
  ],
- "end": [
-  "Fine-tune an open model",
-  "on one GPU."
- ],
+ "end": "fine-tuning",
  "price": "",
  "shots": {
   "build": 454,
-  "side_before": 485,
-  "side_after": 485,
-  "grow": 443,
-  "wall": 277,
+  "side_before": 241,
+  "side_after": 241,
+  "grow": 498,
+  "wall": 222,
   "desk": 300
  }
 };
