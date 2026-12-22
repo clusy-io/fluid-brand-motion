@@ -1,0 +1,33 @@
+/* The launch film's type and end card: Geist, our indigo, one accent. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#picture, #tint, #words { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
+#words > * { position: absolute; left: 0; top: 0; }
+.word { width: var(--w); text-align: center; white-space: nowrap; font-weight: 600; letter-spacing: -0.055em; line-height: 1; visibility: hidden; transform-origin: 50% 55%; }
+.word > span { display: inline-block; }
+.word.ink { color: #301c8c; }
+.now { width: var(--w); text-align: center; white-space: nowrap; font-weight: 500; letter-spacing: -0.045em; line-height: 1; visibility: hidden; }
+.last { width: var(--w); height: var(--h); visibility: hidden; background: #301c8c; }
+.last canvas { position: absolute; left: 0; top: 0; }
+.say { position: absolute; left: 0; width: var(--w); text-align: center; white-space: nowrap; font-weight: 550; letter-spacing: -0.05em; line-height: 1.08; visibility: hidden; }
+.say > span { display: inline-block; }
+
+/* the end card */
+.card { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 50% 50%; }
+.name { position: absolute; left: 0; width: var(--w); display: flex; justify-content: center; align-items: center; }
+.name img { display: block; }
+.gpu { position: absolute; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gpu .chip { display: flex; align-items: center; letter-spacing: -0.045em; font-weight: 550; line-height: 1; }
+.gpu .new { background: #fff; color: #301c8c; letter-spacing: -0.03em; font-weight: 600; line-height: 1; }
+.gpu .price { letter-spacing: -0.06em; font-weight: 600; line-height: 1; }
+.gpu .price small { letter-spacing: -0.04em; font-weight: 450; margin-left: 0.18em; }
+.gpu .spec { letter-spacing: -0.035em; font-weight: 450; line-height: 1.3; }
+.rule { position: absolute; background: #8d86f0; }
+.foot { position: absolute; left: 0; width: var(--w); text-align: center; white-space: nowrap; line-height: 1; letter-spacing: -0.04em; }
+.foot.site { font-weight: 550; }
+.foot.bill { font-weight: 450; color: #d9d6ff; }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; }
+body.render #bar { display: none; }
