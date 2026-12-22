@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid Sandboxes: a language model learns chess</title>
+<link rel="stylesheet" href="film.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="near" width="1920" height="1080"></canvas>
+  <canvas id="far" width="1920" height="1080"></canvas>
+  <div id="world"></div>
+  <div id="wipe"></div>
+</div>
+<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" step="0.01" value="0"><span id="clock"></span></div>
+<script src="take.js"></script>
+<script type="module" src="film.js"></script>
+</body>
+</html>
