@@ -32,9 +32,9 @@ const s1b = tags(S1, 'low', K.words.opening); s1b.style.top = '962px';
 const kingAt = WIN.last.at[WIN.king], [kx, kz] = xz(kingAt), matePly = WIN.steps[nWin - 1], [mx, mz] = xz(matePly.to);
 function mateCam(p, wide = 9.6) { return camera(lerp(kx, mx, 0.4) * 0.8, 0.5, lerp(kz, mz, 0.4) * 0.8 - 0.4, wide - 1.2 * p, 20 + 3 * p, K.win.turn + 7 * p); }
 function sceneMate(t) {
-  const u = t - T.mate, p = clamp01(u / 4.4);
+  const u = t - T.mate, p = clamp01(u / 4.4), up = EASE.io(clamp01((u - BEAT * 1.6) / (BEAT * 2)));      // the mate fills the frame, then makes room for the words
   const ply = plyAt([-1, BEAT * 0.15], u, BEAT * 0.95) + nWin - 2;
-  show(near); near.draw([{ game: WIN, ply: Math.min(nWin, ply), fall: clamp01((u - BEAT * 1.25) / 0.85), fallTo: K.win.fall }], lift(mateCam(EASE.smooth(p)), 0.17));
+  show(near); near.draw([{ game: WIN, ply: Math.min(nWin, ply), fall: clamp01((u - BEAT * 1.25) / 0.85), fallTo: K.win.fall }], lift(mateCam(EASE.smooth(p), lerp(8.3, 9.6, up)), lerp(0.03, 0.17, up)));
   rise(s1a[0], u, at(1) - 0.1); rise(s1a[1], u, at(1, 1) - 0.1); tagIn(s1b, u, at(2) - 0.1);
 }
 /** The picture moved down by a part of its height, so that words have room above it. */
@@ -68,8 +68,9 @@ const pics = new Map();
 const pic = (url) => { if (!pics.has(url)) { pics.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then(createImageBitmap)); if (pics.size > 60) { const k = pics.keys().next().value; pics.get(k).then((b) => b.close()).catch(() => {}); pics.delete(k); } } return pics.get(url); };
 async function sceneDesk(t) {
   const u = t - T.desk; show(null);
-  if (D) { const n = Math.max(1, Math.min(D.frames, 1 + Math.floor((u + 0.36) * D.fps))); deskCtx.drawImage(await pic(`/chess/out/assets/desk/${String(n).padStart(4, '0')}.jpg`), 0, 0); }
-  const p = 1 + 0.018 * EASE.smooth(clamp01(u / 4.4)); deskBox.style.transform = `scale(${p.toFixed(5)})`;
+  // the whole screen first; then the camera goes to where the model reads and writes, and stands still
+  const q = EASE.io(clamp01((u - 1.02) / 0.62)), [x, y, w] = D ? D.close.map((v, i) => lerp([0, 0, 1920][i], v, q)) : [0, 0, 1920];
+  if (D) { const n = Math.max(1, Math.min(D.frames, 1 + Math.floor((u + 0.36) * D.fps))); deskCtx.imageSmoothingQuality = 'high'; deskCtx.drawImage(await pic(`/chess/out/assets/desk/${String(n).padStart(4, '0')}.jpg`), x, y, w, w * 9 / 16, 0, 0, 1920, 1080); }
   tagIn(d1, u, BEAT, BEAT);
 }
 
@@ -81,7 +82,7 @@ const half = (x, big, says, foot) => { const h = el(S4, 'half', `<div class="big
 const hA = half(0, `After ${P.before.minute} minutes`, P.before.said, P.before.foot), hB = half(960, `After ${P.after.minute} minutes`, P.after.said, P.after.foot);
 function sceneSplit(t) {
   const u = t - T.split, tA = P.before.moves.map((_, i) => BEAT * (2 + i * 2)), tB = P.after.moves.map((_, i) => BEAT * (2 + i * 2));
-  const c = camera(0, 0, 0.15, 20.2, 50, 0);
+  const c = camera(0, 0, 0.15, 20.9, 50, 0);
   show(near); near.draw([
     { game: gA, ply: plyAt(tA, u, 0.55), pos: [-5.05, 0, 0], fall: gA.king >= 0 ? clamp01((u - tA[tA.length - 1] - 0.55) / 0.8) : 0, fallTo: P.fall },
     { game: gB, ply: plyAt(tB, u, 0.55), pos: [5.05, 0, 0], fall: gB.king >= 0 ? clamp01((u - tB[tB.length - 1] - 0.55) / 0.8) : 0, fallTo: P.fall }], lift(c, 0.06));
@@ -107,7 +108,7 @@ const bandT = el(S5, 'band'), bandL = el(S5, 'band'), bandR = el(S5, 'band'), ba
 const svg = el(S5, '', `<svg id="lines" width="${W}" height="${H}"><path id="l0" fill="none" stroke="#301c8c" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path id="l1" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle id="tip" r="17" fill="#fff" stroke="#301c8c" stroke-width="8"/><path id="to" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.75"/></svg>`);
 const yl = K.ladder.map((l) => el(S5, 'yl', l.rating > 0 ? `${l.name}<small>${thousands(l.rating)} Elo</small>` : l.name)), xl = K.cks.map((c) => el(S5, 'xl', `${c.min}`));
 const xt = el(S5, 'xl', 'Minutes of training'); xt.style.cssText = 'width:360px;text-align:right;font-size:28px;color:#cfcbff';
-const foot = el(S5, 'foot', K.words.foot), count = el(S5, 'count'), keyBox = el(S5, 'key', '<span style="--c:#fff">Won</span><span style="--c:#8d84ea">Drawn</span><span style="--c:#231d49">Lost</span>'), num = el(S5, 'num');
+const foot = el(S5, 'foot', K.words.foot), count = el(S5, 'count'), keyBox = el(S5, 'key', '<span style="--c:#fff">Won</span><span style="--c:#8d84ea">Drawn</span><span style="--c:#231d49">Lost</span>'), num = el(S5, 'num'), rate = el(S5, 'tag');
 const TINT = { 2: 0xffffff, 1: 0x8d84ea, 0: 0x0a0428 }, games = new Map(), gameOf = (c) => { if (!games.has(c)) games.set(c, new Game({ moves: c.g[4] ? c.g[4].split(' ') : [], why: '', result: '*' })); return games.get(c); };
 const tint = new THREE.Color();
 function chartBoards(u, cam, width, skip = null) {
@@ -123,12 +124,11 @@ function chartBoards(u, cam, width, skip = null) {
   for (const [, c, b, end, p] of room.slice(0, st.cap - 1)) { const g = gameOf(c), n = g.steps.length, span = Math.min(1.9, 0.25 + n * 0.05); b.bare = false; b.game = g; b.marks = ppu > 30; b.ply = n * clamp01((u - (end - span)) / span) * 0.9999; b.men = (1 - EASE.outCubic(p)) * EASE.smooth(clamp01((ppu - 2.2) / 2)); }
   return [st, list];
 }
-const above = K.cks.findIndex((c) => c.rating !== null && c.rating > K.ladder[0].rating), FIRST = above < 0 ? NC : above, won = K.cks.map((c) => c.games.filter((g) => g[2] === 2).length);   // before it there is no rating to speak of
+const above = K.cks.findIndex((c) => c.rating !== null && c.rating > K.ladder[0].rating), FIRST = above < 0 ? NC : above;   // before it there is no rating to speak of
 function overlay(st, u, on) {
-  const pt = (x, z) => st.at(x, 0, z), full = on * EASE.outCubic(clamp01((u - DONE[2] + 0.55) / 0.5)), live = DONE.map((x) => x - 0.12), still = on * clamp01((u - DONE[2] - 0.12) / 0.2);      // the camera has come to rest
-  bandL.style.transform = `translateX(${((full - 1) * 101).toFixed(2)}%)`; bandR.style.transform = `translateX(${((1 - full) * 101).toFixed(2)}%)`; bandB.style.transform = `translateY(${((1 - full) * 101).toFixed(2)}%)`; bandT.style.opacity = on;
-  let d = '', tip = null, val = 0, k1 = 0, y = pt(0, ratingZ(null))[1];
-  for (let k = 0; k < NC && u >= live[k]; k++) k1 = k;
+  const pt = (x, z) => st.at(x, 0, z), full = on * EASE.outCubic(clamp01((u - DONE[2] + 0.55) / 0.5)), live = DONE.map((x) => x - 0.12), side = on * EASE.outCubic(clamp01((u - DONE[0] - 0.05) / 0.4)), still = on * clamp01((u - DONE[2] - 0.12) / 0.2);      // the camera has come to rest
+  bandL.style.transform = `translateX(${((full - 1) * 101).toFixed(2)}%)`; bandR.style.transform = `translateX(${((1 - side) * 101).toFixed(2)}%)`; bandB.style.transform = `translateY(${((1 - full) * 101).toFixed(2)}%)`; bandT.style.opacity = on;
+  let d = '', tip = null, val = 0, y = pt(0, ratingZ(null))[1];
   for (let k = FIRST; k < NC; k++) {
     const r = ratingZ(K.cks[k].rating), p = k === FIRST ? clamp01((u - live[k]) / 0.35) : EASE.io(clamp01((u - live[k - 1] - (live[k] - live[k - 1]) * 0.35) / ((live[k] - live[k - 1]) * 0.65)));
     if (p <= 0) break;
@@ -145,8 +145,10 @@ function overlay(st, u, on) {
   foot.style.opacity = full * clamp01((u - DONE[NC - 1] - 0.1) / 0.3);
   const got = cells.reduce((s, x) => s + (u >= DONE[x.k] - 0.75 + x.late * 0.75 ? 1 : 0), 0);
   count.innerHTML = `${thousands(got)} games against ${NR} opponents`; count.style.opacity = keyBox.style.opacity = on;
-  num.innerHTML = tip ? `${thousands(val)}<small>Elo, measured</small>` : `${won[k1]}<small>${won[k1] === 1 ? 'win' : 'wins'}</small>`; num.style.opacity = full;
-  num.style.transform = `translate(${nx}px, ${Math.min(y - 66, 800).toFixed(2)}px)`;
+  // what everybody understands, large: how many of the moves it writes are legal; and small, at the line's end, the rating
+  let legal = 0; for (let k = 1; k < NC; k++) legal = lerp(legal, K.cks[k].legal, EASE.smooth(clamp01((u - live[k - 1] - (live[k] - live[k - 1]) * 0.35) / ((live[k] - live[k - 1]) * 0.65))));
+  num.innerHTML = `${Math.round(legal)}%<small>of its moves<br>are legal</small>`; num.style.opacity = side; num.style.transform = `translate(${nx}px, 214px)`;
+  rate.textContent = `${thousands(val)} Elo`; rate.style.opacity = tip ? full : 0; rate.style.transform = `translate(${nx}px, ${(y - 32).toFixed(2)}px)`;
 }
 function sceneChart(t) {
   const u = t - T.chart, [x, z, w, e] = key(CAM, u), cam = camera(x, 0, z, w, e, lerp(-14, 0, clamp01((e - 46) / 40)));
