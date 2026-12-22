@@ -1,7 +1,7 @@
 // The film. Its clock is the track's: 121 beats a minute, and four turns of the game to a beat, so that every key the
 // model presses, every take-off and landing, falls on the track's sixteenths.
 const BEAT = 60 / 121, at = (b) => b * BEAT, F = window.TAKE.facts;
-const S = { hook: 0, how: 8, before: 18, train: 25, desk: 36, fly: 42, both: 49, name: 64, stop: 72 };
+const S = { hook: 0, how: 8, before: 18, train: 24, desk: 36, fly: 42, both: 50, name: 64, stop: 72 };
 const T = Object.fromEntries(Object.entries(S).map(([k, b]) => [k, at(b)]));
 window.TIMELINE = { fps: FPS, duration: T.stop };
 const CELL = W / 14, GAME = 930, BAR = 150;                                          // the game, and below it the keys' own place
@@ -22,35 +22,34 @@ function heroTurn(b) {
   return turn;
 }
 
+/** The opening shows a little more of the level than the model gets, so that the title has a place nothing crosses. */
 async function hook(t, b) {
-  const size = Math.min(150, ...F.hook.map((s) => 100 * 1720 / widthOf(ctx, s, 100, 520)));
   ctx.drawImage(await pic('hero', heroTurn(b)), 0, 0);
-  behind((c) => {
-    line(c, F.hook[0], W / 2, 44 + size * 0.86, size, { color: INDIGO, weight: 520, rise: prog(t, at(0.5), 0.45) });
-    line(c, F.hook[1], W / 2, 44 + size * 1.86, size, { color: INDIGO, weight: 520, rise: prog(t, at(2), 0.45) });
-  }, 400, 0, [CELL * 3.5, GAME - (TK.hero.y[nAt('hero', heroTurn(b))] + 1.2) * CELL, CELL * 0.5]);
+  F.hook.forEach((s, i) => tags(ctx, [s], W / 2, 22 + i * 148, { size: 112, h: 138, pad: 36, rise: prog(t, at(0.5 + i * 1.5), 0.45) }));
   const side = (W - 380) / 2; line(ctx, F.keys, side / 2, GAME + 94, 54, { color: '#cfcffb', rise: prog(t, at(4), 0.4) }); line(ctx, F.saved, W - side / 2, GAME + 94, 54, { color: '#cfcffb', rise: prog(t, at(4.5), 0.4) });
 }
 
-const CARD = { x: 100, y: 232, w: 1120, h: 640 }, CAP = { x: 1412, y: 352, s: 400 }, ROWS8 = W * 8 / 14;
+const CARD = { x: 84, y: 232, w: 1120, h: 640 }, CAP = { x: 1384, y: 352, s: 400 };
 const small = new OffscreenCanvas(560, 320), sc = small.getContext('2d');
 async function how(t, b) {
   const turn = heroTurn(b), at_ = HOW.findLastIndex((q) => b >= q.b0), h = HOW[at_], held = b < h.b1, end = HOW[HOW.length - 1].b1;
   const back = prog(t, at(end + 0.5), 0.5, 'io'), k = prog(t, T.how, 0.55, 'io') * (1 - back);
   ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H);
   // the whole screen becomes the small picture the model is given, and at the end the small picture the whole screen again
-  const x = lerp(0, CARD.x, k), y = lerp(GAME - ROWS8, CARD.y, k), w = lerp(W, CARD.w, k), hh = lerp(ROWS8, CARD.h, k), hero = await pic('hero', turn);
+  const hero = await pic('hero', turn), wide = TK.hero, cw = W / wide.cells;
+  const c = lerp(cw, CARD.w / 14, k), x0 = lerp(0, CARD.x, k), y0 = lerp(GAME + wide.low * cw, CARD.y + CARD.h, k);        // a column's size, and where the picture's corner stands
   if (k === 1) {
     if (held) sc.drawImage(await bitmap(`/screen/out/assets/truth/${at_}.png`), 0, 0); else { sc.imageSmoothingQuality = 'high'; sc.drawImage(await pic('clean', turn), 0, 0, 1890, H, 0, 0, 560, 320); }
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(small, x, y, w, hh); ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(small, CARD.x, CARD.y, CARD.w, CARD.h); ctx.imageSmoothingEnabled = true;
   } else {
-    ctx.drawImage(await pic('clean', turn), 0, 0, 1890, H, x, y, w, hh);
-    const own = 1 - clamp01(k * 4); if (own > 0) { ctx.save(); ctx.globalAlpha = own; ctx.drawImage(hero, 0, 0, W, GAME, x, y + hh * (1 - GAME / ROWS8), w, hh * GAME / ROWS8); ctx.restore(); }
+    const top = lerp(0, CARD.y, k), foot = lerp(GAME, CARD.y + CARD.h, k), right = lerp(W, CARD.x + CARD.w, k);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, top, right - x0, foot - top); ctx.clip(); ctx.fillStyle = INDIGO; ctx.fillRect(x0, top, right - x0, foot - top);
+    ctx.drawImage(hero, 0, 0, W, GAME, x0, y0 - (wide.low + GAME / cw) * c, wide.cells * c, GAME / cw * c); ctx.drawImage(await pic('clean', turn), 0, 0, 1890, H, x0, y0 - 8 * c, 14 * c, 8 * c); ctx.restore();
     const down = clamp01(k * 1.5); if (down < 1) ctx.drawImage(hero, 0, GAME, W, BAR, 0, GAME + BAR * down, W, BAR);
   }
   const gone = 1 - clamp01(back * 5);
-  line(ctx, 'One picture in', CARD.x + CARD.w / 2, 168, 108, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 0.75), 0.4), alpha: gone });
-  line(ctx, 'One key out', CAP.x + CAP.s / 2, 168, 108, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 1.5), 0.4), alpha: gone });
+  line(ctx, 'One picture in', CARD.x + CARD.w / 2, 168, 104, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 0.75), 0.4), alpha: gone });
+  line(ctx, 'One key out', CAP.x + CAP.s / 2, 168, 104, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 1.5), 0.4), alpha: gone });
   line(ctx, F.shown, CARD.x + CARD.w / 2, 956, 54, { color: INDIGO, mono: true, weight: 500, alpha: Math.min(gone, prog(t, at(S.how + 0.75), 0.3, 'lin')) });
   // the key: empty while the model looks, then the one it answered
   const ask = saidAt('hero', turn), since = held ? t - at(at_ ? h.b0 + (h.b1 - h.b0) * 0.4 : h.b0 + 2) : 1, a = Math.min(gone, prog(t, at(S.how + 0.75), 0.3, 'lin'));
@@ -72,7 +71,7 @@ async function before(t, b) {
 
 /** The graph: one block for each test, two to a beat, standing on the game's ground. In the middle the run is paused, as it was. */
 const HOLD = F.pause;                                                   // { after: the test it came after, stop:, go: } (steps)
-const testAt = (i) => S.train + 1 + i * 0.5 + (HOLD && i > HOLD.after ? 3 : 0);
+const testAt = (i) => S.train + 1 + i * 0.5 + (HOLD && i > HOLD.after ? 4 : 0);
 function train(t) {
   const base = 800, top = 350, n = F.tests.length, gap = 1700 / n, wide = Math.min(126, gap * 0.66);
   ctx.fillStyle = LILAC; ctx.fillRect(0, 0, W, H); ctx.fillStyle = INDIGO; ctx.fillRect(0, base, W, H - base);
@@ -81,16 +80,17 @@ function train(t) {
   F.tests.forEach(([min, won], i) => {
     const t0 = at(testAt(i)), p = prog(t, t0, 0.42, 'outCubic'), x = 110 + gap * (i + 0.5), h = (base - top) * won / F.of * p, on = clamp01((t - t0) / 0.12);
     if (h > 1) { ctx.fillStyle = INDIGO; ctx.fillRect(x - wide / 2, base - h, wide, h + 2); }
-    line(ctx, String(Math.round(won * p)), x, base - h - 20, 80, { color: INDIGO, weight: 520, alpha: on });
+    line(ctx, String(won), x, base - h - 20, 80, { color: INDIGO, weight: 520, alpha: on });
     line(ctx, String(min), x, base + 88, 68, { color: WHITE, weight: 450, alpha: on });
   });
-  line(ctx, F.axis, W / 2, base + 200, 62, { color: '#cfcffb', weight: 420, alpha: prog(t, at(S.train + 0.75), 0.3, 'lin') });
+  line(ctx, F.axis, W / 2, base + 208, 76, { color: WHITE, weight: 450, alpha: prog(t, at(S.train + 0.75), 0.3, 'lin') });
   if (!HOLD) return;
-  const b0 = testAt(HOLD.after) + 0.75, x = 110 + gap * (HOLD.after + 1) + (1700 - gap * (HOLD.after + 1)) / 2, gone = 1 - prog(t, at(b0 + 2.6), 0.18, 'lin');
-  line(ctx, 'Paused', x - 24, 560, 134, { color: INDIGO, weight: 520, align: 'right', rise: prog(t, at(b0), 0.4), alpha: gone });
-  line(ctx, 'Resumed', x + 24, 560, 134, { color: INDIGO, weight: 520, align: 'left', rise: prog(t, at(b0 + 1), 0.4), alpha: gone });
-  line(ctx, `step ${HOLD.stop}`, x - 32, 640, 58, { color: INDIGO, weight: 520, align: 'right', mono: true, rise: prog(t, at(b0), 0.4), alpha: gone });
-  line(ctx, `step ${HOLD.go}`, x + 32, 640, 58, { color: INDIGO, weight: 520, align: 'left', mono: true, rise: prog(t, at(b0 + 1), 0.4), alpha: gone });
+  const b0 = testAt(HOLD.after) + 0.75, b = t / BEAT;
+  [['Paused mid-training', HOLD.stop, b0, b0 + 1.85], ['Resumed at the next step', HOLD.go, b0 + 1.85, b0 + 3.75]].forEach(([s, n, from, to]) => {
+    if (b < from || b > to) return; const alpha = 1 - prog(t, at(to) - 0.1, 0.1, 'lin');
+    tags(ctx, [s], W / 2, 322, { size: 140, h: 200, pad: 48, rise: prog(t, at(from), 0.35), alpha });
+    line(ctx, `step ${n}`, W / 2, 616, 84, { color: INDIGO, weight: 600, mono: true, rise: prog(t, at(from) + 0.06, 0.35), alpha });
+  });
 }
 
 /** The desktop as it was recorded; then into the game's window until it is the whole screen. */
@@ -108,7 +108,7 @@ const HIT = 4;
 async function fly(t) {
   ctx.drawImage(await shot('fly', t - at(S.desk + GO)), 0, 0);
   const gone = 1 - prog(t, at(S.fly + HIT) - 0.02, 0.12, 'lin');
-  if (gone > 0) { ctx.save(); behind((c) => { c.globalAlpha = gone; F.fly.forEach((s, i) => line(c, s, W / 2, 168 + i * 152, 150, { color: INDIGO, weight: 520, rise: prog(t, at(S.fly + 0.25 + i * 0.75), 0.45) })); c.globalAlpha = 1; }, 400); ctx.restore(); }
+  tags(ctx, [F.fly], 1230, 44, { size: 108, h: 156, pad: 44, rise: prog(t, at(S.fly + 0.25), 0.4), alpha: gone });   // right of where it jumps
   tags(ctx, [F.still], W / 2, 60, { size: 124, h: 184, pad: 50, rise: prog(t, at(S.fly + HIT + 0.75), 0.4) });
 }
 
