@@ -1,6 +1,7 @@
 // Renders film/index.html, which is a pure function of time (window.renderAt(seconds)).
 //   node render.mjs still 1.2 6.5 11 ...   one PNG per time -> out/stills/
-//   node render.mjs frames [SCALE]        every frame -> out/frames/ (SCALE 1 = 1920x1080, 2 = 3840x2160)
+//   node render.mjs frames [SCALE] [A-B ..]  every frame -> out/frames/ (SCALE 1 = 1920x1080, 2 = 3840x2160); with
+//                                         ranges in seconds, only those are drawn again and the rest is kept
 //   node render.mjs serve [PORT]          the live preview
 // Uses the Sandbox film's packages (three, playwright-core): run `npm ci` in ../fluid-sandbox/edit first.
 // CHROME_PATH names a browser to use; CHROME_ARGS adds flags (in a container: --no-sandbox).
@@ -29,13 +30,14 @@ const PAGE = `http://127.0.0.1:${server.address().port}/racers/film/index.html`;
 if (args[0] === 'serve') { console.log(`preview: ${PAGE}   (Ctrl-C to stop)`); await new Promise(() => {}); }
 
 const SCALE = args[0] === 'frames' ? Number(args[1] || 1) : 1;
-const browser = await chromium.launch({
+const launch = () => chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : existsSync(chromium.executablePath()) ? {} : { channel: 'chrome' }),
   args: [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), ...(process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(' ') : []), '--force-color-profile=srgb', '--font-render-hinting=none'],
 });
 let failed = false;
-async function openPage() {
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+const browser = await launch();
+async function openPage(browser_ = browser) {
+  const ctx = await browser_.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
@@ -57,18 +59,22 @@ if (args[0] === 'still') {
 const probe = await openPage();
 const { fps, duration } = await probe.evaluate(() => window.TIMELINE);
 await probe.close();
-const total = Math.round(duration * fps), DIR = join(OUT, 'frames'), WORKERS = Math.max(1, Math.min(6, parseInt(process.env.WORKERS, 10) || Math.min(4, availableParallelism())));
-rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
+const total = Math.round(duration * fps), DIR = join(OUT, 'frames'), WORKERS = Math.max(1, Math.min(8, parseInt(process.env.WORKERS, 10) || Math.min(4, availableParallelism())));
+const only = args.slice(2).map((r) => r.split('-').map((s) => Math.round(Number(s) * fps)));
+if (!only.length) rmSync(DIR, { recursive: true, force: true });
+mkdirSync(DIR, { recursive: true });
+const list = Array.from({ length: total }, (_, i) => i).filter((i) => !only.length || only.some(([a, b]) => i >= a && i < b));
 let done = 0; const started = Date.now();
 await Promise.all(Array.from({ length: WORKERS }, async (_, k) => {
-  const page = await openPage();
-  for (let i = k; i < total; i += WORKERS) {
+  const own = await launch(), page = await openPage(own);          // a browser each: one browser draws on one processor core
+  for (let j = k; j < list.length; j += WORKERS) {
+    const i = list[j];
     await page.evaluate((t) => window.renderAt(t), i / fps);
     await page.screenshot({ path: join(DIR, `f_${String(i).padStart(5, '0')}.png`), type: 'png' });
-    if (++done % 120 === 0) console.log(`${done}/${total} frames  ${(done / ((Date.now() - started) / 1000)).toFixed(1)} fps`);
+    if (++done % 120 === 0) console.log(`${done}/${list.length} frames  ${(done / ((Date.now() - started) / 1000)).toFixed(1)} fps`);
   }
-  await page.close();
+  await own.close();
 }));
 await browser.close(); server.close();
-console.log(`${total} frames -> ${DIR}`);
+console.log(`${list.length} frames -> ${DIR}`);
 process.exit(failed ? 1 : 0);
