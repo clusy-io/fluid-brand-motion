@@ -1,4 +1,4 @@
-# Chess: GPU sandboxes with no 24-hour limit (Fluid Sandboxes)
+# Chess: the best GPU VMs for model training (Fluid Sandboxes)
 
 34.7 seconds, 1920 x 1080, 60 pictures a second, music, no voice. The film is about the GPU sandbox; chess is what
 ran in it. Every board is a saved game of the run, played back by our own viewer. The run, its method and every number's source are in the research

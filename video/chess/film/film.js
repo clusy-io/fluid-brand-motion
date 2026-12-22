@@ -11,7 +11,7 @@ const RING = 1.2;                                              // the last note 
 const FPS = 60, BEAT = 60 / 129, BAR = 3 * BEAT, B0 = 0.0, at = (bars, beats = 0) => B0 + bars * BAR + beats * BEAT;
 const T = { hook: at(0), ask: at(3), open: at(5), watch: at(6, 1.5), wall: at(8), dive: at(12), graph: at(17), end: at(22), stop: at(24) + RING };
 const CUTS = [T.ask, T.wall, T.graph, T.end];
-const HOOK = ['GPU sandboxes', 'with no 24-hour limit.'];              // the words over the first picture, the second line in the white box
+const HOOK = ['The best GPU VMs', 'for model training.'];              // the words over the first picture, the second line in the white box
 { const f = new URLSearchParams(location.search).get('fall'); if (f) K.win.fall = +f; const r = new URLSearchParams(location.search).get('turn'); if (r) K.win.turn = +r; }
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
@@ -30,7 +30,7 @@ function plyAt(times, t, take) { let n = 0; while (n < times.length && t >= time
 // ==== 1. the hook: the words whole in the first picture, over the king that falls ================================
 const S1 = scene('s-hook'), WIN = new Game(K.win), nWin = WIN.steps.length;
 el(S1, 'shade');
-poster(S1, [[HOOK[0]], [HOOK[1], 'box']], { width: 1700, cap: 190, top: 64, lead: 1.2 });
+poster(S1, [[HOOK[0]], [HOOK[1], 'box']], { width: 1700, cap: 177.7, top: 64, lead: 1.2 })[0].firstChild.innerHTML = HOOK[0].replace(/^T/, '<i>T</i>');   // the block stays clear of the king
 const kingAt = WIN.last.at[WIN.king], [kx, kz] = xz(kingAt), matePly = WIN.steps[nWin - 1], [mx, mz] = xz(matePly.to);
 const SUN = (K.win.turn + 28) * Math.PI / 180;
 function mateCam(p, wide = 9.6) { return { ...camera(lerp(kx, mx, 0.4) * 0.8, 0.5, lerp(kz, mz, 0.4) * 0.8 - 0.4, wide - 1.2 * p, 20 + 3 * p, K.win.turn + 7 * p), sun: SUN }; }
