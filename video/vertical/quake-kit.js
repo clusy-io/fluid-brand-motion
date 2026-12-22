@@ -21,7 +21,7 @@ function howScene(parent, intro, lines) {
   const caps = lines.map((x) => poster(parent, x.map((y) => [y]), { top: [352, 544], cap: 77, lead: 1.14, group: 'how' }));
   const duo = ['a', 'b'].map((side, i) => {
     const sc = hole(parent, 'line3', 1080, 608);
-    el(sc.node, 'name', name(intro[side]));
+    el(sc.node, 'name', name(intro[side])).style.left = `${L}px`;
     sc.at([0, i === 0 ? 560 : 1184, 1080, 607.5]);
     return sc;
   });

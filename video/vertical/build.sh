@@ -13,7 +13,8 @@ esac
 DIR=out/$FILM${EP:+-$EP}
 OUT=out/fluid-sandboxes-$NAME-vertical-1080x1920p$FPS.mp4
 [ -s "$SOUND" ] || { echo "SOUND is missing: $SOUND"; exit 2; }
-WORKERS=${WORKERS:-6} node render.mjs frames
+# FROM and TO (seconds): only those pictures are drawn again
+WORKERS=${WORKERS:-6} node render.mjs frames ${FROM:-} ${TO:-}
 ffmpeg -v error -y -framerate $FPS -i "$DIR/frames/f_%05d.png" -i "$SOUND" -map 0:v -map 1:a \
   -c:v libx264 -preset slow -crf $CRF -pix_fmt yuv420p -profile:v high \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 \

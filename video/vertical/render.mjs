@@ -1,6 +1,7 @@
 // Renders one upright film, which is a pure function of time (window.renderAt(seconds)).
 //   FILM=swarm|model|quake|episode [EP=sf1|sf2|final] node render.mjs still 1.2 6.5 ...   one PNG per time -> out/NAME/stills/
 //   FILM=... node render.mjs frames       every frame, 1080 x 1920 -> out/NAME/frames/
+//   FILM=... node render.mjs frames A B   only the frames from second A to second B, over those that are there
 //   FILM=... node render.mjs serve [PORT] the live preview
 // (as ../quake-tournament/render.mjs). Uses the Sandbox film's playwright-core: `npm ci` in ../fluid-sandbox/edit first.
 // CHROME_PATH names a browser to use; CHROME_ARGS adds flags (in a container: --no-sandbox); QUERY adds to the address.
@@ -63,16 +64,18 @@ const probe = await openPage();
 const { fps, duration } = await probe.evaluate(() => window.TIMELINE);
 await browsers.pop().close();
 const total = Math.round(duration * fps), DIR = join(OUT, 'frames'), WORKERS = Math.max(1, Math.min(8, parseInt(process.env.WORKERS, 10) || Math.min(4, availableParallelism())));
-rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
+const first = args[1] ? Math.floor(Number(args[1]) * fps) : 0, last = args[2] ? Math.min(total, Math.ceil(Number(args[2]) * fps)) : total;
+if (!args[1]) rmSync(DIR, { recursive: true, force: true });
+mkdirSync(DIR, { recursive: true });
 let done = 0; const started = Date.now();
 await Promise.all(Array.from({ length: WORKERS }, async (_, k) => {
   const page = await openPage();
-  for (let i = k; i < total; i += WORKERS) {
+  for (let i = first + k; i < last; i += WORKERS) {
     await page.evaluate((t) => window.renderAt(t), i / fps);
     await page.screenshot({ path: join(DIR, `f_${String(i).padStart(5, '0')}.png`), type: 'png' });
-    if (++done % 120 === 0) console.log(`${done}/${total} frames  ${(done / ((Date.now() - started) / 1000)).toFixed(1)} fps`);
+    if (++done % 120 === 0) console.log(`${done}/${last - first} frames  ${(done / ((Date.now() - started) / 1000)).toFixed(1)} fps`);
   }
 }));
 await closeAll();
-console.log(`${total} frames -> ${DIR}`);
+console.log(`${last - first} frames -> ${DIR}`);
 process.exit(failed ? 1 : 0);
