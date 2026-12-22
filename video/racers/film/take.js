@@ -1,36 +1,32 @@
-// What the film states and shows, from the run itself (the research folder's racers/README.md says how each number was measured).
+// What the film says and shows. The recut (22 December 2026): the desktop is the subject, the race is the example.
+// How each number was measured, and which picture was made where: the research folder's racers/README.md.
 window.TAKE = {
-  wave: { trained_s: 66, frames: 490, focus0: [0.46, 0.7, 1.0], focus1: [0.62, 0.7, 1.0] },
-  desk: { live: [716, 36, 1196], frames: 300 },
   words: {
-    wave: '32,768 cars',
-    desk: 'Training and live 3D on one GPU',
-    years: '4 drivers trained at once', years2: '15 years of driving',
-    won: 'Attacker wins', by: 'by 0.6 seconds', winner: 'attacker',
-    end: 'reinforcement learning',
+    hook: ['A full GPU desktop', 'for $1 an hour.'], hook2: ['Train your model', 'and watch it race.'],
+    ask: 'One ask to an agent.', prompt: 'Teach four cars to race each other.',
+    own: 'Its own GPU desktop.', trains: 'Trains and renders on the same GPU.',
+    mass: ['32,768 cars.', 'One GPU.'],
+    grid: ['Every frame drawn', 'by its GPU.'],
+    built: 'The agent built all of it.',
+    end: ['Full GPU desktops', 'for reinforcement learning'],
   },
-  drivers: [
-    { key: 'smooth', name: 'Smooth', reward: 'rewarded for calm steering', tag: '#ffffff', ink: '#301c8c' },
-    { key: 'sideways', name: 'Drifter', reward: 'rewarded for sliding', tag: '#ff6a13', ink: '#ffffff' },
-    { key: 'inside', name: 'Inside line', reward: 'rewarded for the inside edge', tag: '#b8a5ff', ink: '#1d0f5e' },
-    { key: 'attacker', name: 'Attacker', reward: 'rewarded for passing', tag: '#301c8c', ink: '#ffffff' },
+  hook: { name: 'hook', frames: 270 },
+  desk: { name: 'desk2', live: [806, 36, 1106], frames: 360 },
+  mass: { name: 'mass', frames: 240 },
+  specs: [                                     // [the word, the shot, its frames]: what every T4 desktop is
+    { word: 'NVIDIA T4', name: 'style_attacker', frames: 62 },
+    { word: '8 vCPUs', name: 'style_inside', frames: 62 },
+    { word: '16 GB memory', name: 'style_pack', frames: 62 },
+    { word: 'Full Linux', name: 'style_smooth', frames: 62 },
   ],
-  styles: [
-    { key: 'sideways', name: 'style_sideways', beat: 24, frames: 120 },
-    { key: 'inside', name: 'style_inside', beat: 28, frames: 120 },
-    { key: 'smooth', name: 'style_smooth', beat: 32, frames: 120 },
-    { key: 'attacker', name: 'style_attacker', beat: 36, frames: 120 },
+  race: [
+    { name: 'grid', beat: 40, frames: 120 },
+    { name: 'race1', beat: 44, frames: 62 },
+    { name: 'race3', beat: 46, frames: 150 },
+    { name: 'finish', beat: 51, frames: 150 },
   ],
-  race: {
-    laps: 3,
-    shots: [                                             // board: the standings are shown; the change of the lead has no word on it
-      { name: 'grid', beat: 40, frames: 120, t0: window.SHOT.grid, lap: 1 },
-      { name: 'race1', beat: 44, frames: 120, t0: window.SHOT.race1, lap: 1, board: true },
-      { name: 'race3', beat: 48, frames: 178, t0: window.SHOT.race3, lap: 1 },
-      { name: 'race4', beat: 54, frames: 120, t0: window.SHOT.race4, lap: 3, board: true },
-      { name: 'finish', beat: 58, frames: 260, t0: window.SHOT.finish, lap: 3 },
-    ],
-    line: window.SHOT.line, gap: window.SHOT.gap,       // the winner's time, and how long after it the next one crosses
-    order: window.BOARD.order, gaps: window.BOARD.gaps,
-  },
+  line: window.SHOT.line - window.SHOT.finish, // the winner crosses the line so many seconds into the last shot
+  // One GPU, 8 vCPU (4 of Modal's cores), 16 GB, all of it reserved, an hour: modal.com/pricing, 22 December 2026:
+  // (0.000150 + 4 x 0.00003942 + 16 x 0.00000667) x 3600 = 1.49. A T4 desktop of ours is $1.00, all included.
+  price: { modal: 1.49, fluid: 1.0, less: '33%' },
 };

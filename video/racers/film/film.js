@@ -1,143 +1,131 @@
-// Four AI drivers, four rewards, one race. Everything stated comes from take.js; every picture was drawn by the GPU of a
-// sandbox from what the trained (or untrained) drivers really did. kit.js is the machinery shared with other films.
+// A full GPU desktop, $1 an hour: one ask, the desktop at work, the race it drew, the price beside another's. Everything
+// stated comes from take.js; every 3D picture was drawn by the T4 of a sandbox from what the trained drivers really did.
+// kit.js is the machinery shared with other films.
 
-/** A window onto a picture: it moves and changes its shape, and the picture always fills it around (fx, fy). */
-function win(parent, cls = '') {
-  const node = el(parent, `win ${cls}`), sc = screen(node, '', W, H);
-  return {
-    node, sc, draw: (url) => sc.draw(url),
-    put(x, y, w, h, fx = 0.5, fy = 0.5, zoom = 1) {
-      const s = Math.max(w / W, h / H) * zoom, cx = Math.max(0, Math.min(W * s - w, fx * W * s - w / 2)), cy = Math.max(0, Math.min(H * s - h, fy * H * s - h / 2));
-      Object.assign(node.style, { transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`, width: `${w.toFixed(2)}px`, height: `${h.toFixed(2)}px` });
-      sc.node.style.transform = `translate3d(${(-cx).toFixed(3)}px, ${(-cy).toFixed(3)}px, 0) scale(${s.toFixed(5)})`;
-    },
-  };
-}
-const mix4 = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
-const nth = (t, t0, extra = 0) => 1 + Math.floor((t - t0) * FPS + 1e-6) + extra;
-const DRIVER = Object.fromEntries(K.drivers.map((d) => [d.key, d]));
+/** A picture that fills the frame. */
+const full = (parent) => screen(parent, '', W, H);
+const nth = (t, t0) => 1 + Math.floor((t - t0) * FPS + 1e-6);
+const line = (parent, cls, text) => el(parent, `pline ${cls}`, `<span>${text}</span>`);
+const show = (x, on) => { x.style.display = on ? '' : 'none'; return on; };
+/** A line that goes up and out of its own box, as another one rises into its place. */
+const leave = (node, t, t0) => { const p = prog(t, t0, 0.2, 'io'); node.firstChild.style.transform = `translate3d(0, ${(-p * 104).toFixed(3)}%, 0)`; node.style.visibility = p < 1 ? 'visible' : 'hidden'; };
+const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
 
-// ---- 1, 2. the first corner: nobody has learnt anything; then the same corner, the same moment, trained -------------
+// ---- 1. the hook: its words are whole in the first frame -------------------------------------------------------------
 const s1 = el(world, 'scene s1');
-const left = win(s1), right = win(s1);
-el(s1, 'shade');
-const open = el(s1, 'open'), w1 = el(open, 'line', `<span>${K.words.wave}</span>`), w2 = el(open, 'line box', '<span>0 seconds of training</span>');
-const hl = el(s1, 'half l', '<span>0 seconds</span>'), hr = el(s1, 'half r', `<span>${K.wave.trained_s} seconds</span>`);
-const FULL = [0, 0, W, H], LEFT = [16, 172, 936, 892], RIGHT = [968, 172, 936, 892];
-const F0 = K.wave.focus0, F1 = K.wave.focus1;             // where the corner is in each picture
+const hook = full(s1); el(s1, 'shade');
+const h1 = line(s1, 'h1', K.words.hook[0]), h2 = line(s1, 'h2 box', K.words.hook[1]);
+const h3 = line(s1, 'h1', K.words.hook2[0]), h4 = line(s1, 'h2 box', K.words.hook2[1]);
 
-// ---- 3. the desktop: the training and what it has learnt, on one GPU; then into its live window ---------------------
-const s3 = el(world, 'scene s3');
-const desk = screen(s3, 'deskscr', W, H);
-const deskLine = el(s3, 'pline deskline', `<span>${K.words.desk}</span>`);
-const R_DESK = [218, 34, 1484], LIVE = K.desk.live;       // the live window's place on the desktop: x, y, width
+// ---- 2, 3. the ask, the desktop it opens into, and into the desktop's live window ------------------------------------
+const s2 = el(world, 'scene s2');
+const ask = line(s2, 'head', K.words.ask);
+const block = el(s2, 'block', `<span>${K.words.prompt}</span>`);
+const desk = screen(s2, 'deskscr', W, H);
+const deskShade = el(s2, 'shade');
+const own = line(s2, 'head', K.words.own), trains = line(s2, 'head long', K.words.trains);
+const R_ASK = [130, 430, 1660, 300], R_DESK = [272, 286, 1376, 774], LIVE = K.desk.live;
 const R_IN = [-LIVE[0] * W / LIVE[2], -LIVE[1] * W / LIVE[2], W * W / LIVE[2]];
 
-// ---- 4. four rewards, one shot each: the car does what its reward asks for ------------------------------------------
+// ---- 4. the mass of cars -----------------------------------------------------------------------------------------------
 const s4 = el(world, 'scene s4');
-const style = win(s4);
-el(s4, 'shade');
-const names = K.styles.map((s) => {
-  const d = DRIVER[s.key], n = el(s4, 'pline stylename', `<span>${d.name}</span>`), r = el(s4, 'pline stylereward', `<span>${d.reward}</span>`);
-  Object.assign(n.firstChild.style, { background: d.tag, color: d.ink });
-  return [n, r];
-});
+const mass = full(s4); el(s4, 'shade');
+const m1 = line(s4, 'h1', K.words.mass[0]), m2 = line(s4, 'h2 box', K.words.mass[1]);
 
-// ---- 5, 6, 7, 8. the grid, the race, the finish ---------------------------------------------------------------------
+// ---- 5. what the machine is: a word on each shot -----------------------------------------------------------------------
+const s5 = el(world, 'scene s5');
+const drive = full(s5); el(s5, 'shade');
+const spec = K.specs.map((s) => line(s5, 'spec', s.word));
+
+// ---- 6. the race: the grid, the start, the pass for the lead, the line --------------------------------------------------
 const s6 = el(world, 'scene s6');
-const race = win(s6);
-el(s6, 'shade');
-const g1 = el(s6, 'pline g1', `<span>${K.words.years}</span>`), g2 = el(s6, 'pline g2', `<span>${K.words.years2}</span>`);
-const s7 = el(world, 'scene s7');
-el(s7, 'shade');
-const lapTag = tag(s7, 'lap', ['']); lapTag.style.width = 'auto'; lapTag.style.justifyContent = 'flex-start';
-const board = el(s7, 'board');
-const ROW = 92;
-const rows = K.drivers.map((d) => { const n = el(board, 'r', `<b style="background:${d.tag};color:${d.ink}">${d.name}</b><span class="g"></span>`); n.style.left = '74px'; return n; });
-[0, 1, 2, 3].forEach((i) => { const p = el(board, 'p', String(i + 1)); p.style.top = `${i * ROW}px`; });
-const s8 = el(world, 'scene s8');
-el(s8, 's8shade');
-const won = el(s8, 'pline won', `<span>${K.words.won}</span>`), by = el(s8, 'pline by', `<span>${K.words.by}</span>`);
-{ const d = DRIVER[K.words.winner]; Object.assign(won.firstChild.style, { background: d.tag, color: d.ink }); }
-const WON = T.finish + K.race.line - window.SHOT.finish;   // the winner crosses the line, on a beat
-const SHOTS = K.race.shots;                               // {name, beat, frames, t0, speed, lap}
-/** Where everybody is at a race time: the place of each driver, eased over a swap so that a row slides once and stands. */
-function standing(rt) {
-  const f = K.race.order, i = Math.max(0, Math.min(f.length - 1, Math.floor(rt * 10)));
-  const slot = (d) => { let s = 0; const n = 4; for (let k = 0; k < n; k++) { const u = clamp01(rt * 10 - i), j = Math.max(0, i - k), j1 = Math.max(0, i - k - 1); s += lerp(f[j1].indexOf(d), f[j].indexOf(d), u); } return s / n; };
-  return { slots: [0, 1, 2, 3].map(slot), gap: K.race.gaps[i] };
-}
+const race = full(s6); const raceShade = el(s6, 'shade');
+const g1 = line(s6, 'g1', K.words.grid[0]), g2 = line(s6, 'g2', K.words.grid[1]);
+const built = line(s6, 'built', K.words.built);
+const BUILT = T.finish + K.line + 0.12;                    // the winner first, the words after it
 
-// ---- 9. the end -----------------------------------------------------------------------------------------------------
+// ---- 7. the price: two bars from zero, to scale -------------------------------------------------------------------------
+const TALL = 600;                                          // the taller bar, in pixels: K.price.modal
+const s7 = el(world, 'scene s7', `<div class="paper"></div><div class="cap">The same machine, per hour</div>
+<div class="bar a"><i></i><b data-k="la"></b></div><div class="bar b"><i></i><b data-k="lb"></b></div>
+<div class="who a">Modal</div><div class="who b">Fluid Sandboxes</div>
+<div class="times"><div class="pline big"><span>${K.price.less}</span></div><div class="pline word"><span>less</span></div></div>
+<div class="note">1 GPU, 8 vCPU, 16 GB reserved.<br>Modal sandbox list price, 22 Dec 2026.</div>`);
+const bars = { a: s7.querySelector('.bar.a i'), b: s7.querySelector('.bar.b i') };
+const lessLines = [...s7.querySelectorAll('.times .pline')], note = s7.querySelector('.note');
+
+// ---- 8. the end -----------------------------------------------------------------------------------------------------------
 const s9 = el(world, 'scene s9');
 const name9 = nameLine(s9, 'n8');
-const e1 = el(s9, 'pline forword', '<span>for</span>'), e2 = el(s9, 'pline term box', `<span>${K.words.end}</span>`);
-const price = el(s9, 'price', '<b>$1</b><span>/ GPU hour for NVIDIA T4</span>'), site = el(s9, 'pline site', '<span>fluid.sh</span>');
-
-const out = (x, t, until, d = 0.2) => { x.style.opacity = (1 - clamp01((t - until + d) / d)).toFixed(4); };
+const e1 = line(s9, 'end1', K.words.end[0]), e2 = line(s9, 'end2 box', K.words.end[1]);
+const price = el(s9, 'price', '<b>$1</b><span>/ GPU hour for NVIDIA T4</span>'), site = line(s9, 'site', 'fluid.sh');
 
 function renderAt(t) {
   const jobs = [];
   wipeAt(t);
 
-  // 1, 2
-  const in1 = t < T.desk; s1.style.display = in1 ? '' : 'none';
-  if (in1) {
-    const p = prog(t, T.split - 0.08, 0.5, 'io'), n = nth(t, 0);
-    left.put(...mix4(FULL, LEFT, p), lerp(0.5, F0[0], p), lerp(0.5, F0[1], p), lerp(1, F0[2], p)); jobs.push(left.draw(frame('wave0', n, K.wave.frames)));
-    right.node.style.display = p > 0 ? '' : 'none';
-    if (p > 0) { right.put(...mix4([W + 20, 172, 936, 892], RIGHT, p), ...F1); jobs.push(right.draw(frame('wave1', n, K.wave.frames))); }
-    s1.querySelector('.shade').style.opacity = (clamp01(t / 0.3) * (1 - p)).toFixed(4);
-    rise(w1, t, T.wave + 0.1, 0.4); rise(w2, t, T.wave2, 0.4);
-    for (const x of [w1, w2]) out(x, t, T.split);
-    rise(hl, t, T.split + 0.3, 0.4); rise(hr, t, T.split + BEAT, 0.4);
+  if (show(s1, t < T.ask)) {
+    jobs.push(hook.draw(frame(K.hook.name, nth(t, 0), K.hook.frames)));
+    leave(h1, t, T.train - 0.16); leave(h2, t, T.train - 0.12); rise(h3, t, T.train, 0.4); rise(h4, t, T.train + 0.04, 0.4);
   }
 
-  // 3
-  const in3 = between(t, T.desk, T.four); s3.style.display = in3 ? '' : 'none';
-  if (in3) {
-    const p = prog(t, T.zoom, T.full - T.zoom, 'io'), r = R_DESK.map((v, i) => lerp(v, R_IN[i], p));
-    place(desk.node, r[0], r[1], r[2], W); jobs.push(desk.draw(frame('desk', nth(t, T.desk, 20), K.desk.frames)));
-    rise(deskLine, t, at(DESK + 0.5), 0.4); out(deskLine, t, T.zoom + 0.3);
-  }
-
-  // 4
-  const in4 = between(t, T.four, T.grid); s4.style.display = in4 ? '' : 'none';
-  if (in4) {
-    let k = 0; while (k < K.styles.length - 1 && t >= at(K.styles[k + 1].beat) - 1e-6) k++;
-    const s = K.styles[k], t0 = at(s.beat);
-    style.put(...FULL); jobs.push(style.draw(frame(s.name, nth(t, t0), s.frames)));
-    names.forEach(([n, r], i) => { for (const x of [n, r]) x.style.display = i === k ? '' : 'none'; if (i === k) { rise(n, t, t0 + 0.06, 0.35); rise(r, t, t0 + BEAT / 2, 0.35); } });
-  }
-
-  // 5 to 8
-  const in6 = between(t, T.grid, T.outro); s6.style.display = in6 ? '' : 'none';
-  const in7 = between(t, T.race, T.finish); s7.style.display = in7 ? '' : 'none';
-  s8.style.display = between(t, WON, T.outro) ? '' : 'none';
-  if (in6) {
-    let k = 0; while (k < SHOTS.length - 1 && t >= at(SHOTS[k + 1].beat) - 1e-6) k++;
-    const sh = SHOTS[k], n = Math.min(sh.frames, nth(t, at(sh.beat)));
-    race.put(...FULL); jobs.push(race.draw(frame(sh.name, n, sh.frames)));
-    const early = t < T.race; s6.querySelector('.shade').style.display = early ? '' : 'none';
-    for (const x of [g1, g2]) x.style.display = early ? '' : 'none';
-    rise(g1, t, T.grid + 0.06, 0.4); rise(g2, t, at(GRID + 0.5), 0.4);
-    for (const x of [lapTag, board, s7.firstChild]) x.style.display = sh.board ? '' : 'none';
-    if (in7) {
-      const rt = sh.t0 + (n - 1) / FPS * (sh.speed || 1), s = standing(rt);
-      lapTag.firstChild.textContent = `Lap ${Math.min(K.race.laps, sh.lap)} of ${K.race.laps}`;
-      rows.forEach((r, i) => { r.style.transform = `translate3d(0, ${(s.slots[i] * ROW).toFixed(2)}px, 0)`; const x = s.gap[i], g = r.querySelector('.g'); g.textContent = `+${x.toFixed(1)} s`; g.style.visibility = x > 0.04 && rt > 4 ? '' : 'hidden'; });
+  if (show(s2, between(t, T.ask, T.mass))) {
+    const o = prog(t, T.open, 0.62, 'io'), land = prog(t, T.ask + 0.3, 0.5), OUT = T.open + 0.22;
+    if (show(ask, t < T.open + 0.12)) { rise(ask, t, T.ask + 0.14, 0.4); ask.style.opacity = (1 - clamp01((t - T.open) / 0.12)).toFixed(4); }
+    if (show(block, t < T.open + 0.64)) {                  // the block lands, and later opens to the desktop's own place
+      const r = mix(R_ASK, R_DESK, o);
+      Object.assign(block.style, { transform: `translate3d(${r[0].toFixed(2)}px, ${(r[1] + (1 - land) * 700).toFixed(2)}px, 0)`, width: `${r[2].toFixed(2)}px`, height: `${r[3].toFixed(2)}px` });
+      block.firstChild.style.opacity = (1 - clamp01((t - T.open) / 0.16)).toFixed(4);
     }
-    if (t >= WON) { rise(won, t, WON, 0.35); rise(by, t, WON + K.race.gap, 0.35); s8.firstChild.style.opacity = clamp01((t - WON) / 0.25).toFixed(4); }
+    const z = prog(t, T.zoom, T.full - T.zoom, 'io');
+    if (show(desk.node, t >= OUT)) {
+      const d = mix(R_DESK, R_IN, z), a = clamp01((t - OUT) / 0.28);
+      const fit = mix(R_ASK, R_DESK, o);                   // while the block still grows, the picture stays inside it
+      if (o < 1) place(desk.node, fit[0], fit[1], fit[2], W, a); else place(desk.node, d[0], d[1], d[2], W, a);
+      desk.node.style.clipPath = o < 1 ? `inset(0 0 ${Math.max(0, 1080 - fit[3] * W / fit[2]).toFixed(1)}px 0)` : '';
+      jobs.push(desk.draw(frame(K.desk.name, nth(t, T.open), K.desk.frames)));
+    }
+    deskShade.style.opacity = z.toFixed(4);
+    if (show(own, t >= T.open && t < T.trains)) rise(own, t, T.open + 0.3, 0.4);
+    if (show(trains, t >= T.trains)) rise(trains, t, T.trains, 0.4);
   }
 
-  // 9
-  const in9 = t >= T.outro; s9.style.display = in9 ? '' : 'none';
-  if (in9) {
+  if (show(s4, between(t, T.mass, T.specs))) {
+    jobs.push(mass.draw(frame(K.mass.name, nth(t, T.mass), K.mass.frames)));
+    rise(m1, t, T.mass, 0.4); rise(m2, t, at(MASS + 2), 0.4);
+  }
+
+  if (show(s5, between(t, T.specs, T.grid))) {
+    const k = Math.min(K.specs.length - 1, Math.floor((t - T.specs) / (2 * BEAT) + 1e-6)), s = K.specs[k], t0 = at(SPECS + 2 * k);
+    jobs.push(drive.draw(frame(s.name, nth(t, t0), s.frames)));
+    spec.forEach((n, i) => { if (show(n, i === k)) rise(n, t, t0 - 0.02, 0.28); });
+  }
+
+  if (show(s6, between(t, T.grid, T.graph))) {
+    let k = 0; while (k < K.race.length - 1 && t >= at(K.race[k + 1].beat) - 1e-6) k++;
+    const s = K.race[k]; jobs.push(race.draw(frame(s.name, nth(t, at(s.beat)), s.frames)));
+    if (show(g1, t < T.race)) rise(g1, t, T.grid, 0.4);
+    if (show(g2, t < T.race)) rise(g2, t, at(GRID + 1), 0.4);
+    if (show(built, t >= BUILT)) rise(built, t, BUILT, 0.4);
+    raceShade.style.opacity = (t < T.race ? 1 : clamp01((t - BUILT) / 0.25)).toFixed(4);
+  }
+
+  if (show(s7, between(t, T.graph, T.outro))) {
+    // both bars climb at one speed from zero, a dollar the same height in both; the shorter one stops at its price
+    const now = K.price.modal * EASE.smooth(clamp01((t - T.grow) / (T.grown - T.grow)));
+    [['a', K.price.modal, 'la'], ['b', K.price.fluid, 'lb']].forEach(([k, top, label]) => {
+      const v = Math.min(now, top), h = TALL * v / K.price.modal, l = find(s7, label);
+      bars[k].style.height = `${h.toFixed(2)}px`; l.style.bottom = `${(h + 18).toFixed(2)}px`; l.textContent = `$${v.toFixed(2)}`; l.style.opacity = clamp01((t - T.grow) / 0.2).toFixed(4);
+    });
+    rise(lessLines[0], t, T.less, 0.4); rise(lessLines[1], t, T.less2, 0.4); fade(note, t, T.grow, { dur: 0.3 });
+  }
+
+  if (show(s9, t >= T.outro)) {
     rise(name9, t, T.outro + 0.1);
     const late = t >= T.price;
-    for (const x of [e1, e2]) x.style.display = late ? 'none' : '';
-    if (!late) { rise(e1, t, at(OUTRO + 1), 0.4); rise(e2, t, at(OUTRO + 2), 0.4); }
-    fade(price, t, T.price, { dur: 0.35 }); rise(site, t, at(PRICE + 2), 0.4);
+    if (show(e1, !late)) rise(e1, t, at(OUTRO + 1), 0.4);
+    if (show(e2, !late)) rise(e2, t, at(OUTRO + 2), 0.4);
+    fade(price, t, T.price, { dur: 0.35 }); rise(site, t, at(PRICE + 1), 0.4);
   }
   return Promise.all(jobs);
 }
