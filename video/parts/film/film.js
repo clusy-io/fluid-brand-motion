@@ -8,7 +8,7 @@ const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
 document.body.classList.toggle('render', RENDER);
 const A = '/parts/out/assets';
 
-// ---- the clock: "Cat Walk", 130 beats a minute, from 82.889 s of the track; everything begins on a beat ---------------------
+// ---- the clock: "Cat Walk", 130 beats a minute, from 82.4275 s of the track, one beat before a bar; everything begins on a beat ---------------------
 const FPS = 60, BEAT = 60 / 130, at = (b) => b * BEAT;
 const T = Object.fromEntries(Object.entries(K.beats).map(([k, b]) => [k, at(b)])); T.stop = Math.round(T.stop * 10) / 10;
 window.TIMELINE = { fps: FPS, duration: T.stop };
@@ -39,7 +39,7 @@ function bitmap(url) {
 function screen(parent, w, h, x = 0, y = 0) {
   const node = el(parent, 'scr'), c = document.createElement('canvas'); c.width = w; c.height = h; node.appendChild(c); node.style.left = `${x}px`; node.style.top = `${y}px`;
   const g = c.getContext('2d'); let shown = null;
-  return { node, draw(url) { return url === shown ? Promise.resolve() : bitmap(url).then((b) => { g.drawImage(b, 0, 0, w, h); shown = url; }); } };
+  return { node, async blend(a, b, p) { const [x, y] = await Promise.all([bitmap(a), bitmap(b)]); shown = null; g.globalAlpha = 1; g.drawImage(x, 0, 0, w, h); if (p > 0.004) { g.globalAlpha = p; g.drawImage(y, 0, 0, w, h); g.globalAlpha = 1; } }, draw(url) { return url === shown ? Promise.resolve() : bitmap(url).then((b) => { g.drawImage(b, 0, 0, w, h); shown = url; }); } };
 }
 const pad = (n, k) => String(n).padStart(k, '0');
 const shot = (name, sec) => `${A}/${name}/${pad(Math.max(0, Math.min(K.shots[name] - 1, Math.round(sec * FPS))), 5)}.jpg`;
@@ -52,7 +52,7 @@ function sheet(parent) {
   for (let y = 24; y <= H; y += 48) { c.fillStyle = (y - 24) % 240 === 0 ? 'rgba(157,156,241,0.20)' : 'rgba(157,156,241,0.08)'; c.fillRect(0, y, W, 1.5); }
   return n;
 }
-const s1 = el(world, 'scene sheet'), grid1 = sheet(s1), drawn = screen(s1, W, H), hook = el(s1, 'mid hook', K.hook.join('<br>')); drawn.node.classList.add('drawn');
+const s1 = el(world, 'scene sheet'), grid1 = sheet(s1), drawn = screen(s1, W, H), hook = el(s1, 'mid hook', `<div>${K.hook[0]}</div><b>${K.hook[1]}</b><div>${K.hook[2]}</div>`); drawn.node.classList.add('drawn');
 const one = up(s1, 'mid one', K.one), paper = el(s1, 'paper'), ask = el(s1, 'ask'), got = up(s1, 'mid got', K.got), watch = up(s1, 'mid watch', K.watch.join(' ')), deskScr = screen(s1, W, H);
 const BREAK = K.prompt.indexOf('pictures'), asked = [...K.prompt];
 const PAPER = { x: 250, y: 372, w: 1420, h: 344 }, SEEN = 0.71, DESK = { x: (W - W * SEEN) / 2, y: 254, w: W * SEEN, h: H * SEEN };
@@ -90,7 +90,11 @@ function renderAt(t) {
   const OUT = 1.15 * BEAT;                                                       // the part's way out of the window
   if (show(s1, t < T.out + OUT)) {
     const h = t < T.ask; drawn.node.style.display = hook.style.display = h ? '' : 'none';
-    if (h) { jobs.push(drawn.draw(shot('wall', (K.shots.wall - 1) / FPS - t))); const o = (1 - clamp01((t - T.ask + 0.3) / 0.3)).toFixed(4); drawn.node.style.opacity = o; hook.style.opacity = (1 - clamp01((t - T.ask + 0.16) / 0.16)).toFixed(4); }
+    if (h) {
+      const all = K.shots.wall - 1, left = Math.max(0, T.ask * FPS - all), n = t * FPS, slow = clamp01((n - (all - left)) / (2 * left));      // the camera comes in at the footage's own speed and slows to a stop on the last beat
+      const f = all - Math.min(n, all - left) - left * (1 - (1 - slow) ** 2), lo = Math.max(0, Math.floor(f + 1e-6)); jobs.push(drawn.blend(shot('wall', lo / FPS), shot('wall', (lo + 1) / FPS), clamp01(f - lo)));
+      const o = (1 - clamp01((t - T.ask + 0.3) / 0.3)).toFixed(4); drawn.node.style.opacity = o; hook.style.opacity = (1 - clamp01((t - T.ask + 0.16) / 0.16)).toFixed(4);
+    }
     grid1.style.opacity = clamp01((t - T.ask + 0.3) / 0.3).toFixed(4);
     rise(one, t, T.ask - 0.05, T.open); rise(got, t, T.got - 0.05, T.open);
     const on = prog(t, T.ask + 0.12, 0.35), p = prog(t, T.open, T.desk - T.open, 'io'), r = rect(PAPER, DESK, p);

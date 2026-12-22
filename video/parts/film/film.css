@@ -16,7 +16,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 
 /* 1: the hook, over the parts as a drawing */
 .drawn { mix-blend-mode: screen; filter: grayscale(1) invert(1) brightness(0.62); }
-.hook { top: 183px; font-size: 205px; font-weight: 450; line-height: 226px; white-space: nowrap; }
+.hook { top: 148px; font-size: 205px; font-weight: 450; line-height: 246px; white-space: nowrap; } .hook b { display: inline-block; margin: 26px 0 22px; padding: 0 34px 4px; background: #fff; color: #301c8c; font-size: 127px; font-weight: 450; line-height: 180px; }
 /* 2: the ask */
 .one { top: 96px; font-size: 190px; font-weight: 450; line-height: 1.2; }
 .paper { background: #fff; box-shadow: 0 30px 80px rgba(12, 5, 48, 0.35); }

@@ -1,4 +1,4 @@
-# Fluid Sandboxes: we gave an agent a GPU sandbox and went to sleep
+# Fluid Sandboxes: we gave an agent the best GPU VM on the market and went to sleep
 
 A film of 32 seconds, 1920x1080, 60 frames a second. An agent gets one ask and a GPU sandbox of its own. In one night it makes the data, trains a small
 model to turn pictures into 3D parts, tests it and stops the sandbox. The film shows the parts, the desktop you can watch it on, and the night's clock times.
