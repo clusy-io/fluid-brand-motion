@@ -104,7 +104,7 @@ function renderAt(t) {
     ask.innerHTML = n <= BREAK ? asked.slice(0, n).join('') + caret : `${K.prompt.slice(0, BREAK)}<br>${asked.slice(BREAK, n).join('')}${caret}`;
     const d = t >= T.open; deskScr.node.style.display = d ? '' : 'none';
     if (d) {                                                                      // the block opens and is the desktop: its own screen, held still
-      jobs.push(deskScr.draw(desk(t - T.open))); place(deskScr.node, DESK.x, DESK.y, SEEN, clamp01((t - T.open - 0.18) / 0.2));
+      jobs.push(deskScr.draw(desk(t - T.open))); place(deskScr.node, DESK.x, DESK.y, SEEN, clamp01((t - T.open - 0.28) / 0.16));
       deskScr.node.style.clipPath = p < 1 ? inset({ x: (r.x - DESK.x) / SEEN, y: (r.y - DESK.y) / SEEN, w: r.w / SEEN, h: r.h / SEEN }) : 'none';
     }
     rise(watch, t, T.desk - 0.05, T.out + 0.1);
