@@ -1,21 +1,23 @@
-# A chase in which both sides learn: the film
+# Full GPU desktops for reinforcement learning: the maze film
 
-35.0 seconds, 1920x1080, 60 frames a second, music and no voice. A maze chase in which the runner learns first and the three
-chasers learn to surround it, trained and drawn in one Fluid desktop sandbox with one NVIDIA T4.
+35.0 seconds, 1920x1080, 60 frames a second, music and no voice. The subject is the GPU desktop; a maze chase in which the chasers learn to
+hunt, trained and drawn on one Fluid desktop sandbox with one NVIDIA T4, is the example. (The film before it, about the training itself, is commit
+80cdf77 of this branch.)
 
 The film is a page (`film/index.html`) that is a pure function of time: `render.mjs` draws every frame of it in Chrome, and
 `build.sh` puts the frames and the music together. It was built inside a sandbox.
 
 | from | what is seen |
 |---:|:---|
-| 0.0 s | the chase, close: "Nobody told them to surround it." |
-| 5.0 s | the picture falls into its window on the desktop, the training running beside it; then into that window |
-| 8.0 s | the same start played by the policies of minute 0 and of minute 1, side by side, then into the second of them |
-| 13.1 s | the chasers learn: one shot that closes in on the runner; it is caught at 18.1 s, when the band comes back |
-| 19.6 s | four more catches from other games, a beat each |
-| 21.6 s | the first catch's shot goes on: the camera falls back from that maze to 4,096 games, a column for each moment of the training; every maze becomes one plain tile, as bright as the share of it that was lit when its game ended; under them the axis from 0 to 30 minutes, over them the line of the same share |
-| 27.1 s | what it took, over live games |
-| 30.1 s | the name, the price, fluid.sh |
+| 0.0 s | the chase, close, under "The fastest GPU desktops for reinforcement learning."; the runner is caught at 4.0 s and the light goes out |
+| 4.5 s | "One ask to an agent.", and the ask, typed in a white block |
+| 7.3 s | the block opens into the real desktop: "Its own GPU desktop." |
+| 9.8 s | to that desktop's `nvtop`: "Its own NVIDIA GPU." |
+| 12.3 s | into its window "maze: one game"; the chasers close in: "Trains and draws on the same GPU."; caught at 18.1 s, when the band comes back |
+| 19.6 s | four more catches from other games, a beat each, each with a part of the machine |
+| 21.6 s | the camera falls back from the first maze to all of them: "8,192 games at once on one GPU" |
+| 26.6 s | the wall falls into its own window on the desktop; the desktop's real 30 minutes run by in 1.5 s beside what they cost, 50 cents |
+| 31.1 s | the name, the price, fluid.sh |
 
 - `film/lib.js`: the clock (every cut on a beat of the track). `film/film.js`: the scenes. `film/kit.js`: the machinery
   shared with the Quake film. `film/take.js`: the numbers, written by a script from the run's records, never by hand.

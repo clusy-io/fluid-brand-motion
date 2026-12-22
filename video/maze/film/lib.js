@@ -17,14 +17,14 @@ const prog = (t, a, d = 0.6, ease = 'outQuint') => EASE[ease](clamp01((t - a) / 
 const FPS = 60, BEAT = 60 / 119.9, B0 = 0.04, at = (beats) => B0 + beats * BEAT;
 const K = window.TAKE;
 const T = {
-  hook: 0, h1: at(1), h2: at(2), h3: at(7),      // the chase, close; Nobody told them / to surround it; the words go, the chase goes on
-  desk: at(10), into: at(14.5),                  // the picture falls into its window on the desktop; then into the window
-  pair: at(16), turn: at(26),                    // minute 0, alone; minute 1 beside it, from the same start
-  turn2: at(30), caught: at(36),                 // then the chasers learn; the catch on the band's return
-  quick: at(39), back: at(43),                   // four more, a beat each; then the first maze again, dark
-  axis: at(45), line: at(47.5),                  // the camera falls back from it: thousands of games, a column a moment
-  bill: at(54), b2: at(55), b3: at(57),          // what it took, over live games
-  end: at(60), what: at(61), price: at(62), site: at(64), stop: 35.0,
+  h1: at(7.4), ask: at(9), type: at(9.5), typed: at(12),    // the first words go; the runner is caught at beat 8; the ask, typed
+  open: at(14.5), desk: at(16),                             // out of the ask's block the desktop opens; Its own GPU desktop.
+  gpu: at(19.5), gpu2: at(21), into: at(24.4),              // to its GPU's monitor; Its own NVIDIA GPU.; into the maze's window
+  turn: at(26), same: at(26.6), same2: at(32.5),            // the chase, closing in; caught on the band's return, beat 36
+  quick: at(39), back: at(43),                              // four more, a beat each, each with a part of the machine; the first maze again
+  w1: at(48), w2: at(49),                                   // the camera falls back from it: 8,192 games at once / on one GPU
+  bill: at(53), run: at(54.6), land: at(57.6),              // the wall falls into its window; 30 minutes and 50 cents run up; they hold
+  end: at(62), what: at(63), price: at(64), site: at(66), stop: 35.0,
 };
 const CUTS = [];                                  // (no stepped wipes here: one picture turns into the next)
 window.TIMELINE = { fps: FPS, duration: T.stop };

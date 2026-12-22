@@ -26,29 +26,25 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 body.render #bar { display: none; }
 
 /* the maze film */
-.scene .say { overflow: hidden; white-space: nowrap; }
-.say { left: 0; width: 1920px; text-align: center; font-weight: 450; letter-spacing: -0.045em; line-height: 1.16; }
-.say > span { display: inline-block; padding: 0 30px 6px; background: #fff; color: #301c8c; will-change: transform; }
-.say.hook { font-size: 148px; } .say.hook.l0 { top: 668px; } .say.hook.l1 { top: 852px; }
-.say.turn { font-size: 100px; top: 40px; }
-.row.desktags { top: 954px; gap: 110px; } .row.desktags .tag { height: 126px; font-size: 76px; padding: 0; background: none; color: #fff; letter-spacing: -0.04em; font-weight: 450; }
-.row.again { top: 40px; gap: 30px; } .row.again .tag { height: 176px; font-size: 148px; padding: 0 34px 8px; letter-spacing: -0.045em; font-weight: 450; }
-.mins { width: 960px; text-align: center; font-size: 96px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.1; top: 26px; white-space: nowrap; }
-.mins b { font-weight: 450; } .mins.b { left: 960px; top: 72px; }
-.lit { width: 960px; text-align: center; font-size: 90px; font-weight: 450; letter-spacing: -0.045em; top: 768px; white-space: nowrap; line-height: 1.1; }
-.lit b { display: block; font-weight: 500; font-size: 168px; letter-spacing: -0.055em; line-height: 0.98; } .lit.b { left: 960px; }
+.framed { outline: 6px solid #301c8c; }
+.sheet { width: 1920px; height: 1080px; background: #fff; }
 .veil2 { width: 1920px; height: 1080px; background: #1a0d5c; opacity: 0; }
-.plot { width: 1920px; height: 1080px; }
-.axis { top: 948px; width: 1920px; height: 132px; background: #301c8c; }
-.axis i { position: absolute; left: 0; top: 0; width: 1920px; height: 6px; background: #fff; transform-origin: 0 50%; }
-.axis span { position: absolute; top: 30px; transform: translateX(-50%); font-size: 60px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; white-space: nowrap; }
-.axis span.first { transform: none; margin-left: 28px; } .axis span.last { transform: translateX(-100%); margin-left: -28px; }
-.row.walltag { top: 48px; } .row.walltag .tag { height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; }
-.mark { white-space: nowrap; line-height: 1; } .mark b { display: block; font-size: 136px; font-weight: 500; letter-spacing: -0.055em; }
-.mark small { display: block; margin-top: 2px; font-size: 80px; font-weight: 450; letter-spacing: -0.045em; }
-.mark { text-shadow: 0 0 26px rgba(20, 10, 70, 0.9), 0 2px 8px rgba(20, 10, 70, 0.7); }
-.turnat { top: 150px; height: 798px; width: 6px; } .turnat i { position: absolute; left: 0; top: 0; width: 6px; height: 798px; background: #ff6a3d; transform-origin: 50% 100%; }
-.turnat .tag { position: absolute; left: 0; bottom: 0; height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; background: #ff6a3d; color: #1a0d5c; }
+.shade { width: 1920px; height: 1080px; background: linear-gradient(180deg, rgba(26,13,92,0.95) 0%, rgba(26,13,92,0.93) 35%, rgba(26,13,92,0.5) 41%, rgba(26,13,92,0) 50%); }
+.pline.hook { font-size: 143px; font-weight: 450; letter-spacing: -0.05em; line-height: 1.17; }
+.pline.hook.l0 { top: 52px; } .pline.hook.l0 > span { padding: 0 30px 8px; } .pline.hook.l1 { top: 238px; }
+.pline.askline { top: 190px; font-size: 172px; font-weight: 450; }
+.block { background: #fff; }
+.prompt { left: 0; top: 465px; width: 1920px; text-align: center; color: #301c8c; font-size: 112px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.16; white-space: nowrap; }
+.prompt i { font-style: normal; }
+.caret { width: 7px; height: 108px; background: #301c8c; }
+.pline.deskline { top: 950px; font-size: 108px; font-weight: 450; }
+.pline.gpuline { top: 690px; font-size: 168px; font-weight: 450; } .pline.gpuline > span, .pline.sameline > span { padding: 0 34px 8px; }
+.pline.sameline { top: 40px; font-size: 108px; font-weight: 450; }
+.row.spec { top: 44px; gap: 26px; } .row.spec .tag { height: 158px; font-size: 118px; padding: 0 34px 6px; letter-spacing: -0.045em; font-weight: 450; }
+.row.billtag { left: 84px; top: 140px; width: 1010px; justify-content: flex-start; } .row.billtag .tag { height: 92px; background: #301c8c; color: #fff; font-size: 62px; padding: 0 28px 2px; letter-spacing: -0.035em; font-weight: 500; }
+.billfoot { left: 84px; top: 862px; color: #301c8c; font-size: 62px; letter-spacing: -0.035em; font-weight: 450; white-space: nowrap; }
+.cents { left: 1130px; top: 284px; width: 760px; text-align: center; color: #301c8c; font-size: 400px; line-height: 1; letter-spacing: -0.07em; font-weight: 500; white-space: nowrap; }
+.minutes { left: 1130px; top: 690px; width: 760px; text-align: center; color: #26262b; font-size: 136px; line-height: 1.1; letter-spacing: -0.05em; font-weight: 450; white-space: nowrap; }
 .nameline.n8 { top: 176px; }
 .pline.whatfor { top: 352px; font-size: 88px; letter-spacing: -0.04em; line-height: 1.2; }
 .price { top: 478px; width: 1920px; text-align: center; white-space: nowrap; }
