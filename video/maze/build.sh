@@ -4,9 +4,9 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p out
-LEN=39.7
+LEN=35.0
 # the music: "Dirty Thinkin'" from a bar of its own to its last hit (music/CREDIT.md)
-ffmpeg -nostdin -v error -y -ss 48.373 -t $LEN -i music/dirty-thinkin.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=39.2:d=0.5" -ar 48000 out/music.wav
+ffmpeg -nostdin -v error -y -ss 52.377 -t $LEN -i music/dirty-thinkin.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=34.6:d=0.4" -ar 48000 out/music.wav
 # PARTS="26 39.7" draws only that stretch again and keeps the other frames
 WORKERS=${WORKERS:-6} node render.mjs frames 1 ${PARTS:-}
 NAME=out/fluid-sandboxes-maze-1080p.mp4

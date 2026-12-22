@@ -31,12 +31,12 @@ body.render #bar { display: none; }
 .say > span { display: inline-block; padding: 0 30px 6px; background: #fff; color: #301c8c; will-change: transform; }
 .say.hook { font-size: 148px; } .say.hook.l0 { top: 668px; } .say.hook.l1 { top: 852px; }
 .say.turn { font-size: 100px; top: 40px; }
-.row.desktags { top: 850px; gap: 28px; }
-.row.desktags .tag { height: 124px; font-size: 68px; padding: 0 44px; letter-spacing: -0.035em; font-weight: 500; box-shadow: 0 18px 50px rgba(13, 10, 46, 0.35); }
+.row.desktags { top: 954px; gap: 110px; } .row.desktags .tag { height: 126px; font-size: 76px; padding: 0; background: none; color: #fff; letter-spacing: -0.04em; font-weight: 450; }
+.row.again { top: 40px; gap: 30px; } .row.again .tag { height: 176px; font-size: 148px; padding: 0 34px 8px; letter-spacing: -0.045em; font-weight: 450; }
 .mins { width: 960px; text-align: center; font-size: 96px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.1; top: 26px; white-space: nowrap; }
-.mins b { font-weight: 450; } .mins.b { left: 960px; top: 122px; }
-.lit { width: 960px; text-align: center; font-size: 54px; font-weight: 400; letter-spacing: -0.035em; top: 862px; white-space: nowrap; line-height: 1.15; }
-.lit b { font-weight: 500; font-size: 104px; letter-spacing: -0.05em; margin-right: 10px; } .lit.b { left: 960px; }
+.mins b { font-weight: 450; } .mins.b { left: 960px; top: 72px; }
+.lit { width: 960px; text-align: center; font-size: 90px; font-weight: 450; letter-spacing: -0.045em; top: 768px; white-space: nowrap; line-height: 1.1; }
+.lit b { display: block; font-weight: 500; font-size: 168px; letter-spacing: -0.055em; line-height: 0.98; } .lit.b { left: 960px; }
 .veil2 { width: 1920px; height: 1080px; background: #1a0d5c; opacity: 0; }
 .plot { width: 1920px; height: 1080px; }
 .axis { top: 948px; width: 1920px; height: 132px; background: #301c8c; }
@@ -44,8 +44,8 @@ body.render #bar { display: none; }
 .axis span { position: absolute; top: 30px; transform: translateX(-50%); font-size: 60px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; white-space: nowrap; }
 .axis span.first { transform: none; margin-left: 28px; } .axis span.last { transform: translateX(-100%); margin-left: -28px; }
 .row.walltag { top: 48px; } .row.walltag .tag { height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; }
-.mark { white-space: nowrap; line-height: 1; } .mark b { display: block; font-size: 118px; font-weight: 500; letter-spacing: -0.055em; }
-.mark small { display: block; margin-top: 4px; font-size: 56px; font-weight: 450; letter-spacing: -0.03em; }
+.mark { white-space: nowrap; line-height: 1; } .mark b { display: block; font-size: 136px; font-weight: 500; letter-spacing: -0.055em; }
+.mark small { display: block; margin-top: 2px; font-size: 80px; font-weight: 450; letter-spacing: -0.045em; }
 .mark { text-shadow: 0 0 26px rgba(20, 10, 70, 0.9), 0 2px 8px rgba(20, 10, 70, 0.7); }
 .turnat { top: 150px; height: 798px; width: 6px; } .turnat i { position: absolute; left: 0; top: 0; width: 6px; height: 798px; background: #ff6a3d; transform-origin: 50% 100%; }
 .turnat .tag { position: absolute; left: 0; bottom: 0; height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; background: #ff6a3d; color: #1a0d5c; }
