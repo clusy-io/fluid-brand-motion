@@ -1,0 +1,12 @@
+{
+  "name": "fluid-film",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "preview": "node render.mjs serve",
+    "still": "node render.mjs still"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

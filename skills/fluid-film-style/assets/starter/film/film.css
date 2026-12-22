@@ -1,0 +1,55 @@
+/* The type and layout of a Fluid film: Geist on the indigo sheet, square tags, one accent. Sizes are set by kit.js. */
+@font-face { font-family: "Geist"; src: url("brand/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("brand/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+:root {
+  --indigo: #301c8c;      /* the sheet, and all type on white */
+  --wipe: #4533ae;        /* the wipe's columns: the sheet, one step lighter */
+  --paper: #ffffff;       /* boxes, tags, the graph's ground */
+  --other: #8c8c8c;       /* the other one's bar */
+  --other-ink: #5c5c5c;   /* the other one's figure and name */
+  --note-ink: #3f3f3f;    /* the small line that says what was compared */
+}
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; background: var(--indigo); overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#picture, #words, #wipe, #guides { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
+#words > * { position: absolute; left: 0; top: 0; visibility: hidden; }
+
+/* large type: a line rises out of its own lower edge (this box clips it) and then holds still */
+.pline { width: var(--w); text-align: center; overflow: hidden; white-space: nowrap; font-weight: 500; letter-spacing: -0.055em; line-height: 1.14; }
+.pline > span { display: inline-block; will-change: transform; }
+.pline.box > span { padding: 0 0.21em 0.045em; background: var(--paper); color: var(--indigo); line-height: 1.12; }
+.pline.light { font-weight: 400; letter-spacing: -0.045em; }
+.pline.mono { font-family: "Geist Mono", monospace; letter-spacing: -0.04em; }
+.pline.left { text-align: left; }
+.pline.indigo { color: var(--indigo); }
+.pline i { font-style: normal; letter-spacing: -0.015em; }     /* "Th" does not close up */
+
+/* square tags: they fade in and never move */
+.tags { width: var(--w); display: flex; justify-content: center; gap: 20px; }
+.tag { display: inline-flex; align-items: center; white-space: nowrap; background: var(--paper); color: var(--indigo); font-weight: 550; letter-spacing: -0.025em; }
+.tag.dark { background: var(--indigo); color: #fff; }
+
+/* the name: the lockup's file, and SANDBOXES in the same cells */
+.name { width: var(--w); text-align: center; overflow: hidden; line-height: 0; }
+.name > span { display: inline-flex; align-items: center; justify-content: center; will-change: transform; }
+.name img { display: block; }
+
+/* figures and names of the graph, the counter's two ends */
+.fig { white-space: nowrap; line-height: 1; letter-spacing: -0.055em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.who { white-space: nowrap; line-height: 1.2; letter-spacing: -0.04em; font-weight: 450; text-align: center; }
+.note { white-space: nowrap; line-height: 1.32; letter-spacing: -0.025em; font-weight: 450; color: var(--note-ink); }
+.end { white-space: nowrap; line-height: 1; letter-spacing: -0.03em; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* the price of the end card */
+.price { width: var(--w); text-align: center; white-space: nowrap; }
+.price b { display: block; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
+.price span { display: block; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
+
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: var(--h); background: var(--wipe); transform: scaleY(0); }
+#guides { display: none; pointer-events: none; }                /* ?guides=1: where words may stand */
+#guides div { position: absolute; border: 3px dashed #ff5a1f; box-sizing: border-box; }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; } #bar a { color: #9d9cf1; }
+body.render #bar { display: none; }

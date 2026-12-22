@@ -2,9 +2,9 @@
 
 # Fluid brand & motion
 
-[Brand guide](brand/) · [Video style guide](video/fluid-sandbox/) · [Scene index](video/fluid-sandbox/reference/) · [All downloads](https://github.com/clusy-io/fluid-brand-motion/releases/tag/sandbox-2026-12-16)
+[Brand guide](brand/) · [Video style guide](video/fluid-sandbox/) · [Scene index](video/fluid-sandbox/reference/) · [Film style skill](skills/fluid-film-style/) · [All downloads](https://github.com/clusy-io/fluid-brand-motion/releases/tag/sandbox-2026-12-16)
 
-Use the **Fluid Sandbox launch film** as the reference for new product videos. The opening puts the name on either side of the presenter. Each feature gets a short title, then a demonstration in the same indigo world. The closing card carries one line and one address.
+Use the **Fluid Sandbox launch film** as the reference for a video with a presenter. For a product film without one, use the [film style skill](#make-a-film-in-our-style). The opening puts the name on either side of the presenter. Each feature gets a short title, then a demonstration in the same indigo world. The closing card carries one line and one address.
 
 | [Opening](video/fluid-sandbox/reference/frames/01-hook.jpg) | [Feature animation](video/fluid-sandbox/reference/frames/06-fig-uptime.jpg) | [Closing card](video/fluid-sandbox/reference/frames/14-end.jpg) |
 |:---|:---|:---|
@@ -20,6 +20,22 @@ Use the **Fluid Sandbox launch film** as the reference for new product videos. T
 | Study an edit | [Download the offline scene player](https://github.com/clusy-io/fluid-brand-motion/releases/download/sandbox-2026-12-16/scene-player.zip), unzip and open `index.html`. Jump to any of the 14 scenes and loop it. |
 | Find the finished film | [1080p master](https://github.com/clusy-io/fluid-brand-motion/releases/download/sandbox-2026-12-16/fluid-sandbox-1080p.mp4) · [720p review](video/fluid-sandbox/reference/fluid-sandbox-720p.mp4) · [Captions](video/fluid-sandbox/reference/fluid-sandbox.srt) |
 | Cut a new video | **[Motion clips](https://github.com/clusy-io/fluid-brand-motion/releases/download/sandbox-2026-12-16/motion-clips.zip)** · [Clean camera cut and audio](https://github.com/clusy-io/fluid-brand-motion/releases/download/sandbox-2026-12-16/edit-media.zip) · [Editable project](video/fluid-sandbox/edit/) |
+
+## Make a film in our style
+
+[![The hook, one becomes nine, the graph and the end card](skills/fluid-film-style/assets/frames/overview.jpg)](skills/fluid-film-style/)
+
+**[skills/fluid-film-style](skills/fluid-film-style/)** is the style of our product films as a skill for Claude Code: the rules and the reason for each, exact sizes for both shapes, scripts, where to find music, and a starter film with the main elements in it. Read it as a guide, or install it once and ask for a film:
+
+```sh
+mkdir -p ~/.claude/skills && ln -s "$PWD/skills/fluid-film-style" ~/.claude/skills/fluid-film-style
+```
+
+Then, in Claude Code: "Make a 30 second film about our new GPU, in our style." To start by hand, copy the starter and change `film/words.js`:
+
+```sh
+cp -R skills/fluid-film-style/assets/starter video/my-film && cd video/my-film && npm install && node render.mjs serve
+```
 
 ## Match the brand
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid film</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="picture"></canvas>
+  <div id="words"></div>
+  <div id="wipe"></div>
+  <div id="guides"></div>
+</div>
+<div id="bar">
+  <button id="play">Play</button>
+  <input id="seek" type="range" min="0" step="0.01" value="0">
+  <span id="clock"></span>
+  <a href="?shape=wide">wide</a>
+  <a href="?shape=tall">tall</a>
+</div>
+<script src="words.js"></script>
+<script src="kit.js"></script>
+<script src="placeholder.js"></script>
+<script src="film.js"></script>
+</body>
+</html>
