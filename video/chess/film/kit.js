@@ -1,6 +1,8 @@
 // Type, small pieces of the page and the checkerboard wipe. The look is the earlier films' (Geist, one indigo, square
 // tags); the wipe is this film's own: the sheet turns over square by square, as a board is set up.
-export const W = 1920, H = 1080;
+// index.html?shape=tall lays the same film out for a phone held upright; without it the film is 1920x1080.
+export const TALL = new URLSearchParams(location.search).get('shape') === 'tall', [W, H] = TALL ? [1080, 1920] : [1920, 1080];
+document.body.classList.toggle('tall', TALL);
 export const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const lerp = (a, b, p) => a + (b - a) * p;
 export const EASE = { lin: (p) => p, smooth: (p) => p * p * (3 - 2 * p), outQuint: (p) => 1 - Math.pow(1 - p, 5), outCubic: (p) => 1 - Math.pow(1 - p, 3), io: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) };
@@ -31,15 +33,15 @@ export function fitPosters() {
 export const tags = (parent, cls, list) => el(parent, `row ${cls}`, list.map((x) => `<span class="tag">${x}</span>`).join(''));
 export const tagIn = (row, t, t0, gap = 0.12) => [...row.children].forEach((c, i) => { const p = prog(t, t0 + i * gap, 0.35); c.style.opacity = clamp01((t - t0 - i * gap) / 0.12).toFixed(3); c.style.transform = `translateY(${((1 - p) * 26).toFixed(2)}px)`; });
 
-const wipe = document.getElementById('wipe'), cells = [];
-for (let y = 0; y < 9; y++) for (let x = 0; x < 16; x++) { const c = el(wipe, 'cell'); c.style.left = `${x * 120}px`; c.style.top = `${y * 120}px`; c.style.background = (x + y) % 2 ? '#3a2a9e' : '#4837b4'; cells.push([c, x, y]); }
+const wipe = document.getElementById('wipe'), cells = [], ACROSS = W / 120, DOWN = H / 120;
+for (let y = 0; y < DOWN; y++) for (let x = 0; x < ACROSS; x++) { const c = el(wipe, 'cell'); c.style.left = `${x * 120}px`; c.style.top = `${y * 120}px`; c.style.background = (x + y) % 2 ? '#3a2a9e' : '#4837b4'; cells.push([c, x, y]); }
 /** cuts: the times at which one scene is exchanged for the next, under a full board of squares. */
 export function wipeAt(t, cuts) {
   const k = cuts.findIndex((c) => t >= c - 0.36 && t < c + 0.4);
   wipe.style.display = k < 0 ? 'none' : '';
   if (k < 0) return;
   for (const [c, x, y] of cells) {
-    const d = (k % 2 ? 15 - x : x) * 0.011 + y * 0.009 + ((x + y) % 2 ? 0.03 : 0);
+    const d = (k % 2 ? ACROSS - 1 - x : x) * 0.011 + y * 0.009 + ((x + y) % 2 ? 0.03 : 0);
     const on = prog(t, cuts[k] - 0.36 + d * 0.8, 0.13, 'outCubic'), off = prog(t, cuts[k] + 0.02 + d * 0.85, 0.15, 'io');
     c.style.transform = `scale(${(off > 0 ? 1 - off : on).toFixed(4)})`;
   }

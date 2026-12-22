@@ -1,17 +1,19 @@
 /* Geist on the indigo sheet, square tags, one colour. */
 @font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
 @font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+:root { --w: 1920px; --h: 1080px; }
+body.tall { --w: 1080px; --h: 1920px; }
 html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
-#near, #far, #world, #wipe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#stage { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#near, #far, #world, #wipe { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
 #wipe { pointer-events: none; }
 #wipe .cell { position: absolute; width: 121px; height: 121px; transform: scale(0); }
-.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.scene { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
 .scene > * { position: absolute; left: 0; top: 0; }
-.pline { left: 0; width: 1920px; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 450; letter-spacing: -0.05em; line-height: 1.12; }
+.pline { left: 0; width: var(--w); text-align: center; overflow: hidden; white-space: nowrap; font-weight: 450; letter-spacing: -0.05em; line-height: 1.12; }
 .pline > span { display: inline-block; will-change: transform; padding: 0 0.06em; }
 .pline.box > span { padding: 0 20px; background: #fff; color: #301c8c; }
-.row { left: 0; width: 1920px; display: flex; justify-content: center; gap: 20px; }
+.row { left: 0; width: var(--w); display: flex; justify-content: center; gap: 20px; }
 .tag { display: inline-flex; align-items: center; height: 80px; padding: 0 30px; background: #fff; color: #301c8c; font-size: 43px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
 .tag.dark { background: #150d42; color: #fff; }
 .large .tag { height: 104px; font-size: 62px; padding: 0 34px; letter-spacing: -0.035em; }
@@ -19,21 +21,21 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 
 /* the hook: the picture is tinted where the words stand; its T stands clear of the h */
 .pline i { font-style: normal; letter-spacing: -0.015em; }
-.shade { width: 1920px; height: 1080px; background: linear-gradient(to bottom, rgba(33, 18, 110, 0.9) 0%, rgba(33, 18, 110, 0.7) 26%, rgba(33, 18, 110, 0) 46%); }
+.shade { width: var(--w); height: var(--h); background: linear-gradient(to bottom, rgba(33, 18, 110, 0.9) 0%, rgba(33, 18, 110, 0.7) 26%, rgba(33, 18, 110, 0) 46%); }
 
 /* one ask: the block it is typed in, which opens into the recorded desktop */
-.pane { left: 232px !important; width: 1456px; background: #fff; overflow: hidden; box-shadow: 0 40px 100px rgba(13, 10, 46, 0.45); }
+.pane { background: #fff; overflow: hidden; box-shadow: 0 40px 100px rgba(13, 10, 46, 0.45); }
 .pane canvas { position: absolute; left: 0; width: 1456px; height: 819px; display: block; }
-.typed { position: absolute; left: 0; top: 0; width: 1456px; height: 100%; background: #fff; color: #301c8c; display: flex; align-items: center; padding-left: 62px; box-sizing: border-box; font-size: 86px; font-weight: 450; letter-spacing: -0.045em; white-space: pre; }
+.typed { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #fff; color: #301c8c; display: flex; align-items: center; padding-left: 62px; box-sizing: border-box; font-size: 86px; font-weight: 450; letter-spacing: -0.045em; white-space: pre; }
 .typed i { display: inline-block; width: 6px; height: 92px; margin-left: 10px; background: #301c8c; }
 
 /* the count over the wall */
-.scene > .count { top: 62px; width: 1920px; text-align: center; overflow: hidden; }
+.scene > .count { top: 62px; width: var(--w); text-align: center; overflow: hidden; }
 .count > span { display: inline-block; padding: 14px 40px 20px; background: #fff; color: #301c8c; font-size: 134px; font-weight: 450; letter-spacing: -0.05em; line-height: 1.1; white-space: nowrap; will-change: transform; }
 .count b { display: inline-block; min-width: 2.42em; text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; }
 
 /* the graph */
-.sheet { width: 1920px; height: 1080px; background: #fff; }
+.sheet { width: var(--w); height: var(--h); background: #fff; }
 .plot svg { display: block; }
 .lab { overflow: hidden; white-space: nowrap; color: #301c8c; letter-spacing: -0.045em; line-height: 1.12; }
 .lab > span { display: inline-block; padding: 0 0.06em; }
@@ -46,13 +48,38 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .tag.ink { background: #301c8c; color: #fff; }
 .scene > .small { left: 200px; top: 992px; font-size: 38px; font-weight: 450; letter-spacing: -0.02em; color: #5c5c66; white-space: nowrap; }
 
-.nameline { left: 0; width: 1920px; text-align: center; overflow: hidden; line-height: 0; }
+.nameline { left: 0; width: var(--w); text-align: center; overflow: hidden; line-height: 0; }
 .nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
 .nameline img { height: 122px; display: block; }
 .scene > .price { top: 566px; font-size: 128px; line-height: 1.2; }
 .price > span { padding: 0 34px 6px; background: #fff; color: #301c8c; }
 .price b { font-weight: 600; }
 .pline.site { top: 880px; font-size: 96px; line-height: 1.2; letter-spacing: -0.04em; }
+
+/* the tall film (index.html?shape=tall): everything that is read stands between 269 and 1248 px, 65 px clear of the sides */
+.tall .shade { background: linear-gradient(to bottom, rgba(33, 18, 110, 0.9) 0%, rgba(33, 18, 110, 0.72) 48%, rgba(33, 18, 110, 0) 62%); }
+.tall .pline.box > span { padding: 4px 42px 12px 27px; line-height: 1.08; }
+.tall .pane canvas { width: 1080px; height: 1260px; }
+.tall .typed { display: block; padding: 50px 0 0 56px; font-size: 99px; line-height: 122px; }
+.tall .typed i { width: 7px; height: 98px; margin-left: 8px; vertical-align: -16px; }
+.tall .tag { height: 100px; padding: 0 34px; font-size: 56px; letter-spacing: -0.03em; }
+.tall .scene > .count { top: 269px; }
+.tall .count > span { box-sizing: border-box; width: 950px; padding: 4px 0 26px; font-size: 94px; line-height: 1.14; }
+.tall .count b { display: block; min-width: 0; text-align: center; font-size: 310px; line-height: 1; letter-spacing: -0.055em; }
+.tall .lab.pair { font-size: 103px; line-height: 1.08; }
+.tall .lab.pair i { display: block; margin: 0; font-size: 60px; }
+.tall .lab.right { text-align: right; }
+.tall .lab.say { font-size: 56px; }
+.tall .lab.pair.far { font-size: 118px; }
+.tall .lab.tick { font-size: 44px; }
+.tall .scene > .gtag { left: 65px; top: 269px; }
+.tall .gtag .tag { height: 86px; padding: 0 26px; font-size: 49px; }
+.tall .scene > .small { left: 65px; top: 1165px; font-size: 34px; line-height: 41px; }
+.tall .nameline > span { flex-direction: column; gap: 34px; }
+.tall .nameline img { height: 114px; }
+.tall .scene > .price { top: 962px; font-size: 86px; line-height: 1.24; }
+.tall .price > span { padding: 4px 30px 10px; }
+.tall .pline.site { top: 1122px; font-size: 104px; }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
 #bar input { flex: 1; }
 body.render #bar { display: none; }

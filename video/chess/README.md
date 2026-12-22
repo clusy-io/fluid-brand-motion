@@ -10,6 +10,8 @@ folder `fluid-research/sandbox/2026-12-22_training-demos/chess/README.md`.
   `take.js`, the games, made by the research folder's `scripts/export.py`. Never written by hand.
 - `render.mjs`, `build.sh`: every frame in a browser on a GPU, then FFmpeg. `node render.mjs serve` is a live preview.
   The recorded desktop (`out/assets/desk/*.jpg`) is not in the repo; it is in the research folder's `raw/`.
+- The tall film, 1080 x 1920, is the same page with `?shape=tall`: `SHAPE=tall sh build.sh`. Same words, cuts and sound; the wall is 44 by 84
+  boards, the cameras stand closer, and everything that is read stays between 14% and 65% of the height, 6% clear of the sides.
 - `music/`: "The Snail" by Eugenio Mininni, Mixkit's free licence (`music/CREDIT.md`), a waltz at 129 beats a minute. Bars
   of three beats; the scenes change on the first beat of a bar.
 
