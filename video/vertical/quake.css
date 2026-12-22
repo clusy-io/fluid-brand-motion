@@ -1,0 +1,32 @@
+/* the two players' screens, one over the other */
+.name { position: absolute; left: 0; top: 0; height: 62px; padding: 0 22px; display: flex; align-items: center; background: #fff; color: #301c8c; font-size: 36px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+.hook canvas { filter: saturate(0.85); }
+
+/* a highlight: the player's screen over the whole frame, the score and the game's own line over it, the other's screen small */
+.shade { width: 1080px; height: 1920px; background: linear-gradient(180deg, rgba(13,10,46,0.3) 0, rgba(13,10,46,0.46) 300px, rgba(13,10,46,0.42) 580px, rgba(13,10,46,0) 760px, rgba(13,10,46,0) 1040px, rgba(13,10,46,0.4) 1110px, rgba(13,10,46,0.4) 1180px, rgba(13,10,46,0) 1290px); }
+.row.who { gap: 12px; }
+.row.who .tag { height: 70px; padding: 0 22px; font-size: 36px; }
+.score { left: 0; width: 1080px; display: flex; justify-content: center; align-items: stretch; height: 98px; }
+.score .n { display: flex; align-items: center; justify-content: center; width: 220px; background: rgba(13, 10, 46, 0.82); font-size: 48px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+.score .p { display: flex; align-items: center; justify-content: center; width: 112px; background: #fff; color: #301c8c; font-size: 66px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.score .n.lead { background: #301c8c; }
+.kill .tag { height: 80px; padding: 0 22px; font-size: 34px; font-family: "Geist Mono", monospace; font-weight: 500; letter-spacing: -0.02em; }
+.said { left: 65px; width: 950px; text-align: center; font-family: "Geist Mono", monospace; font-size: 34px; line-height: 1.3; font-weight: 450; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0,0,0,0.9); }
+.said b { font-weight: 600; color: #cfc9ff; }
+.pip { outline: 3px solid #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); }
+.pip .name { height: 50px; font-size: 30px; padding: 0 16px; }
+.true { left: 65px; width: 950px; font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 6px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8); }
+
+/* the bracket, as a tree: the two semi-finals side by side, the final under them, the champion under it */
+.bk { width: 1080px; height: 1920px; }
+.bk > * { position: absolute; }
+.bk .head { height: 40px; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+.bk .slot { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: rgba(13, 10, 46, 0.55); outline: 2px solid rgba(255, 255, 255, 0.5); font-size: 46px; font-weight: 450; letter-spacing: -0.035em; white-space: nowrap; }
+.bk .slot b { font-weight: 600; font-size: 54px; font-variant-numeric: tabular-nums; }
+.bk .slot.won { background: #fff; color: #301c8c; outline-color: #fff; }
+.bk .slot.lost { color: rgba(255, 255, 255, 0.55); }
+.bk .ln { background: rgba(255, 255, 255, 0.7); transform-origin: 0 0; }
+.bk .champ { left: 0; width: 1080px; text-align: center; }
+.bk .champ small { display: block; font-size: 36px; line-height: 40px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+.bk .champ div { font-size: 92px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.facts .tag { height: 76px; }

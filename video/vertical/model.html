@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fluid Sandboxes: an architect's model rendered by 22 GPU sandboxes (upright)</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="model.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="grid"></canvas>
+  <div id="world"></div>
+  <div id="wipe"></div>
+</div>
+<div id="bar">
+  <button id="play">Play</button>
+  <input id="seek" type="range" min="0" step="0.01" value="0">
+  <span id="clock"></span>
+</div>
+<script src="/model-render/film/take.js"></script>
+<script src="/model-render/film/lib.js"></script>
+<script src="kit.js"></script>
+<script src="model.js"></script>
+</body>
+</html>

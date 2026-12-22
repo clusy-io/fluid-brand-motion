@@ -1,0 +1,15 @@
+/* the wall: 22 tiles, three wide */
+.wallbox { width: 1080px; height: 1920px; }
+.wallbox > * { position: absolute; left: 0; top: 0; }
+.tile { width: 346px; height: 166px; background: #0d0a2e; outline: 2px solid rgba(255, 255, 255, 0.45); }
+.tile .hole { position: absolute; }
+.tile[data-state="forking"] canvas { filter: saturate(0.5) brightness(0.62); }
+.tile[data-state="rendering"] canvas { filter: saturate(0.25) brightness(0.3); }
+.tile[data-state="done"] { outline-color: #fff; }
+.thead { position: absolute; left: 0; top: 0; height: 36px; padding: 0 11px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; background: rgba(13, 10, 46, 0.78); font-size: 24px; letter-spacing: -0.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thead b { font-weight: 550; } .thead i { font-style: normal; opacity: 0.85; }
+.tile[data-state="done"] .thead { background: #fff; color: #301c8c; }
+.tbar { position: absolute; left: 0; bottom: 0; width: 346px; height: 7px; background: rgba(255, 255, 255, 0.16); }
+.tbar u { display: block; height: 7px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+.tile[data-state="done"] .tbar { display: none; }
+.pline.forword { font-size: 130px; }

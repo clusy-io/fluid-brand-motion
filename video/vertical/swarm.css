@@ -1,0 +1,22 @@
+/* a desktop on the wall: its label over it, then the middle of its screen, from the title bar to the status line */
+.wallbox { width: 1080px; height: 1920px; }
+.wallbox > * { position: absolute; left: 0; top: 0; }
+.tile { width: 336px; height: 418px; background: #0d0a2e; outline: 2px solid rgba(255, 255, 255, 0.5); }
+.tile .hole { position: absolute; }
+.tile[data-state="forking"] canvas, .tile[data-state="starting"] canvas { filter: saturate(0.4) brightness(0.6); }
+.tile[data-state="done"] { outline-color: #fff; }
+.thead { position: absolute; left: 0; top: 0; width: 336px; height: 72px; box-sizing: border-box; padding: 7px 12px 0; font-size: 26px; line-height: 29px; letter-spacing: -0.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thead b { font-weight: 600; } .thead i { position: absolute; right: 12px; top: 7px; font-style: normal; }
+.thead span { display: block; font-size: 22px; line-height: 24px; color: #c9c8ff; }
+.tile[data-state="done"] .thead { background: #fff; color: #301c8c; } .tile[data-state="done"] .thead span { color: #301c8c; }
+.tbar { position: absolute; left: 0; top: 66px; width: 336px; height: 6px; background: rgba(255, 255, 255, 0.16); }
+.tbar u { display: block; height: 6px; background: #fff; }
+.tile[data-state="done"] .tbar { display: none; }
+
+/* the joined video, full: what each desktop made of it */
+.strip { left: 65px; top: 365px; width: 950px; height: 116px; box-sizing: border-box; padding: 26px 24px 0; display: flex; gap: 8px; background: #301c8c; }
+.seg { position: relative; height: 16px; background: rgba(255, 255, 255, 0.24); }
+.seg u { position: absolute; left: 0; top: 0; height: 16px; background: #fff; }
+.seg span { position: absolute; left: 0; top: 26px; font-size: 29px; font-weight: 500; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.62); white-space: nowrap; }
+.seg.on span { color: #fff; }
+.pline.forword { font-size: 130px; }
