@@ -26,10 +26,12 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .scr { transform-origin: 0 0; }
 .scr canvas { display: block; }
 .shade { width: 1920px; height: 1080px; }
-.s1 .shade { background: linear-gradient(180deg, rgba(24,14,78,0.86) 0, rgba(24,14,78,0.62) 250px, rgba(24,14,78,0) 470px); }
+.s1 .shade { background: linear-gradient(180deg, rgba(24,14,78,0.86) 0, rgba(24,14,78,0.70) 150px, rgba(24,14,78,0) 330px); }
 
-.pline.w1 { top: 44px; font-size: 118px; line-height: 1.16; letter-spacing: -0.045em; }
-.pline.w2 { top: 190px; font-size: 104px; line-height: 1.2; letter-spacing: -0.045em; }
+.open { left: 0; top: 46px; width: 1920px; display: flex; justify-content: center; gap: 36px; white-space: nowrap; font-size: 118px; letter-spacing: -0.045em; line-height: 1.2; }
+.open .line { overflow: hidden; }
+.open .line > span { display: inline-block; will-change: transform; }
+.open .box > span { padding: 0 26px; background: #fff; color: #301c8c; }
 .half { width: 936px; text-align: center; overflow: hidden; white-space: nowrap; font-size: 92px; font-weight: 400; letter-spacing: -0.045em; line-height: 1.16; }
 .half > span { display: inline-block; }
 .half small { font-size: 44px; letter-spacing: -0.02em; margin-left: 16px; }
@@ -52,12 +54,12 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 /* the race: the lap, and who is where */
 .s7 .shade { background: linear-gradient(90deg, rgba(13,10,46,0.30) 0, rgba(13,10,46,0) 560px); }
 .lap { left: 46px; top: 46px; }
-.lap .tag { height: 74px; padding: 0 24px; font-size: 46px; letter-spacing: -0.04em; }
-.board { left: 46px; top: 716px; }
-.board .r { position: absolute; left: 0; height: 74px; display: flex; align-items: stretch; will-change: transform; }
-.board .r b { display: flex; align-items: center; width: 268px; padding: 0 22px; box-sizing: border-box; font-size: 46px; font-weight: 550; letter-spacing: -0.04em; white-space: nowrap; }
-.board .p { position: absolute; left: 0; width: 64px; height: 74px; display: flex; align-items: center; justify-content: center; background: #0d0a2e; color: #fff; font-size: 44px; font-weight: 550; font-variant-numeric: tabular-nums; }
-.board .g { display: flex; align-items: center; padding: 0 18px; background: rgba(13, 10, 46, 0.80); font-size: 40px; font-weight: 450; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; width: 150px; box-sizing: border-box; justify-content: flex-end; white-space: nowrap; }
+.lap .tag { height: 86px; padding: 0 28px; font-size: 54px; letter-spacing: -0.04em; }
+.board { left: 46px; top: 672px; }
+.board .r { position: absolute; left: 0; height: 86px; display: flex; align-items: stretch; will-change: transform; }
+.board .r b { display: flex; align-items: center; width: 314px; padding: 0 24px; box-sizing: border-box; font-size: 55px; font-weight: 550; letter-spacing: -0.04em; white-space: nowrap; }
+.board .p { position: absolute; left: 0; width: 74px; height: 86px; display: flex; align-items: center; justify-content: center; background: #0d0a2e; color: #fff; font-size: 53px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.board .g { display: flex; align-items: center; padding: 0 18px; background: rgba(13, 10, 46, 0.80); font-size: 50px; font-weight: 450; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; width: 178px; box-sizing: border-box; justify-content: flex-end; white-space: nowrap; }
 .s8shade { width: 1920px; height: 1080px; background: linear-gradient(180deg, rgba(24,14,78,0.88) 0, rgba(24,14,78,0.62) 380px, rgba(24,14,78,0) 640px); }
 .pline.won { top: 70px; font-size: 176px; font-weight: 500; letter-spacing: -0.055em; line-height: 1.16; }
 .pline.won > span { padding: 0 38px 4px; }

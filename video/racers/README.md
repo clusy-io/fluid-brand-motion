@@ -9,7 +9,7 @@ did; the numbers are in `film/take.js`, the race's standings in `film/board.js`,
 
     npm ci                  in ../fluid-sandbox/edit (playwright-core)
     node render.mjs serve   the preview          node render.mjs still 1.2 6.5    single frames
-    bash build.sh           out/fluid-sandboxes-racers-draft1-1080p.mp4 (DRAFT=name for another)
+    bash build.sh           out/fluid-sandboxes-racers-draft2-1080p.mp4 (DRAFT=name for another)
 
 `out/assets` (the drawn shots, about 1 GB) is not in the repository. The trainer, the simulator, the 3D viewer, the recorded
 race and how every number was measured are in the research folder, `2026-12-22_training-demos/racers`.
