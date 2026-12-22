@@ -1,0 +1,57 @@
+/* The film's type and layout: Geist on the indigo sheet, square tags, one accent. */
+@font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #fff; }
+#grid, #world, #wipe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#wipe { pointer-events: none; }
+#wipe .col { position: absolute; top: 0; height: 1080px; background: #4533ae; transform: scaleY(0); }
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.scene > * { position: absolute; left: 0; top: 0; }
+
+.pline { left: 0; width: 1920px; text-align: center; overflow: hidden; white-space: nowrap; font-weight: 400; letter-spacing: -0.05em; line-height: 1.1; }
+.pline > span { display: inline-block; will-change: transform; }
+.pline.box > span { padding: 0 20px; background: #fff; color: #301c8c; }
+.nameline { left: 0; width: 1920px; text-align: center; overflow: hidden; line-height: 0; }
+.nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
+.nameline img { height: 122px; display: block; }
+.row { left: 0; width: 1920px; display: flex; justify-content: center; gap: 20px; }
+.tag { display: inline-flex; align-items: center; height: 60px; padding: 0 26px; background: #fff; color: #301c8c; font-size: 29px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+/* screens */
+.scr { transform-origin: 0 0; }
+.scr canvas { display: block; }
+.full canvas { width: 1920px; height: 1080px; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar input { flex: 1; }
+body.render #bar { display: none; }
+
+/* the maze film */
+.scene .say { overflow: hidden; white-space: nowrap; }
+.say { left: 0; width: 1920px; text-align: center; font-weight: 450; letter-spacing: -0.045em; line-height: 1.16; }
+.say > span { display: inline-block; padding: 0 30px 6px; background: #fff; color: #301c8c; will-change: transform; }
+.say.hook { font-size: 148px; } .say.hook.l0 { top: 668px; } .say.hook.l1 { top: 852px; }
+.say.turn { font-size: 100px; top: 40px; }
+.row.desktags { top: 850px; gap: 28px; }
+.row.desktags .tag { height: 124px; font-size: 68px; padding: 0 44px; letter-spacing: -0.035em; font-weight: 500; box-shadow: 0 18px 50px rgba(13, 10, 46, 0.35); }
+.mins { width: 960px; text-align: center; font-size: 96px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.1; top: 26px; white-space: nowrap; }
+.mins b { font-weight: 450; } .mins.b { left: 960px; top: 122px; }
+.lit { width: 960px; text-align: center; font-size: 54px; font-weight: 400; letter-spacing: -0.035em; top: 862px; white-space: nowrap; line-height: 1.15; }
+.lit b { font-weight: 500; font-size: 104px; letter-spacing: -0.05em; margin-right: 10px; } .lit.b { left: 960px; }
+.veil2 { width: 1920px; height: 1080px; background: #1a0d5c; opacity: 0; }
+.plot { width: 1920px; height: 1080px; }
+.axis { top: 948px; width: 1920px; height: 132px; background: #301c8c; }
+.axis i { position: absolute; left: 0; top: 0; width: 1920px; height: 6px; background: #fff; transform-origin: 0 50%; }
+.axis span { position: absolute; top: 30px; transform: translateX(-50%); font-size: 60px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; white-space: nowrap; }
+.axis span.first { transform: none; margin-left: 28px; } .axis span.last { transform: translateX(-100%); margin-left: -28px; }
+.row.walltag { top: 48px; } .row.walltag .tag { height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; }
+.mark { white-space: nowrap; line-height: 1; } .mark b { display: block; font-size: 118px; font-weight: 500; letter-spacing: -0.055em; }
+.mark small { display: block; margin-top: 4px; font-size: 56px; font-weight: 450; letter-spacing: -0.03em; }
+.mark { text-shadow: 0 0 26px rgba(20, 10, 70, 0.9), 0 2px 8px rgba(20, 10, 70, 0.7); }
+.turnat { top: 150px; height: 798px; width: 6px; } .turnat i { position: absolute; left: 0; top: 0; width: 6px; height: 798px; background: #ff6a3d; transform-origin: 50% 100%; }
+.turnat .tag { position: absolute; left: 0; bottom: 0; height: 100px; font-size: 58px; padding: 0 38px; letter-spacing: -0.035em; font-weight: 500; background: #ff6a3d; color: #1a0d5c; }
+.nameline.n8 { top: 176px; }
+.pline.whatfor { top: 352px; font-size: 88px; letter-spacing: -0.04em; line-height: 1.2; }
+.price { top: 478px; width: 1920px; text-align: center; white-space: nowrap; }
+.price b { display: block; font-size: 270px; font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
+.price span { display: block; margin-top: 4px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.1; }
+.pline.site7 { top: 898px; font-size: 100px; font-weight: 450; letter-spacing: -0.04em; line-height: 1.2; }
