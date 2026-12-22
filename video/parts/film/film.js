@@ -57,6 +57,7 @@ function sheet(parent) {
   return n;
 }
 const s1 = el(world, 'scene sheet'), grid1 = sheet(s1), drawn = screen(s1, W, H), hook = el(s1, 'mid hook', `<div>${tall(K.hook[0], 'an').join('<br>')}</div><b>${tall(K.hook[1], 'on').join('<br>')}</b><div>${tall(K.hook[2], 'to').join('<br>')}</div>`); drawn.node.classList.add('drawn');
+const clear = TALL ? screen(s1, W, H) : null; if (clear) clear.node.classList.add('clear');                    // upright, under the words: the parts as they are, the tint fades out downwards
 const one = tall(K.one, 'to').map((x, i) => up(s1, `mid one o${i}`, x)), paper = el(s1, 'paper'), ask = el(s1, 'ask'), got = up(s1, 'mid got', K.got), watch = tall(K.watch.join(' '), 'a GPU').map((x, i) => up(s1, `mid watch w${i}`, x)), deskScr = screen(s1, 1920, 1080);
 const ASK = TALL ? split(K.prompt, 'to turn', 'into') : split(K.prompt, 'pictures');
 const PAPER = TALL ? { x: 65, y: 676, w: 950, h: 408 } : { x: 250, y: 372, w: 1420, h: 344 };
@@ -94,11 +95,11 @@ function renderAt(t) {
   const jobs = [], show = (s, on) => { s.style.display = on ? '' : 'none'; return on; };
   const OUT = 1.15 * BEAT;                                                       // the part's way out of the window
   if (show(s1, t < T.out + OUT)) {
-    const h = t < T.ask; drawn.node.style.display = hook.style.display = h ? '' : 'none';
+    const h = t < T.ask; drawn.node.style.display = hook.style.display = h ? '' : 'none'; if (clear) clear.node.style.display = h ? '' : 'none';
     if (h) {
       const all = K.shots.wall - 1, left = Math.max(0, T.ask * FPS - all), n = t * FPS, slow = clamp01((n - (all - left)) / (2 * left));      // the camera comes in at the footage's own speed and slows to a stop on the last beat
-      const f = all - Math.min(n, all - left) - left * (1 - (1 - slow) ** 2), lo = Math.max(0, Math.floor(f + 1e-6)); jobs.push(drawn.blend(shot('wall', lo / FPS), shot('wall', (lo + 1) / FPS), clamp01(f - lo)));
-      const o = (1 - clamp01((t - T.ask + 0.3) / 0.3)).toFixed(4); drawn.node.style.opacity = o; hook.style.opacity = (1 - clamp01((t - T.ask + 0.16) / 0.16)).toFixed(4);
+      const f = all - Math.min(n, all - left) - left * (1 - (1 - slow) ** 2), lo = Math.max(0, Math.floor(f + 1e-6)); for (const x of clear ? [drawn, clear] : [drawn]) jobs.push(x.blend(shot('wall', lo / FPS), shot('wall', (lo + 1) / FPS), clamp01(f - lo)));
+      const o = (1 - clamp01((t - T.ask + 0.3) / 0.3)).toFixed(4); drawn.node.style.opacity = o; if (clear) clear.node.style.opacity = o; hook.style.opacity = (1 - clamp01((t - T.ask + 0.16) / 0.16)).toFixed(4);
     }
     grid1.style.opacity = clamp01((t - T.ask + 0.3) / 0.3).toFixed(4);
     one.forEach((x, i) => rise(x, t, T.ask - 0.05 + i * 0.08, T.open)); rise(got, t, T.got - 0.05, T.open);

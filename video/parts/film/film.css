@@ -50,6 +50,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 
 /* the same film upright, 1080x1920: every line between 269 and 1248 (14% and 65%), 65 free at each side */
 .tall #stage, .tall #world, .tall .scene { width: 1080px; height: 1920px; } .tall .mid { width: 1080px; }
+.tall .clear { -webkit-mask-image: linear-gradient(#0000 66%, #000 84%); mask-image: linear-gradient(#0000 66%, #000 84%); }
 .tall .hook { top: 262px; font-size: 178px; line-height: 164px; } .tall .hook b { margin: 26px 0 16px; padding: 8px 34px 12px; font-size: 120px; line-height: 132px; }
 .tall .one { font-size: 180px; line-height: 190px; } .tall .o0 { top: 262px; } .tall .o1 { top: 450px; }
 .tall .ask { left: 115px; top: 706px; font-size: 98px; line-height: 116px; } .tall .ask i { height: 94px; } .tall .got { top: 1112px; font-size: 101px; }
@@ -60,7 +61,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .tall .col { width: 91px; height: 1920px; }
 .tall .slept { left: 65px; top: 252px; font-size: 126px; } .tall .clock { left: 45px; width: 245px; } .tall .words { left: 358px; } .tall .clock, .tall .words { font-size: 56px; line-height: 88px; }
 .tall .rail { left: 318px; top: 476px; } .tall .dot { left: 309px; width: 22px; height: 22px; }
-.tall .sum { left: 65px; font-size: 104px; } .tall .u0 { top: 978px; } .tall .u1 { top: 1113px; }
+.tall .sum { left: 65px; font-size: 104px; } .tall .u0 { top: 966px; } .tall .u1 { top: 1112px; }
 .tall .name { top: 278px; } .tall .name > span { flex-direction: column; gap: 26px; } .tall .name img { height: 110px; }
-.tall .line { font-size: 100px; line-height: 108px; } .tall .l0 { top: 548px; } .tall .l1 { top: 656px; }
-.tall .price { top: 768px; font-size: 250px; } .tall .unit { top: 1022px; font-size: 80px; } .tall .site { top: 1124px; }
+.tall .line { font-size: 100px; line-height: 108px; } .tall .l0 { top: 540px; } .tall .l1 { top: 646px; }
+.tall .price { top: 752px; font-size: 250px; } .tall .unit { top: 1002px; font-size: 80px; } .tall .site { top: 1126px; }
