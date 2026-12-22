@@ -5,7 +5,7 @@
 /** A picture that fills the frame. */
 const full = (parent) => screen(parent, '', W, H);
 const nth = (t, t0) => 1 + Math.floor((t - t0) * FPS + 1e-6);
-const line = (parent, cls, text) => el(parent, `pline ${cls}`, `<span>${text}</span>`);
+const line = (parent, cls, text) => el(parent, `pline ${cls}`, `<span>${UPRIGHT ? text.replace(/ ?\| ?/g, '<br>') : text.replace(/ ?\| ?/g, ' ')}</span>`);   // a | in take.js: the tall film breaks the line there
 const show = (x, on) => { x.style.display = on ? '' : 'none'; return on; };
 /** A line that goes up and out of its own box, as another one rises into its place. */
 const leave = (node, t, t0) => { const p = prog(t, t0, 0.2, 'io'); node.firstChild.style.transform = `translate3d(0, ${(-p * 104).toFixed(3)}%, 0)`; node.style.visibility = p < 1 ? 'visible' : 'hidden'; };
@@ -15,27 +15,40 @@ const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
 const s1 = el(world, 'scene s1');
 const hook = full(s1); el(s1, 'shade');
 const h1 = line(s1, 'h1', K.words.hook[0]), h2 = line(s1, 'h2 box', K.words.hook[1]);
-const h3 = line(s1, 'h1', K.words.hook2[0]), h4 = line(s1, 'h2 box', K.words.hook2[1]);
+const h3 = line(s1, 'h1', K.words.hook2[0]), h4 = line(s1, 'h2 box small', K.words.hook2[1]);
 
 // ---- 2, 3. the ask, the desktop it opens into, and into the desktop's live window ------------------------------------
 const s2 = el(world, 'scene s2');
 const ask = line(s2, 'head', K.words.ask);
-const block = el(s2, 'block', `<span>${K.words.prompt}</span>`);
-const desk = screen(s2, 'deskscr', W, H);
+const block = el(s2, 'block', `<span>${UPRIGHT ? K.words.prompt.replace(' | ', '\n') : K.words.prompt.replace(' | ', ' ')}</span>`);
+const desk = UPRIGHT ? pane(s2) : screen(s2, 'deskscr', W, H);
 const deskShade = el(s2, 'shade');
-const own = line(s2, 'head', K.words.own), trains = line(s2, 'head long', K.words.trains);
-const R_ASK = [130, 430, 1660, 300], R_DESK = [272, 286, 1376, 774], LIVE = K.desk.live;
+const own = line(s2, 'head own', K.words.own), trains = line(s2, 'head long', K.words.trains);
+const R_ASK = UPRIGHT ? [65, 760, 950, 350] : [130, 430, 1660, 300], R_DESK = UPRIGHT ? [0, 632, 1080, 607.5] : [272, 286, 1376, 774], LIVE = K.desk.live;
 const R_IN = [-LIVE[0] * W / LIVE[2], -LIVE[1] * W / LIVE[2], W * W / LIVE[2]];
+
+/** The tall film's desktop: whole across the width, then into the live window and the GPU's meter under it, down to the frame's
+ *  lower edge. z: how far in (0 to 1); r: the box it is seen through, which begins as the ask's white block. */
+function pane(parent) {
+  const node = el(parent, 'pane', `<canvas width="${W}" height="${H - 632}"></canvas>`), c = node.firstChild, ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+  const FAR = 1080 / 1920, NEAR = (H - 632) / 1080, X = 812;
+  return { node, draw(url, z, r, o) {
+    const k = Math.exp(lerp(Math.log(FAR), Math.log(NEAR), z)), see = W / k, x = X * (1920 - see) / (1920 - W / NEAR), h = 1080 * k;
+    Object.assign(node.style, { left: `${r[0].toFixed(2)}px`, top: `${r[1].toFixed(2)}px`, width: `${r[2].toFixed(2)}px`, height: `${(o < 1 ? r[3] : h).toFixed(2)}px` });
+    Object.assign(c.style, { left: `${(-r[0]).toFixed(2)}px`, top: `${(632 - r[1]).toFixed(2)}px` });
+    return bitmap(url).then((b) => ctx.drawImage(b, x, 0, see, 1080, 0, 0, W, h));
+  } };
+}
 
 // ---- 4. the mass of cars -----------------------------------------------------------------------------------------------
 const s4 = el(world, 'scene s4');
 const mass = full(s4); el(s4, 'shade');
-const m1 = line(s4, 'h1', K.words.mass[0]), m2 = line(s4, 'h2 box', K.words.mass[1]);
+const m1 = line(s4, 'h1 m1', K.words.mass[0]), m2 = line(s4, 'h2 box m2', K.words.mass[1]);
 
 // ---- 5. what the machine is: a word on each shot -----------------------------------------------------------------------
 const s5 = el(world, 'scene s5');
 const drive = full(s5); el(s5, 'shade');
-const spec = K.specs.map((s) => line(s5, 'spec', s.word));
+const spec = K.specs.map((s) => line(s5, s.word.length > 10 ? 'spec long' : 'spec', s.word));
 
 // ---- 6. the race: the grid, the start, the pass for the lead, the line --------------------------------------------------
 const s6 = el(world, 'scene s6');
@@ -45,7 +58,7 @@ const built = line(s6, 'built', K.words.built);
 const BUILT = T.finish + K.line + 0.12;                    // the winner first, the words after it
 
 // ---- 7. the price: two bars from zero, to scale -------------------------------------------------------------------------
-const TALL = 600;                                          // the taller bar, in pixels: K.price.modal
+const TALL = UPRIGHT ? 504 : 600;                                          // the taller bar, in pixels: K.price.modal
 const s7 = el(world, 'scene s7', `<div class="paper"></div><div class="cap">The same machine, per hour</div>
 <div class="bar a"><i></i><b data-k="la"></b></div><div class="bar b"><i></i><b data-k="lb"></b></div>
 <div class="who a">Modal</div><div class="who b">Fluid Sandboxes</div>
@@ -74,18 +87,20 @@ function renderAt(t) {
     if (show(ask, t < T.open + 0.12)) { rise(ask, t, T.ask + 0.14, 0.4); ask.style.opacity = (1 - clamp01((t - T.open) / 0.12)).toFixed(4); }
     if (show(block, t < T.open + 0.64)) {                  // the block lands, and later opens to the desktop's own place
       const r = mix(R_ASK, R_DESK, o);
-      Object.assign(block.style, { transform: `translate3d(${r[0].toFixed(2)}px, ${(r[1] + (1 - land) * 700).toFixed(2)}px, 0)`, width: `${r[2].toFixed(2)}px`, height: `${r[3].toFixed(2)}px` });
+      Object.assign(block.style, { transform: `translate3d(${r[0].toFixed(2)}px, ${(r[1] + (1 - land) * (UPRIGHT ? H - R_ASK[1] : 700)).toFixed(2)}px, 0)`, width: `${r[2].toFixed(2)}px`, height: `${r[3].toFixed(2)}px` });
       block.firstChild.style.opacity = (1 - clamp01((t - T.open) / 0.16)).toFixed(4);
     }
     const z = prog(t, T.zoom, T.full - T.zoom, 'io');
-    if (show(desk.node, t >= OUT)) {
+    if (UPRIGHT) {
+      if (show(desk.node, t >= OUT)) { desk.node.style.opacity = clamp01((t - OUT) / 0.28).toFixed(4); jobs.push(desk.draw(frame(K.desk.name, nth(t, T.open), K.desk.frames), z, mix(R_ASK, R_DESK, o), o)); }
+    } else if (show(desk.node, t >= OUT)) {
       const d = mix(R_DESK, R_IN, z), a = clamp01((t - OUT) / 0.28);
       const fit = mix(R_ASK, R_DESK, o);                   // while the block still grows, the picture stays inside it
       if (o < 1) place(desk.node, fit[0], fit[1], fit[2], W, a); else place(desk.node, d[0], d[1], d[2], W, a);
       desk.node.style.clipPath = o < 1 ? `inset(0 0 ${Math.max(0, 1080 - fit[3] * W / fit[2]).toFixed(1)}px 0)` : '';
       jobs.push(desk.draw(frame(K.desk.name, nth(t, T.open), K.desk.frames)));
     }
-    deskShade.style.opacity = z.toFixed(4);
+    deskShade.style.opacity = UPRIGHT ? 0 : z.toFixed(4);
     if (show(own, t >= T.open && t < T.trains)) rise(own, t, T.open + 0.3, 0.4);
     if (show(trains, t >= T.trains)) rise(trains, t, T.trains, 0.4);
   }

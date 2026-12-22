@@ -1,11 +1,13 @@
 // The machinery of the tournament's films (video/quake-tournament), used again: pictures, screens, type, the sheet's grid, the wipe, and (kitPlayer)
 // the preview's player. A page defines T, CUTS and FPS (its clock) before this file, and renderAt after it.
 
-const W = 1920, H = 1080;
+// index.html?shape=tall lays the same film out for a phone held upright; without it the film is 1920x1080.
+const UPRIGHT = new URLSearchParams(location.search).get('shape') === 'tall', [W, H] = UPRIGHT ? [1080, 1920] : [1920, 1080];
+document.body.classList.toggle('tall', UPRIGHT);
 const stage = document.getElementById('stage'), world = document.getElementById('world');
 const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
 document.body.classList.toggle('render', RENDER);
-const A = '/racers/out/assets';
+const A = UPRIGHT ? '/racers/out/assets-tall' : '/racers/out/assets';
 
 // ---- pictures ------------------------------------------------------------------------------------------------
 const cache = new Map();

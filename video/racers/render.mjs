@@ -3,6 +3,7 @@
 //   node render.mjs frames [SCALE] [A-B ..]  every frame -> out/frames/ (SCALE 1 = 1920x1080, 2 = 3840x2160); with
 //                                         ranges in seconds, only those are drawn again and the rest is kept
 //   node render.mjs serve [PORT]          the live preview
+// SHAPE=tall draws the tall film, 1080x1920, into the same folders.
 // Uses the Sandbox film's packages (three, playwright-core): run `npm ci` in ../fluid-sandbox/edit first.
 // CHROME_PATH names a browser to use; CHROME_ARGS adds flags (in a container: --no-sandbox).
 import { createRequire } from 'node:module';
@@ -37,11 +38,11 @@ const launch = () => chromium.launch({
 let failed = false;
 const browser = await launch();
 async function openPage(browser_ = browser) {
-  const ctx = await browser_.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+  const ctx = await browser_.newContext({ viewport: process.env.SHAPE === 'tall' ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
-  await page.goto(`${PAGE}?mode=render`);
+  await page.goto(`${PAGE}?mode=render${process.env.SHAPE === 'tall' ? '&shape=tall' : ''}`);
   await page.waitForFunction(() => window.OVERLAY_READY === true, null, { timeout: 30000 }).catch(() => { failed = true; });
   if (failed) { await browser.close(); server.close(); process.exit(1); }
   return page;

@@ -2,13 +2,13 @@
 // How each number was measured, and which picture was made where: the research folder's racers/README.md.
 window.TAKE = {
   words: {
-    hook: ['A full GPU desktop', 'for $1 an hour.'], hook2: ['Train your model', 'and watch it race.'],
-    ask: 'One ask to an agent.', prompt: 'Teach four cars to race each other.',
-    own: 'Its own GPU desktop.', trains: 'Trains and renders on the same GPU.',
+    hook: ['A full | GPU desktop', 'for $1 an hour.'], hook2: ['Train | your model', 'and watch it race.'],
+    ask: 'One ask | to an agent.', prompt: 'Teach four cars | to race each other.',
+    own: 'Its own | GPU desktop.', trains: 'Trains and renders | on the same GPU.',
     mass: ['32,768 cars.', 'One GPU.'],
-    grid: ['Every frame drawn', 'by its GPU.'],
-    built: 'The agent built all of it.',
-    end: ['Full GPU desktops', 'for reinforcement learning'],
+    grid: ['Every frame | drawn', 'by its GPU.'],
+    built: 'The agent | built all of it.',
+    end: ['Full GPU desktops', 'for reinforcement | learning'],
   },
   hook: { name: 'hook', frames: 270 },
   desk: { name: 'desk2', live: [806, 36, 1106], frames: 360 },
