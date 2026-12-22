@@ -62,7 +62,7 @@ in the list.
 | Real recordings and real 3D scenes | Drawn laptops, cartoon sandboxes, icons of computers, stock footage | Fake pictures make a real product look fake |
 | Square corners everywhere | Pills, rounded cards, glass, glows, gradients on type | fluid.sh has square buttons, and the logo is made of cells |
 | Say a thing once | A caption that repeats the headline | It doubles the words and halves both |
-| Leave air at the top: the first line starts 40 px down, or lower | Words pressed against the edge | It looks like a mistake |
+| Leave air at the top: the first line starts 40 px down, or lower (upright at 269 px) | Words pressed against the edge | It looks like a mistake |
 
 ## The shape of a film
 
