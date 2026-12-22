@@ -100,7 +100,7 @@ const DONE = [2, 3.5, 4.8, 5.7, 6.6, 7.5, 8.4, 9.3, 10.2, 11, 11.7].slice(0, NC)
 /** Where a rating stands on the picture: between the rows of the two opponents it lies between. */
 function ratingZ(v) { if (v === null) return rowZ(0) + BH * PITCH * 0.3; const L = K.ladder; let i = 0; while (i < NR - 2 && v > L[i + 1].rating) i++; const p = (v - L[i].rating) / (L[i + 1].rating - L[i].rating); return Math.min(lerp(rowZ(i), rowZ(i + 1), p), rowZ(0) + BH * PITCH * 0.62); }
 const HERO = cells.find((c) => c.k === 0 && c.r === 4 && c.i === 21), GOAL = cells.find((c) => c.k === K.win.k && c.g === K.cks[K.win.k].games[K.win.index]);
-const PPU = Math.min(1.47, 1160 / (NC * (BW * PITCH + GX) - GX)), FULLW = W / PPU, MIDX = 948, MIDY = 566, FULLX = (colX(0) + colX(NC - 1)) / 2 + (960 - MIDX) / PPU, FULLZ = midZ - (MIDY - 540) / PPU;   // the wall stands in a frame of its own
+const PPU = Math.min(742 / (NR * (BH * PITCH + GZ) - GZ), 1160 / (NC * (BW * PITCH + GX) - GX)), FULLW = W / PPU, MIDX = 948, MIDY = 566, FULLX = (colX(0) + colX(NC - 1)) / 2 + (960 - MIDX) / PPU, FULLZ = midZ - (MIDY - 540) / PPU;   // the wall stands in a frame of its own
 const key = (list, t) => { let i = 0; while (i < list.length - 2 && t >= list[i + 1][0]) i++; const a = list[i], b = list[i + 1], p = EASE.smooth(clamp01((t - a[0]) / (b[0] - a[0]))); return a.slice(1).map((v, j) => (j === 2 ? Math.exp(lerp(Math.log(v), Math.log(b[j + 1]), p)) : lerp(v, b[j + 1], p))); };
 const CAM = [[-0.4, HERO.x, HERO.z, 15, 44], [BEAT * 0.9, HERO.x, HERO.z, 24, 48], [DONE[0] + 0.3, colX(0) + 38, HERO.z, 190, 66], [DONE[1], colX(1.6), rowZ(2.8), 420, 80], [DONE[2] + 0.2, FULLX, FULLZ, FULLW, 90], [99, FULLX, FULLZ, FULLW, 90]];
 const bandT = el(S5, 'band'), bandL = el(S5, 'band'), bandR = el(S5, 'band'), bandB = el(S5, 'band'); bandT.style.cssText = 'height:192px'; bandL.style.cssText = `width:${MIDX - 594}px`; bandR.style.cssText = `width:${W - MIDX - 588}px;left:auto;right:0`; bandB.style.cssText = 'height:142px;top:auto;bottom:0';
@@ -123,7 +123,7 @@ function chartBoards(u, cam, width, skip = null) {
   for (const [, c, b, end, p] of room.slice(0, st.cap - 1)) { const g = gameOf(c), n = g.steps.length, span = Math.min(1.9, 0.25 + n * 0.05); b.bare = false; b.game = g; b.marks = ppu > 30; b.ply = n * clamp01((u - (end - span)) / span) * 0.9999; b.men = (1 - EASE.outCubic(p)) * EASE.smooth(clamp01((ppu - 2.2) / 2)); }
   return [st, list];
 }
-const FIRST = K.cks.findIndex((c) => c.rating !== null && c.rating > K.ladder[0].rating), won = K.cks.map((c) => c.games.filter((g) => g[2] === 2).length);   // before it there is no rating to speak of
+const above = K.cks.findIndex((c) => c.rating !== null && c.rating > K.ladder[0].rating), FIRST = above < 0 ? NC : above, won = K.cks.map((c) => c.games.filter((g) => g[2] === 2).length);   // before it there is no rating to speak of
 function overlay(st, u, on) {
   const pt = (x, z) => st.at(x, 0, z), full = on * EASE.outCubic(clamp01((u - DONE[2] + 0.55) / 0.5)), live = DONE.map((x) => x - 0.12), still = on * clamp01((u - DONE[2] - 0.12) / 0.2);      // the camera has come to rest
   bandL.style.transform = `translateX(${((full - 1) * 101).toFixed(2)}%)`; bandR.style.transform = `translateX(${((1 - full) * 101).toFixed(2)}%)`; bandB.style.transform = `translateY(${((1 - full) * 101).toFixed(2)}%)`; bandT.style.opacity = on;
@@ -163,7 +163,7 @@ function sceneDive(t) {
   const nx = lerp(0, m.look[0], q), nz = lerp(0, m.look[2], q), cam = camera(lerp(full[0], GOAL.x + nx, Math.min(1, p * 1.0 + (1 - w / FULLW) * (1 - p))), lerp(0, 0.5, q), lerp(full[1], GOAL.z + nz, Math.min(1, p + (1 - w / FULLW) * (1 - p))), w, lerp(90, lerp(42, 23, q), p), lerp(0, lerp(K.win.turn - 16, K.win.turn + 7, q), p));
   const [st0, list] = chartBoards(99, cam, w, GOAL), st = W / w > 22 ? near : far, i = Math.max(0, diveTimes.findIndex((x) => x > u) - 1), slow = i >= nWin - 2 - SLOW;
   const open = EASE.outCubic(clamp01((u - 0.25) / 0.5)), last = u >= diveTimes[nWin - 1];
-  for (const b of list) { const d = Math.hypot(b.pos[0] - GOAL.x, b.pos[2] - GOAL.z), s = 1 - EASE.io(clamp01((u - at(1, 0.6) - Math.min(0.5, d * 0.003)) / 0.4)); b.scale = s; if (s <= 0.001) b.pos = [0, -1e4, 0]; }     // the others make room
+  for (const b of list) { const d = Math.hypot(b.pos[0] - GOAL.x, b.pos[2] - GOAL.z), s = 1 - EASE.io(clamp01((u - at(0, 2.3) - Math.min(0.4, d * 0.003)) / 0.4)); b.scale = s; if (s <= 0.001) b.pos = [0, -1e4, 0]; }     // the others make room
   list.push({ pos: [GOAL.x, 0, GOAL.z], game: WIN, cover: open, edge: tint.setHex(0xffffff).lerp(new THREE.Color(0x1c1060), open).getHex(), men: EASE.smooth(clamp01((u - 0.45) / 0.45)),
     ply: plyAt(diveTimes, u, slow ? 0.4 : Math.min(0.3, (diveTimes[1] - diveTimes[0]) * 0.9)), marks: W / w > 30, fall: clamp01((u - diveTimes[nWin - 1] - 0.4) / 0.85), fallTo: K.win.fall });
   show(st); st.draw(list, lift(cam, 0.17 * q)); overlay(st, 99, 1 - clamp01(u / 0.3)); S5.style.display = u < 0.35 ? '' : 'none';

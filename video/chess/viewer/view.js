@@ -88,7 +88,7 @@ export class Stage {
         if (size <= 0.01) continue;
         if (y < 0.5 && size > 0.6 && rings < this.ring.instanceMatrix.count) { const k = 1 - y; this.M.makeScale(k, 1, k).setPosition(x, 0.012, z).premultiply(this.B); this.ring.setMatrixAt(rings++, this.M); }
         const white = g.men[w].white, face = white ? 0 : Math.PI;
-        this.e.set(0, type === 'N' ? (white ? Math.PI / 2 : -Math.PI / 2) + (white ? 0.35 : 0.35) : face, 0); this.q.setFromEuler(this.e);
+        this.e.set(0, type === 'N' ? Math.PI + (white ? -0.38 : 0.38) : face, 0); this.q.setFromEuler(this.e);
         if (tip) { const ax = new THREE.Vector3(Math.cos(dir), 0, -Math.sin(dir)); this.q.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, tip)); }
         this.M.compose(this.p.set(x, y, z), this.q, this.k.set(size, size, size)).premultiply(this.B);
         const key = type + (white ? 'w' : 'b'); if (n[key] < this.set[key].instanceMatrix.count) this.set[key].setMatrixAt(n[key]++, this.M);
