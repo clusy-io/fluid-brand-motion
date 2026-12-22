@@ -24,3 +24,13 @@ The film is a page (`film/index.html`) that is a pure function of time: `render.
 - The footage (`out/assets`, not in git) is recorded from the sandbox's own screen. The scripts that train, draw, record and
   cut it, and the records behind every number, are in the research folder: `sandbox/2026-12-22_training-demos/maze`.
 - Music: `music/CREDIT.md`. Type: Geist (SIL Open Font License), in `../fluid-sandbox/edit/overlay/fonts`.
+
+## The upright film
+
+`film/tall.html`, 1080x1920, for a phone: the same length, clock, cuts, words, numbers and music, laid out again. `SHAPE=tall ./build.sh` renders it.
+
+- `film/tall.js` says where everything is, `film/tall.css` what differs from `film/film.css`. Clock, numbers and machinery are the wide film's own files.
+- What must be read stands between 14% and 65% of the height and 6% from each side; the apps lay their buttons over the rest.
+- The mazes are drawn again upright (`out/assets/tall/{hook,wall,q1..q4}`, not in git) by the same trained policies in the same games; the last wall is 51 games
+  across and 161 down, so all 8,192 are in the frame. The desktop is the wide film's recording: whole across the width, then its GPU's monitor, then its game's window.
+- The scripts that draw it are in the research folder: `sandbox/2026-12-22_training-demos/maze/tall`.

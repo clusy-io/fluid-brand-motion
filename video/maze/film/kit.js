@@ -1,7 +1,7 @@
 // The machinery the films share (from video/quake-tournament): pictures, screens, type, the sheet's grid, the wipe, and (kitPlayer)
 // the preview's player. A page defines T, CUTS and FPS (its clock) before this file, and renderAt after it.
 
-const W = 1920, H = 1080;
+const TALL = document.body.classList.contains('tall'), W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;      // tall.html: the film for a phone held upright
 const stage = document.getElementById('stage'), world = document.getElementById('world');
 const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
 document.body.classList.toggle('render', RENDER);
@@ -94,7 +94,38 @@ function wipeAt(t) {
 }
 const tag = (parent, cls, html) => el(parent, `row ${cls}`, html.map((x) => `<span class="tag">${x}</span>`).join(''));
 
+// ---- what both of the film's pages use (film.js, tall.js) -------------------------------------------------------------
+const between = (t, a, c) => t >= a && t < c;
+/** The picture of a piece of footage at a moment of it; the last one holds. */
+const pic = (name, sec) => `${A}/${name}/${pad4(Math.max(1, Math.min(K.clips[name].n, 1 + Math.floor(sec * K.clips[name].fps + 1e-6))))}.jpg`;
+const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
+const show = (n, on) => { n.style.display = on ? '' : 'none'; };
+/** A line comes in as the films' lines do, up out of its own lower edge; it leaves by a fade. */
+function say(n, t, a, until, dur = 0.4) { rise(n, t, a, dur); n.style.opacity = (1 - clamp01((t - until + 0.2) / 0.2)).toFixed(4); show(n, between(t, a, until)); }
 
+// ---- the name: the lockup, and SANDBOXES in the wordmark's own cells (as in the earlier films) ----------------------------
+const GLYPH = {
+  S: ['███████', '██     ', '███████', '     ██', '███████'], A: [' █████ ', '██   ██', '███████', '██   ██', '██   ██'],
+  N: ['███    ██', '████   ██', '██ ██  ██', '██  ██ ██', '██   ████'], D: ['██████ ', '██   ██', '██   ██', '██   ██', '██████ '],
+  B: ['██████ ', '██   ██', '██████ ', '██   ██', '██████ '], O: [' ██████ ', '██    ██', '██    ██', '██    ██', ' ██████ '],
+  X: ['██   ██', ' ██ ██ ', '  ███  ', ' ██ ██ ', '██   ██'], E: ['███████', '██     ', '█████  ', '██     ', '███████'],
+};
+function cellWord(word) {
+  const CW = 6, CH = 10.5, DX = 3, DY = 3.36;
+  const rows = [0, 1, 2, 3, 4].map((r) => [...word].map((ch) => GLYPH[ch][r]).join(' '));
+  const runs = (ox, oy, o) => rows.map((row, y) => {
+    let out = '', x = 0; const cs = [...row];
+    while (x < cs.length) {
+      if (cs[x] === ' ') { x++; continue; }
+      const a = x; while (x < cs.length && cs[x] !== ' ') x++;
+      out += `<rect x="${ox + a * CW}" y="${oy + y * CH}" width="${(x - a) * CW}" height="${CH}"${o === 1 ? '' : ` opacity="${o}"`}/>`;
+    }
+    return out;
+  }).join('');
+  const w = [...rows[0]].length * CW + DX, h = 5 * CH + DY;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" fill="#ffffff">${runs(DX, DY, 0.32)}${runs(0, 0, 1)}</svg>`;
+}
+const SANDBOXES = `data:image/svg+xml,${encodeURIComponent(cellWord('SANDBOXES'))}`;
 
 function kitPlayer() {
 // ---- the preview's player ----------------------------------------------------------------------------------------

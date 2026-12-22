@@ -4,36 +4,6 @@
 // at once; that wall falling into its own window on the same desktop, whose real 30 minutes run by beside what they cost; the name.
 // Every picture of the maze and of the desktop is a recording of a sandbox's own screen; the numbers come from take.js.
 
-const between = (t, a, c) => t >= a && t < c;
-/** The picture of a piece of footage at a moment of it; the last one holds. */
-const pic = (name, sec) => `${A}/${name}/${pad4(Math.max(1, Math.min(K.clips[name].n, 1 + Math.floor(sec * K.clips[name].fps + 1e-6))))}.jpg`;
-const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
-
-// ---- the name: the lockup, and SANDBOXES in the wordmark's own cells (as in the earlier films) ----------------------------
-const GLYPH = {
-  S: ['███████', '██     ', '███████', '     ██', '███████'], A: [' █████ ', '██   ██', '███████', '██   ██', '██   ██'],
-  N: ['███    ██', '████   ██', '██ ██  ██', '██  ██ ██', '██   ████'], D: ['██████ ', '██   ██', '██   ██', '██   ██', '██████ '],
-  B: ['██████ ', '██   ██', '██████ ', '██   ██', '██████ '], O: [' ██████ ', '██    ██', '██    ██', '██    ██', ' ██████ '],
-  X: ['██   ██', ' ██ ██ ', '  ███  ', ' ██ ██ ', '██   ██'], E: ['███████', '██     ', '█████  ', '██     ', '███████'],
-};
-function cellWord(word) {
-  const CW = 6, CH = 10.5, DX = 3, DY = 3.36;
-  const rows = [0, 1, 2, 3, 4].map((r) => [...word].map((ch) => GLYPH[ch][r]).join(' '));
-  const runs = (ox, oy, o) => rows.map((row, y) => {
-    let out = '', x = 0; const cs = [...row];
-    while (x < cs.length) {
-      if (cs[x] === ' ') { x++; continue; }
-      const a = x; while (x < cs.length && cs[x] !== ' ') x++;
-      out += `<rect x="${ox + a * CW}" y="${oy + y * CH}" width="${(x - a) * CW}" height="${CH}"${o === 1 ? '' : ` opacity="${o}"`}/>`;
-    }
-    return out;
-  }).join('');
-  const w = [...rows[0]].length * CW + DX, h = 5 * CH + DY;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" fill="#ffffff">${runs(DX, DY, 0.32)}${runs(0, 0, 1)}</svg>`;
-}
-const SANDBOXES = `data:image/svg+xml,${encodeURIComponent(cellWord('SANDBOXES'))}`;
-const nameLine = (parent, cls) => el(parent, `nameline ${cls}`, `<span><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""><img src="${SANDBOXES}" alt=""></span>`);
-
 // ---- the pictures: one screen for all the footage, so nothing jumps between two of them -----------------------------------
 const s = el(world, 'scene');
 const white = el(s, 'sheet');                                       // the bill's white sheet
@@ -58,6 +28,7 @@ const billFoot = el(s, 'billfoot', `${K.spec.slice(0, 3).join(', ')}. $1 an hour
 const cents = el(s, 'cents'), mins = el(s, 'minutes');
 
 // ---- the name ----------------------------------------------------------------------------------------------------------
+const nameLine = (parent, cls) => el(parent, `nameline ${cls}`, `<span><img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt=""><img src="${SANDBOXES}" alt=""></span>`);
 const s7 = el(world, 'scene');
 const name7 = nameLine(s7, 'n8');
 const what7 = el(s7, 'pline whatfor', '<span>GPU desktops for your agents.</span>');
@@ -73,10 +44,6 @@ const BILL = [84, 264, 1010];                                           // where
 const inBill = (w) => { const S = BILL[2] / 1920; return [BILL[0] + w[0] * S, BILL[1] + w[1] * S, w[2] * S]; };
 const FULL = [0, 0, 1920];
 const ASK = [250, 430, 1420, 330], OPEN = [144, 36, 1632, 918];
-
-const show = (n, on) => { n.style.display = on ? '' : 'none'; };
-/** A line comes in as the films' lines do, up out of its own lower edge; it leaves by a fade. */
-function say(n, t, a, until, dur = 0.4) { rise(n, t, a, dur); n.style.opacity = (1 - clamp01((t - until + 0.2) / 0.2)).toFixed(4); show(n, between(t, a, until)); }
 
 function renderAt(t) {
   const jobs = [];

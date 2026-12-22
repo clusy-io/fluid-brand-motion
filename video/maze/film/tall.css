@@ -1,0 +1,19 @@
+/* The upright film, 1080x1920: what differs from film.css. Sizes and places of the lines themselves are in tall.js. */
+body.tall #stage, body.tall #grid, body.tall #world, body.tall #wipe, body.tall .scene, body.tall .sheet, body.tall .veil2, body.tall .shade { width: 1080px; height: 1920px; }
+body.tall #wipe .col { height: 1920px; }
+body.tall .pline, body.tall .nameline, body.tall .row, body.tall .prompt, body.tall .cents, body.tall .minutes, body.tall .billfoot, body.tall .price { left: 0; width: 1080px; text-align: center; }
+body.tall .pline { font-weight: 450; line-height: 1.17; letter-spacing: -0.05em; }
+body.tall .pline.box > span { padding: 0 30px 8px; }
+body.tall .upright canvas { width: 1080px; height: 1920px; }
+/* darkest where white words lie on the maze, open above them and below */
+body.tall .shade { background: linear-gradient(180deg, rgba(26,13,92,0.42) 0%, rgba(26,13,92,0.5) 14%, rgba(26,13,92,0.8) 28%, rgba(26,13,92,0.9) 34%, rgba(26,13,92,0.88) 46%, rgba(26,13,92,0.32) 52%, rgba(26,13,92,0) 58%); }
+body.tall .prompt { top: 756px; font-size: 112px; }
+body.tall .row.spec { gap: 22px; } body.tall .row.spec .tag { height: 160px; font-size: 122px; padding: 0 30px 6px; letter-spacing: -0.05em; }
+body.tall .row.billtag { top: 276px; justify-content: center; } body.tall .row.billtag .tag { height: 128px; font-size: 92px; padding: 0 30px 4px; }
+body.tall .cents { top: 402px; font-size: 440px; }
+body.tall .minutes { top: 806px; font-size: 152px; }
+body.tall .billfoot { top: 972px; font-size: 64px; }
+body.tall .nameline img { height: 118.6px; }
+body.tall .price { top: 807px; }                        /* the dollar sign's top 60 px or more under the line above it */
+body.tall .price b { font-size: 256px; }
+body.tall .price span { font-size: 68px; margin-top: 8px; }

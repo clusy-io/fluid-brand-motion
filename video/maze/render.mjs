@@ -3,6 +3,7 @@
 //   node render.mjs frames [SCALE [FROM TO]]   every frame, or those from second FROM up to second TO -> out/frames/ (SCALE 1 = 1920x1080)
 //   node render.mjs serve [PORT]          the live preview
 // Uses the Sandbox film's packages (three, playwright-core): run `npm ci` in ../fluid-sandbox/edit first.
+// SHAPE=tall: the upright film, film/tall.html, 1080x1920, its pictures in out/tall/.
 // CHROME_PATH names a browser to use; CHROME_ARGS adds flags (in a container: --no-sandbox).
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HERE), OUT = join(HERE, 'out');
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HERE), TALL = process.env.SHAPE === 'tall', OUT = join(HERE, TALL ? 'out/tall' : 'out');
 const require = createRequire(join(ROOT, 'fluid-sandbox/edit/package.json'));
 const { chromium } = require('playwright-core');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.json': 'application/json' };
@@ -25,7 +26,7 @@ const server = createServer((req, res) => {
 });
 const args = process.argv.slice(2);
 await new Promise((r) => server.listen(args[0] === 'serve' ? Number(args[1] || 4180) : 0, '127.0.0.1', r));
-const PAGE = `http://127.0.0.1:${server.address().port}/maze/film/index.html`;
+const PAGE = `http://127.0.0.1:${server.address().port}/maze/film/${TALL ? 'tall' : 'index'}.html`;
 if (args[0] === 'serve') { console.log(`preview: ${PAGE}   (Ctrl-C to stop)`); await new Promise(() => {}); }
 
 const SCALE = args[0] === 'frames' ? Number(args[1] || 1) : 1;
@@ -35,7 +36,7 @@ const browser = await chromium.launch({
 });
 let failed = false;
 async function openPage() {
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+  const ctx = await browser.newContext({ viewport: TALL ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
