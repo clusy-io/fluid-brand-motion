@@ -1,35 +1,33 @@
-# Fluid Sandboxes: a model learns to play a game by looking at the screen
+# Fluid Sandboxes: a GPU sandbox paused in the middle of a run
 
-A 35.7 s film, 1920 x 1080, 60 pictures a second, music and no voice. Draft 2, 22 December 2026.
+A 33.7 s film, 1920 x 1080, 60 pictures a second, music and no voice. Recut 1, 22 December 2026. The earlier film, about the training
+itself, is in this branch's history (draft 2: 3d4088a).
 
 ## What it shows, and what is real
 
-Inkling 2 Mini gets one picture of our own game (560 x 320 pixels) and answers one key. It was trained for 90 minutes on one
-NVIDIA L4 in a Fluid sandbox, from a scripted teacher. All play is the model's own, from saved runs, drawn again by the game's own code and
-screen-recorded on a T4 desktop on Fluid Sandboxes. Every number on screen comes from the run's files, through `film/take.js`
-(written by the take's `takejs.py`, not by hand). The take, its scripts, the full table and the licences:
+A model learned to play our own game in a GPU sandbox with one NVIDIA L4. In the middle of the run the sandbox was paused at step 154 and resumed at step
+155; the resume took 8.3 seconds and the 21.3 GiB on the card were the same before and after. The steps, the clock times and the memory
+come from the run's records, through `film/take.js` (written by the take's `scripts/recut.py`, not by hand). All play is the model's own, from saved
+runs, drawn again by the game's code and screen-recorded on a T4 desktop on Fluid Sandboxes. The runner's stop in the air is the film's picture of the
+pause, not a recording of it, so the run's own log stands beside it. The take, its scripts and the licences:
 `fluid-research/sandbox/2026-12-22_training-demos/screen` (the owner's research folder).
 
 ## Scenes (`film/film.js`; its clock is the track's, 121 beats a minute, four turns of the game to a beat)
 
 | Beat | |
 |:---|:---|
-| 0 | the trained model plays, full screen; the title in two white blocks above the runner |
-| 8 | the game stops, the screen becomes the small picture the model is given: "One picture in, One key out"; three times, faster, then the picture is the screen again |
-| 18 | "Before training": three falls, on beats 20, 22 and 23 |
-| 24 | the graph: levels finished of 32 it never trained on, one block for each test (24 at the end); in the middle the pause, large and held: "Paused mid-training, step 154", "Resumed at the next step, step 155", as it was |
-| 36 | the real desktop: the replay in a window, the training's log beside it; then into the window |
-| 42 | the same run full screen, "90 minutes on one GPU", to its end on beat 46: one of the 8 levels it still fails, held |
-| 50 | above, the untrained model fails eight levels, a hit on nearly every beat; below, the trained one runs through one level and slows at the flag; the count of each |
-| 64 | the name, "for training vision models"; "fluid.sh" on the track's last hit (beat 69) |
-
-No price and no GPU name on the screen: it was trained on a GPU customers cannot have yet. The place for a price is in `name()` and in
-`facts.price`.
+| 0 | the trained model plays, full screen; "Give your agent / its own GPU." whole from the first frame |
+| 8 | the title's lower block becomes the prompt; "One ask to an agent.", "A full GPU sandbox."; the prompt opens into the desktop |
+| 16 | the real desktop: the untrained model falls in a window, the run's log beside it; then into the window, "A whole NVIDIA L4, 24 GB." |
+| 32 | one run; "8 vCPU, 16 GB, a shell."; the log's lines come in beside it |
+| 42 | paused: one still picture and complete silence for eight beats; "Paused at step 154.", "21 GB of GPU memory, kept." |
+| 50 | "Resumed at step 155, in 8 seconds."; the runner and the music go on from where they stopped; the flag |
+| 60 | the name, "GPU sandboxes you can pause.", the price; "fluid.sh" on the track's last hit (beat 65) |
 
 ## Build
 
-`./build.sh`. Needs `out/assets` (the recordings, made by the take's `scripts/inside/make.sh` on a T4 desktop; not in this
+`./build.sh`. Needs `out/assets` (the recordings, made by the take's `scripts/inside/make2.sh` on a T4 desktop; not in this
 repository), Node 20+, Python 3, FFmpeg, Chrome (`CHROME_PATH`, `CHROME_ARGS`) and playwright-core in `../fluid-sandbox/edit`.
-Built inside a Fluid sandbox by the take's `scripts/film.py`. Live preview: `node render.mjs serve 4181`.
+`./build.sh music` makes the music alone. Live preview: `node render.mjs serve 4181`.
 
 Music: "Ode to Synths", Alejandro Magaña, Mixkit (`music/CREDIT.md`).
