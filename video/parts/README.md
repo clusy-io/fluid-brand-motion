@@ -12,4 +12,6 @@ model to turn pictures into 3D parts, tests it and stops the sandbox. The film s
 The shots (`out/assets`) are not in the repository: the research folder `2026-12-22_training-demos/parts` holds the scripts that make
 them (`scripts/inside/shots.py`, `take2.sh`, `cut.py`) and the whole account of the run (its `README.md`).
 
+`SHAPE=tall sh build.sh` makes the same film laid out for a phone held upright, 1080x1920 (`film/index.html?shape=tall`); its shots are `build_tall` and `wall_tall`.
+
 Music: `music/CREDIT.md`. Type: Geist (OFL 1.1, `../fluid-sandbox/edit/overlay/fonts/OFL.txt`).
