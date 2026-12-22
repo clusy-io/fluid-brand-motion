@@ -10,6 +10,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .scr { left: 0; top: 0; transform-origin: 0 0; } .scr canvas { display: block; }
 /* a line that comes up out of its own lower edge */
 .up { overflow: hidden; white-space: nowrap; } .up > span { display: inline-block; will-change: transform; }
+.scene > *, .hook b { letter-spacing: -0.05em; }                                  /* on each line: an em taken from the stage would be the stage's */
 .mid { left: 0; width: 1920px; text-align: center; }
 .sheet { background: #301c8c; color: #fff; isolation: isolate; } .grid { left: 0; top: 0; }
 .pale { background: #f3f2f8; } .white { background: #fff; }
@@ -28,7 +29,7 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 /* 4: the part and the machine it was made on */
 .say { left: 108px; font-weight: 480; line-height: 1.17; } .say b { display: inline-block; margin-left: -4px; padding: 0 40px 4px; background: #301c8c; color: #fff; font-weight: 480; }
 .say.a, .say.b { font-size: 195px; } .say.a { top: 300px; } .say.b { top: 540px; }
-.say.c, .say.d, .say.e, .say.f { font-size: 170px; } .say.c { top: 218px; } .say.d, .say.e { top: 414px; } .say.f { top: 640px; } .say.e { left: 582px; }
+.say.c, .say.d, .say.e, .say.f { font-size: 170px; } .say.c { top: 218px; } .say.d, .say.e { top: 414px; } .say.f { top: 640px; } .say i { visibility: hidden; }
 
 /* 5: all of them */
 .num { left: 108px; font-size: 190px; font-weight: 480; line-height: 1.15; } .num b { display: inline-block; padding: 0 44px 6px; background: #301c8c; color: #fff; font-weight: 480; } .n0 { top: 84px; } .n1 { top: 322px; }

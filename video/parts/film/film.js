@@ -60,7 +60,7 @@ const PAPER = { x: 250, y: 372, w: 1420, h: 344 }, SEEN = 0.71, DESK = { x: (W -
 // ---- 4: the part, taken out of the desktop's window --------------------------------------------------------------------------------
 const s4 = el(world, 'scene pale'), build = screen(s4, W, H);
 const own = [up(s4, 'say a', K.own[0]), up(s4, 'say b', `<b>${K.own[1]}</b>`)];
-const does = [up(s4, 'say c', K.does[0]), up(s4, 'say d', K.does[1].split(' ')[0]), up(s4, 'say e', K.does[1].split(' ')[1]), up(s4, 'say f', `<b>${K.does[2]}</b>`)];
+const does = [up(s4, 'say c', K.does[0]), up(s4, 'say d', K.does[1].split(' ')[0]), up(s4, 'say e', K.does[1].replace(' ', ' </i>').replace(/^/, '<i>')), up(s4, 'say f', `<b>${K.does[2]}</b>`)];
 const P = K.pane, PANE = { x: DESK.x + P.x * SEEN, y: DESK.y + P.y * SEEN, w: P.w * SEEN, h: P.h * SEEN };                                      // the viewer's pane, on the film's picture
 const FROM = { x: 960 + 960 * K.build.x, y: 540, k: 2540 / K.build.dist }, TO = { x: PANE.x + PANE.w / 2, y: PANE.y + PANE.h / 2, k: P.k * SEEN };       // where the part stands: full picture, and in the pane
 

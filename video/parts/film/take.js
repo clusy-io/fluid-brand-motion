@@ -23,7 +23,7 @@ window.TAKE = {
   "the best GPU VM on the market",
   "and went to sleep."
  ],
- "one": "One ask.",
+ "one": "One ask to an agent.",
  "prompt": "Teach a small model to turn pictures into 3D parts.",
  "got": "Its own GPU sandbox.",
  "watch": [
@@ -87,10 +87,10 @@ window.TAKE = {
   "desk": 300
  },
  "pane": {
-  "x": 1030,
-  "y": 90,
-  "w": 680,
-  "h": 860,
+  "x": 1031,
+  "y": 61,
+  "w": 679,
+  "h": 899,
   "k": 5.6
  }
 };
