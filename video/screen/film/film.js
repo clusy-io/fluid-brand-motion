@@ -126,4 +126,3 @@ async function renderAt(t) {
   model(t, b);
   wipe(t, T.ask); await prompt(t); wipe(t, T.run); wipe(t, T.name);
 }
-player(T.stop);

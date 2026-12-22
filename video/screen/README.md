@@ -31,6 +31,12 @@ The finished film is recut 1 with the new words and the tag drawn over its decod
 copied. `film/film.js` (`model()`) puts the same tag at the same places, checked by numbers for every picture, but a full render from this source has not been
 made since.
 
+## The upright film
+
+`SHAPE=tall ./build.sh` makes the same film at 1080x1920 (`out/film-tall.mp4`); the page is the same with `?shape=tall`. `film/tall.js` holds its places, nothing
+else; clock, cuts, words and music come from `film/film.js` and `film/take.js`. It needs `out/assets/tall` (the take's `scripts/inside/tall.py`: the
+game drawn again upright from the same saved runs) and `out/assets/desk`.
+
 ## Build
 
 `./build.sh`. Needs `out/assets` (the recordings, made by the take's `scripts/inside/make2.sh` on a T4 desktop; not in this

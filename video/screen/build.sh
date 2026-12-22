@@ -3,6 +3,7 @@
 # (its scripts/recut.py), Node 20+, FFmpeg, Chrome (CHROME_PATH) and playwright-core in ../fluid-sandbox/edit. 1920x1080, 60 a second.
 set -eu
 cd "$(dirname "$0")"
+FRAMES=out/frames FILM=out/film.mp4; [ "${SHAPE:-}" = tall ] && FRAMES=out/tall/frames FILM=out/film-tall.mp4   # SHAPE=tall: 1080x1920
 mkdir -p out
 # the music: from the track's beat 12 (counted from 60.009 s, 121 a minute); at the film's beat 42 it stops, eight beats of
 # complete silence, and goes on from the same sample, so that the track's last hit falls on the film's beat 65
@@ -23,9 +24,9 @@ print("gain", round(gain, 2), "loudness", loud("out/music.wav"))
 PY
 LEN=$(python3 -c "print(round(68 * 60 / 121, 3))")
 [ "${1:-}" = music ] && exit 0
-rm -rf out/frames
+rm -rf "$FRAMES"
 WORKERS=${WORKERS:-6} node render.mjs frames 1
-ffmpeg -v error -y -framerate 60 -i out/frames/f_%05d.png -i out/music.wav -t "$LEN" \
+ffmpeg -v error -y -framerate 60 -i "$FRAMES/f_%05d.png" -i out/music.wav -t "$LEN" \
   -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -profile:v high -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
-  -vf "scale=out_color_matrix=bt709:out_range=tv" -c:a aac -b:a 320k -ar 48000 -movflags +faststart out/film.mp4
-echo out/film.mp4
+  -vf "scale=out_color_matrix=bt709:out_range=tv" -c:a aac -b:a 320k -ar 48000 -movflags +faststart "$FILM"
+echo "$FILM"

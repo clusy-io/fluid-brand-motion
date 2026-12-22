@@ -1,7 +1,8 @@
 // Renders film/index.html, which is a pure function of time (window.renderAt(seconds)).
 //   node render.mjs still 1.2 6.5 11 ...   one PNG per time -> out/stills/
 //   node render.mjs frames [SCALE]        every frame -> out/frames/ (SCALE 1 = 1920x1080, 2 = 3840x2160)
-//   node render.mjs serve [PORT]          the live preview
+//   node render.mjs serve [PORT]          the live preview (add ?shape=tall for the upright film)
+// SHAPE=tall renders the upright film, 1080x1920, into out/tall/.
 // Uses the Sandbox film's packages (three, playwright-core): run `npm ci` in ../fluid-sandbox/edit first.
 // CHROME_PATH names a browser to use; CHROME_ARGS adds flags (in a container: --no-sandbox).
 import { createRequire } from 'node:module';
@@ -11,7 +12,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HERE), OUT = join(HERE, 'out');
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HERE), TALL = process.env.SHAPE === 'tall', OUT = join(HERE, 'out', TALL ? 'tall' : '');
 const require = createRequire(join(ROOT, 'fluid-sandbox/edit/package.json'));
 const { chromium } = require('playwright-core');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.json': 'application/json' };
@@ -35,11 +36,11 @@ const browser = await chromium.launch({
 });
 let failed = false;
 async function openPage() {
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+  const ctx = await browser.newContext({ viewport: TALL ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
-  await page.goto(`${PAGE}?mode=render`);
+  await page.goto(`${PAGE}?mode=render${TALL ? '&shape=tall' : ''}`);
   await page.waitForFunction(() => window.OVERLAY_READY === true, null, { timeout: 30000 }).catch(() => { failed = true; });
   if (failed) { await browser.close(); server.close(); process.exit(1); }
   return page;

@@ -1,5 +1,5 @@
 // The machinery: easing, the recorded pictures, type on a canvas, the game's own keys. film.js holds the film itself.
-const W = 1920, H = 1080, FPS = 60;
+const TALL = new URLSearchParams(location.search).get('shape') === 'tall', W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080, FPS = 60;
 const INDIGO = '#301c8c', DEEP = '#1e0f66', LILAC = '#9d9cf1', WHITE = '#ffffff';
 const clamp01 = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, p) => a + (b - a) * p;
 const EASE = {
@@ -8,6 +8,7 @@ const EASE = {
 };
 const prog = (t, a, d = 0.5, ease = 'outQuint') => EASE[ease](clamp01((t - a) / d));
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+canvas.width = W; canvas.height = H; [canvas, canvas.parentNode].forEach((e) => { e.style.width = `${W}px`; e.style.height = `${H}px`; });
 const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
 document.body.classList.toggle('render', RENDER);
 
@@ -23,9 +24,9 @@ function bitmap(url) {
 const TK = window.TAKE.takes;
 /** The recorded picture of a take at a turn of the game (turns are places in the level; 4 of them make a jump). */
 function nAt(take, turn) { const k = TK[take]; return Math.max(0, Math.min(k.n - 1, Math.round((turn - k.from) * FPS / k.tps))); }
-const pic = (take, turn) => bitmap(`/screen/out/assets/${take}/${String(nAt(take, turn)).padStart(5, '0')}.jpg`);
+const pic = (take, turn) => bitmap(`/screen/out/assets/${TALL && take !== 'desk' ? 'tall/' : ''}${take}/${String(nAt(take, turn)).padStart(5, '0')}.jpg`);
 /** A piece whose speed changes on the way is recorded picture for picture as the film shows it. */
-const shot = (take, secs) => bitmap(`/screen/out/assets/${take}/${String(Math.max(0, Math.min(TK[take].n - 1, Math.round(secs * FPS)))).padStart(5, '0')}.jpg`);
+const shot = (take, secs) => bitmap(`/screen/out/assets/${TALL && take !== 'desk' ? 'tall/' : ''}${take}/${String(Math.max(0, Math.min(TK[take].n - 1, Math.round(secs * FPS)))).padStart(5, '0')}.jpg`);
 const turnOf = (take, secs) => TK[take].turns[Math.max(0, Math.min(TK[take].n - 1, Math.round(secs * FPS)))];
 /** The key the model had last answered at a turn: [the turn it was asked, the word, the three scores]. */
 function saidAt(take, turn) { let got = TK[take].asked[0]; for (const a of TK[take].asked) if (a[0] <= turn + 1e-6) got = a; return got; }
