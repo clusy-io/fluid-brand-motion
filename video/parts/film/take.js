@@ -7,6 +7,7 @@ window.TAKE = {
   "got": 14,
   "open": 16,
   "desk": 17,
+  "near": 21,
   "out": 25,
   "burst": 26,
   "home": 28,
@@ -79,7 +80,12 @@ window.TAKE = {
  ],
  "build": {
   "x": 0.555,
-  "dist": 405
+  "dist": 405,
+  "tall": {
+   "x": 0,
+   "y": -0.344,
+   "dist": 586
+  }
  },
  "shots": {
   "build": 454,

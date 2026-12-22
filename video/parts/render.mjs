@@ -11,6 +11,8 @@ import { availableParallelism } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// SHAPE=tall draws the upright film, 1080x1920, into out/frames-tall and out/stills-tall.
+const TALL = process.env.SHAPE === 'tall', END = TALL ? '-tall' : '';
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HERE), OUT = join(HERE, 'out');
 const require = createRequire(join(ROOT, 'fluid-sandbox/edit/package.json'));
 const { chromium } = require('playwright-core');
@@ -39,17 +41,17 @@ const browser = await chromium.launch({
 });
 let failed = false;
 async function openPage() {
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+  const ctx = await browser.newContext({ viewport: TALL ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { console.error('page error:', e.message); failed = true; });
   page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
-  await page.goto(`${PAGE}?mode=render`);
+  await page.goto(`${PAGE}?mode=render${TALL ? '&shape=tall' : ''}`);
   await page.waitForFunction(() => window.OVERLAY_READY === true, null, { timeout: 30000 }).catch(() => { failed = true; });
   if (failed) { await browser.close(); server.close(); process.exit(1); }
   return page;
 }
 if (args[0] === 'still') {
-  const dir = join(OUT, 'stills'); mkdirSync(dir, { recursive: true });
+  const dir = join(OUT, `stills${END}`); mkdirSync(dir, { recursive: true });
   const page = await openPage();
   for (const a of args.slice(1)) {
     await page.evaluate((t) => window.renderAt(t), Number(a));
@@ -61,7 +63,7 @@ if (args[0] === 'still') {
 const probe = await openPage();
 const { fps, duration } = await probe.evaluate(() => window.TIMELINE);
 await probe.close();
-const total = Math.round(duration * fps), DIR = join(OUT, 'frames'), WORKERS = Math.max(1, Math.min(6, parseInt(process.env.WORKERS, 10) || Math.min(4, availableParallelism())));
+const total = Math.round(duration * fps), DIR = join(OUT, `frames${END}`), WORKERS = Math.max(1, Math.min(6, parseInt(process.env.WORKERS, 10) || Math.min(4, availableParallelism())));
 const FROM = args[2] ? Math.round(Number(args[2]) * fps) : 0, TO = args[3] ? Math.min(total, Math.round(Number(args[3]) * fps)) : total;
 if (!args[2]) rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });

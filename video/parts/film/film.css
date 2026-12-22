@@ -47,3 +47,20 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .line { top: 252px; font-size: 104px; font-weight: 400; line-height: 1.2; }
 .price { top: 390px; font-size: 330px; font-weight: 500; letter-spacing: -0.06em; line-height: 1.02; } .unit { top: 728px; font-size: 84px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.2; }
 .site { top: 894px; font-size: 96px; font-weight: 450; letter-spacing: -0.04em; line-height: 1.25; }
+
+/* the same film upright, 1080x1920: every line between 269 and 1248 (14% and 65%), 65 free at each side */
+.tall #stage, .tall #world, .tall .scene { width: 1080px; height: 1920px; } .tall .mid { width: 1080px; }
+.tall .hook { top: 262px; font-size: 178px; line-height: 164px; } .tall .hook b { margin: 26px 0 16px; padding: 8px 34px 12px; font-size: 120px; line-height: 132px; }
+.tall .one { font-size: 180px; line-height: 190px; } .tall .o0 { top: 262px; } .tall .o1 { top: 450px; }
+.tall .ask { left: 115px; top: 706px; font-size: 98px; line-height: 116px; } .tall .ask i { height: 94px; } .tall .got { top: 1112px; font-size: 101px; }
+.tall .watch { font-size: 144px; line-height: 168px; } .tall .w0 { top: 266px; } .tall .w1 { top: 434px; }
+.tall .say { left: 65px; } .tall .say.a, .tall .say.b { font-size: 190px; } .tall .say.a { top: 256px; } .tall .say.b { top: 490px; } .tall .say.b b { margin-left: 0; padding: 0 38px 4px; }
+.tall .say.c, .tall .say.d, .tall .say.e, .tall .say.f { font-size: 168px; } .tall .say.c { top: 252px; } .tall .say.d, .tall .say.e { top: 440px; } .tall .say.f { top: 648px; } .tall .say.f b { margin-left: 0; padding: 0 26px 4px; }
+.tall .num { left: 65px; font-size: 155px; } .tall .num b { padding: 0 40px 6px; } .tall .n0 { top: 269px; } .tall .n1 { top: 466px; } .tall .tag { left: 65px; top: 676px; }
+.tall .col { width: 91px; height: 1920px; }
+.tall .slept { left: 65px; top: 252px; font-size: 126px; } .tall .clock { left: 45px; width: 245px; } .tall .words { left: 358px; } .tall .clock, .tall .words { font-size: 56px; line-height: 88px; }
+.tall .rail { left: 318px; top: 476px; } .tall .dot { left: 309px; width: 22px; height: 22px; }
+.tall .sum { left: 65px; font-size: 104px; } .tall .u0 { top: 978px; } .tall .u1 { top: 1113px; }
+.tall .name { top: 278px; } .tall .name > span { flex-direction: column; gap: 26px; } .tall .name img { height: 110px; }
+.tall .line { font-size: 100px; line-height: 108px; } .tall .l0 { top: 548px; } .tall .l1 { top: 656px; }
+.tall .price { top: 768px; font-size: 250px; } .tall .unit { top: 1022px; font-size: 80px; } .tall .site { top: 1124px; }

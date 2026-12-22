@@ -2,10 +2,11 @@
 // the one ask; the desktop you watch it on, a recording of the desktop's own screen; the part taken from that window, apart and
 // together again; all the parts; what happened while we slept, with the clock times of the sandbox's records; the name and the price.
 // Every solid is what the trained model's own code built. Every word and number comes from take.js, which numbers.py makes from the records.
-const W = 1920, H = 1080, K = window.TAKE;
+// ?shape=tall: the same film laid out again for a phone held upright, 1080x1920; what must be read stands between 14% and 65% of the height.
+const Q = new URLSearchParams(location.search), TALL = Q.get('shape') === 'tall', W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080, K = window.TAKE;
 const world = document.getElementById('world'), stage = document.getElementById('stage');
-const RENDER = new URLSearchParams(location.search).get('mode') === 'render';
-document.body.classList.toggle('render', RENDER);
+const RENDER = Q.get('mode') === 'render';
+document.body.classList.toggle('render', RENDER); document.body.classList.toggle('tall', TALL);
 const A = '/parts/out/assets';
 
 // ---- the clock: "Cat Walk", 130 beats a minute, from 82.4275 s of the track, one beat before a bar; everything begins on a beat ---------------------
@@ -42,8 +43,11 @@ function screen(parent, w, h, x = 0, y = 0) {
   return { node, async blend(a, b, p) { const [x, y] = await Promise.all([bitmap(a), bitmap(b)]); shown = null; g.globalAlpha = 1; g.drawImage(x, 0, 0, w, h); if (p > 0.004) { g.globalAlpha = p; g.drawImage(y, 0, 0, w, h); g.globalAlpha = 1; } }, draw(url) { return url === shown ? Promise.resolve() : bitmap(url).then((b) => { g.drawImage(b, 0, 0, w, h); shown = url; }); } };
 }
 const pad = (n, k) => String(n).padStart(k, '0');
-const shot = (name, sec) => `${A}/${name}/${pad(Math.max(0, Math.min(K.shots[name] - 1, Math.round(sec * FPS))), 5)}.jpg`;
+const shot = (name, sec) => `${A}/${name}${TALL ? '_tall' : ''}/${pad(Math.max(0, Math.min(K.shots[name] - 1, Math.round(sec * FPS))), 5)}.jpg`;
 const desk = (sec) => `${A}/desk/${pad(Math.max(1, Math.min(K.shots.desk, 1 + Math.round(sec * FPS))), 5)}.jpg`;
+
+/** The film's own words, broken before the words given (only where the picture is tall): never other words. */
+const split = (text, ...at) => at.reduce((x, a) => { if (!x.includes(` ${a}`)) throw new Error(`no "${a}" in "${text}"`); return x.replace(` ${a}`, ` \n${a}`); }, text).split('\n'), tall = (text, ...at) => (TALL ? split(text, ...at) : [text]);
 
 // ---- the indigo sheet: 1 the hook, 2 the ask, 3 the desktop --------------------------------------------------------------------
 function sheet(parent) {
@@ -52,25 +56,26 @@ function sheet(parent) {
   for (let y = 24; y <= H; y += 48) { c.fillStyle = (y - 24) % 240 === 0 ? 'rgba(157,156,241,0.20)' : 'rgba(157,156,241,0.08)'; c.fillRect(0, y, W, 1.5); }
   return n;
 }
-const s1 = el(world, 'scene sheet'), grid1 = sheet(s1), drawn = screen(s1, W, H), hook = el(s1, 'mid hook', `<div>${K.hook[0]}</div><b>${K.hook[1]}</b><div>${K.hook[2]}</div>`); drawn.node.classList.add('drawn');
-const one = up(s1, 'mid one', K.one), paper = el(s1, 'paper'), ask = el(s1, 'ask'), got = up(s1, 'mid got', K.got), watch = up(s1, 'mid watch', K.watch.join(' ')), deskScr = screen(s1, W, H);
-const BREAK = K.prompt.indexOf('pictures'), asked = [...K.prompt];
-const PAPER = { x: 250, y: 372, w: 1420, h: 344 }, SEEN = 0.71, DESK = { x: (W - W * SEEN) / 2, y: 254, w: W * SEEN, h: H * SEEN };
+const s1 = el(world, 'scene sheet'), grid1 = sheet(s1), drawn = screen(s1, W, H), hook = el(s1, 'mid hook', `<div>${tall(K.hook[0], 'an').join('<br>')}</div><b>${tall(K.hook[1], 'on').join('<br>')}</b><div>${tall(K.hook[2], 'to').join('<br>')}</div>`); drawn.node.classList.add('drawn');
+const one = tall(K.one, 'to').map((x, i) => up(s1, `mid one o${i}`, x)), paper = el(s1, 'paper'), ask = el(s1, 'ask'), got = up(s1, 'mid got', K.got), watch = tall(K.watch.join(' '), 'a GPU').map((x, i) => up(s1, `mid watch w${i}`, x)), deskScr = screen(s1, 1920, 1080);
+const ASK = TALL ? split(K.prompt, 'to turn', 'into') : split(K.prompt, 'pictures');
+const PAPER = TALL ? { x: 65, y: 676, w: 950, h: 408 } : { x: 250, y: 372, w: 1420, h: 344 };
+const box = (x, y, k) => ({ x, y, w: 1920 * k, h: 1080 * k, k }), DESK = TALL ? box(0, 640, W / 1920) : box((W - W * 0.71) / 2, 254, 0.71), NEAR = TALL ? box(-151, 640, 0.72) : DESK;       // the desktop whole; upright it then comes nearer, until its window is as wide as the picture
 
 // ---- 4: the part, taken out of the desktop's window --------------------------------------------------------------------------------
 const s4 = el(world, 'scene pale'), build = screen(s4, W, H);
 const own = [up(s4, 'say a', K.own[0]), up(s4, 'say b', `<b>${K.own[1]}</b>`)];
 const does = [up(s4, 'say c', K.does[0]), up(s4, 'say d', K.does[1].split(' ')[0]), up(s4, 'say e', K.does[1].replace(' ', ' </i>').replace(/^/, '<i>')), up(s4, 'say f', `<b>${K.does[2]}</b>`)];
-const P = K.pane, PANE = { x: DESK.x + P.x * SEEN, y: DESK.y + P.y * SEEN, w: P.w * SEEN, h: P.h * SEEN };                                      // the viewer's pane, on the film's picture
-const FROM = { x: 960 + 960 * K.build.x, y: 540, k: 2540 / K.build.dist }, TO = { x: PANE.x + PANE.w / 2, y: PANE.y + PANE.h / 2, k: P.k * SEEN };       // where the part stands: full picture, and in the pane
+const P = K.pane, PANE = { x: NEAR.x + P.x * NEAR.k, y: NEAR.y + P.y * NEAR.k, w: P.w * NEAR.k, h: P.h * NEAR.k };                                      // the viewer's pane, on the film's picture
+const B = TALL ? K.build.tall : { ...K.build, y: 0 }, FROM = { x: W / 2 * (1 + B.x), y: H / 2 * (1 - B.y), k: H / 2 / Math.tan(12 * Math.PI / 180) / B.dist }, TO = { x: PANE.x + PANE.w / 2, y: PANE.y + PANE.h / 2, k: P.k * NEAR.k };       // where the part stands: full picture, and in the pane
 
 // ---- 5: all the parts; 6: while we slept; 7: the name ---------------------------------------------------------------------------------
-const columns = (parent, colour) => Array.from({ length: 12 }, (_, i) => { const c = el(parent, 'col'); c.style.left = `${i * 160}px`; c.style.background = colour; return c; });
+const columns = (parent, colour) => Array.from({ length: 12 }, (_, i) => { const c = el(parent, 'col'); c.style.left = `${i * W / 12}px`; c.style.background = colour; return c; });
 const step = (cols, t, to) => cols.forEach((c, i) => { c.style.transform = `scaleY(${prog(t, to - 0.36 + i * 0.014, 0.19, 'outCubic').toFixed(4)})`; });
 const s5 = el(world, 'scene'), wall = screen(s5, W, H), all = K.wall.map((x, i) => up(s5, `num n${i}`, `<b>${x}</b>`)), tag = el(s5, 'tag', K.tag), toWhite = columns(s5, '#ffffff');
-const s6 = el(world, 'scene white'), slept = up(s6, 'slept', K.head), rail = el(s6, 'rail'), rows = K.rows.map(([clock, words], i) => {
-  const y = 226 + i * 104, r = { clock: up(s6, 'clock', clock), dot: el(s6, 'dot'), words: up(s6, 'words', words) }; r.clock.style.top = r.words.style.top = `${y}px`; r.dot.style.top = `${y + 38}px`; return r; });
-const sum = up(s6, 'sum', `<b>${K.sum}</b>`), toIndigo = columns(s6, '#301c8c');
+const ROW = TALL ? { y: 432, h: 88, dot: 33 } : { y: 226, h: 104, dot: 38 }, s6 = el(world, 'scene white'), slept = up(s6, 'slept', K.head), rail = el(s6, 'rail'), rows = K.rows.map(([clock, words], i) => {
+  const y = ROW.y + i * ROW.h, r = { clock: up(s6, 'clock', clock), dot: el(s6, 'dot'), words: up(s6, 'words', words) }; r.clock.style.top = r.words.style.top = `${y}px`; r.dot.style.top = `${y + ROW.dot}px`; return r; });
+const sum = tall(K.sum, '$').map((x, i) => up(s6, `sum u${i}`, `<b>${x}</b>`)), toIndigo = columns(s6, '#301c8c');
 const s7 = el(world, 'scene sheet'); sheet(s7);
 const GLYPH = { S: ['███████', '██     ', '███████', '     ██', '███████'], A: [' █████ ', '██   ██', '███████', '██   ██', '██   ██'], N: ['███    ██', '████   ██', '██ ██  ██', '██  ██ ██', '██   ████'], D: ['██████ ', '██   ██', '██   ██', '██   ██', '██████ '], B: ['██████ ', '██   ██', '██████ ', '██   ██', '██████ '], O: [' ██████ ', '██    ██', '██    ██', '██    ██', ' ██████ '], X: ['██   ██', ' ██ ██ ', '  ███  ', ' ██ ██ ', '██   ██'], E: ['███████', '██     ', '█████  ', '██     ', '███████'] };
 function cellWord(word) {                                                    // SANDBOXES in the wordmark's own cells, as in the earlier films
@@ -79,7 +84,7 @@ function cellWord(word) {                                                    // 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${[...rows[0]].length * CW + DX} ${5 * CH + DY}" shape-rendering="crispEdges" fill="#ffffff">${runs(DX, DY, 0.32)}${runs(0, 0, 1)}</svg>`;
 }
 const name = up(s7, 'mid name', `<img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg"><img src="data:image/svg+xml,${encodeURIComponent(cellWord('SANDBOXES'))}">`); name.firstChild.style.display = 'inline-flex';
-const line = up(s7, 'mid line', K.end), price = up(s7, 'mid price', K.price[0]), unit = up(s7, 'mid unit', K.price[1]), site = up(s7, 'mid site', 'fluid.sh');
+const line = tall(K.end, 'for').map((x, i) => up(s7, `mid line l${i}`, x)), price = up(s7, 'mid price', K.price[0]), unit = up(s7, 'mid unit', K.price[1]), site = up(s7, 'mid site', 'fluid.sh');
 
 const rect = (a, b, p) => ({ x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), w: lerp(a.w, b.w, p), h: lerp(a.h, b.h, p) });
 const inset = (r, w = W, h = H) => `inset(${Math.max(0, r.y).toFixed(1)}px ${Math.max(0, w - r.x - r.w).toFixed(1)}px ${Math.max(0, h - r.y - r.h).toFixed(1)}px ${Math.max(0, r.x).toFixed(1)}px)`;
@@ -96,18 +101,18 @@ function renderAt(t) {
       const o = (1 - clamp01((t - T.ask + 0.3) / 0.3)).toFixed(4); drawn.node.style.opacity = o; hook.style.opacity = (1 - clamp01((t - T.ask + 0.16) / 0.16)).toFixed(4);
     }
     grid1.style.opacity = clamp01((t - T.ask + 0.3) / 0.3).toFixed(4);
-    rise(one, t, T.ask - 0.05, T.open); rise(got, t, T.got - 0.05, T.open);
-    const on = prog(t, T.ask + 0.12, 0.35), p = prog(t, T.open, T.desk - T.open, 'io'), r = rect(PAPER, DESK, p);
+    one.forEach((x, i) => rise(x, t, T.ask - 0.05 + i * 0.08, T.open)); rise(got, t, T.got - 0.05, T.open);
+    const on = prog(t, T.ask + 0.12, 0.35), p = prog(t, T.open, T.desk - T.open, 'io'), near = prog(t, T.near, 2 * BEAT, 'io'), D = { ...rect(DESK, NEAR, near), k: lerp(DESK.k, NEAR.k, near) }, r = rect(PAPER, D, p);
     paper.style.display = t >= T.ask + 0.12 ? '' : 'none'; Object.assign(paper.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, clipPath: on < 1 ? `inset(0 ${((1 - on) * 100).toFixed(2)}% 0 0)` : 'none' });
-    const n = Math.max(0, Math.min(asked.length, Math.floor((t - T.ask - 0.4) * 40))), caret = t < T.sent ? '<i></i>' : '';        // forty letters a second
+    const n = Math.max(0, Math.min(K.prompt.length, Math.floor((t - T.ask - 0.4) * 40))), caret = t < T.sent ? '<i></i>' : '';        // forty letters a second
     ask.style.display = t >= T.ask + 0.3 && t < T.open + 0.2 ? '' : 'none'; ask.style.opacity = (1 - clamp01((t - T.open) / 0.15)).toFixed(4);
-    ask.innerHTML = n <= BREAK ? asked.slice(0, n).join('') + caret : `${K.prompt.slice(0, BREAK)}<br>${asked.slice(BREAK, n).join('')}${caret}`;
+    let left = n; ask.innerHTML = ASK.map((x) => { const part = left > 0 || x === ASK[0] ? x.slice(0, Math.max(0, left)) : null; left -= x.length; return part; }).filter((x) => x !== null).join('<br>') + caret;
     const d = t >= T.open; deskScr.node.style.display = d ? '' : 'none';
     if (d) {                                                                      // the block opens and is the desktop: its own screen, held still
-      jobs.push(deskScr.draw(desk(t - T.open))); place(deskScr.node, DESK.x, DESK.y, SEEN, clamp01((t - T.open - 0.28) / 0.16));
-      deskScr.node.style.clipPath = p < 1 ? inset({ x: (r.x - DESK.x) / SEEN, y: (r.y - DESK.y) / SEEN, w: r.w / SEEN, h: r.h / SEEN }) : 'none';
+      jobs.push(deskScr.draw(desk(t - T.open))); place(deskScr.node, D.x, D.y, D.k, clamp01((t - T.open - 0.28) / 0.16));
+      deskScr.node.style.clipPath = p < 1 ? inset({ x: (r.x - D.x) / D.k, y: (r.y - D.y) / D.k, w: r.w / D.k, h: r.h / D.k }, 1920, 1080) : 'none';
     }
-    rise(watch, t, T.desk - 0.05, T.out + 0.1);
+    watch.forEach((x, i) => rise(x, t, T.desk - 0.05 + i * 0.08, T.out + 0.1));
   }
   if (show(s4, t >= T.out - 0.1 && t < T.wall)) {
     const q = 1 - prog(t, T.out, OUT, 'io'), k = lerp(1, TO.k / FROM.k, q);
@@ -126,10 +131,10 @@ function renderAt(t) {
     rise(slept, t, T.fact - 0.05);
     let far = 0;
     rows.forEach((r, i) => { const a = T.fact + (i + 1) * BEAT; rise(r.clock, t, a - 0.05); rise(r.words, t, a - 0.05); const p = prog(t, a - 0.05, 0.3); r.dot.style.transform = `scale(${p.toFixed(4)})`; if (i) far += prog(t, a - 0.3, 0.3, 'smooth'); });
-    rail.style.height = `${(far * 104).toFixed(2)}px`;
-    rise(sum, t, T.sum - 0.05); step(toIndigo, t, T.end);
+    rail.style.height = `${(far * ROW.h).toFixed(2)}px`;
+    sum.forEach((x, i) => rise(x, t, T.sum - 0.05 + i * 0.08)); step(toIndigo, t, T.end);
   }
-  if (show(s7, t >= T.end)) { rise(name, t, T.end - 0.05); rise(line, t, T.end + BEAT - 0.05); rise(price, t, T.end + 2 * BEAT - 0.05); rise(unit, t, T.end + 2.5 * BEAT - 0.05); rise(site, t, T.site - 0.1); }        // the address lands on the track's last hit
+  if (show(s7, t >= T.end)) { rise(name, t, T.end - 0.05); line.forEach((x, i) => rise(x, t, T.end + BEAT - 0.05 + i * 0.08)); rise(price, t, T.end + 2 * BEAT - 0.05); rise(unit, t, T.end + 2.5 * BEAT - 0.05); rise(site, t, T.site - 0.1); }        // the address lands on the track's last hit
   return Promise.all(jobs);
 }
 window.renderAt = renderAt;
