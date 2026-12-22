@@ -1,56 +1,48 @@
-/* Geist in the brand's indigo on a pale sheet; square corners; one accent. */
+/* Geist, white on the brand's indigo; the pictures on their pale floor; square corners; one accent. */
 @font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: "Geist Mono"; src: url("/fluid-sandbox/edit/overlay/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #f3f2f8; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #301c8c; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #301c8c; overflow: hidden; font-family: "Geist", system-ui, sans-serif; color: #301c8c; letter-spacing: -0.05em; }
 #world, .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 .scene > * { position: absolute; }
-#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; letter-spacing: 0; }
 #bar input { flex: 1; } body.render #bar { display: none; }
 
 .scr { left: 0; top: 0; transform-origin: 0 0; } .scr canvas { display: block; }
 /* a line that comes up out of its own lower edge */
 .up { overflow: hidden; white-space: nowrap; } .up > span { display: inline-block; will-change: transform; }
-
-/* 1: the part builds itself */
-.big1 { left: 108px; font-size: 128px; font-weight: 480; letter-spacing: -0.05em; line-height: 1.12; }
-.big1.a { top: 84px; } .big1.b { top: 226px; }
-.step { left: 112px; top: 600px; width: 1000px; }
-.step .what { font-size: 92px; font-weight: 480; letter-spacing: -0.045em; line-height: 1.15; }
-.step .code { margin-top: 18px; font: 460 47px/1.42 "Geist Mono", monospace; letter-spacing: -0.03em; color: #23203a; white-space: pre; }
-.given { transform-origin: 0 0; left: 0; top: 0; } .given img { display: block; width: 440px; height: 440px; outline: 2px solid #c9c5ea; }
-.givensay { left: 580px; top: 720px; font-size: 56px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; }
-
-/* 2: the desktop */
-.tags { left: 984px; top: 812px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.tag { display: inline-flex; align-items: center; height: 100px; padding: 0 34px; background: #301c8c; color: #fff; font-size: 58px; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
-
-/* 3: before and after */
-.soft { -webkit-mask-image: linear-gradient(#0000, #000 110px); mask-image: linear-gradient(#0000, #000 110px); }
-.side { width: 800px; text-align: center; }
-.side .when { font-size: 72px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
-.side .got { font-size: 86px; font-weight: 520; letter-spacing: -0.055em; line-height: 1.1; }
-.rule { left: 959px; top: 360px; width: 2px; height: 720px; background: #c9c5ea; transform-origin: 50% 100%; }
-
-/* 4: the same picture asked again */
-.minute { left: 108px; top: 70px; font-size: 128px; font-weight: 480; letter-spacing: -0.05em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fails { left: 330px; top: 640px; font-size: 84px; font-weight: 480; letter-spacing: -0.045em; line-height: 1.15; }
-.graph { left: 0; top: 0; width: 1920px; height: 1080px; }
-.end { font-weight: 520; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; font-size: 104px; font-variant-numeric: tabular-nums; }
-.end small { display: block; margin-top: 6px; font-size: 50px; font-weight: 450; letter-spacing: -0.035em; }
-.end.runs { color: #7d75c9; }
-.ax { font-size: 46px; font-weight: 450; letter-spacing: -0.03em; white-space: nowrap; }
-
-/* 5: the wall, with the number over it; 6: the name on the indigo sheet, as in the other films */
 .mid { left: 0; width: 1920px; text-align: center; }
-.num b { display: inline-block; background: #301c8c; color: #fff; }
-.num.a { left: 108px; top: 56px; } .num.a b { padding: 0 44px 8px; font-size: 230px; font-weight: 500; letter-spacing: -0.06em; line-height: 1.12; }
-.num.b { left: 108px; top: 336px; } .num.b b { padding: 0 34px; font-size: 62px; font-weight: 500; letter-spacing: -0.035em; line-height: 106px; }
-.walltag { left: 108px; top: 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.col { top: 0; width: 161px; height: 1080px; background: #301c8c; transform-origin: 50% 100%; transform: scaleY(0); }
-.sheet { background: #301c8c; color: #fff; } .sheet canvas { left: 0; top: 0; }
-.name { top: 212px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 122px; display: block; }
-.for { top: 384px; font-size: 120px; font-weight: 400; letter-spacing: -0.05em; line-height: 1.1; }
-.term { top: 540px; font-size: 176px; font-weight: 450; letter-spacing: -0.05em; line-height: 1.14; } .term b { display: inline-block; font-weight: 450; padding: 0 24px; background: #fff; color: #301c8c; }
-.price { top: 762px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.15; }
-.site { top: 880px; font-size: 96px; font-weight: 450; letter-spacing: -0.04em; line-height: 1.2; }
+.sheet { background: #301c8c; color: #fff; isolation: isolate; } .grid { left: 0; top: 0; }
+.pale { background: #f3f2f8; } .white { background: #fff; }
+
+/* 1: the hook, over the parts as a drawing */
+.drawn { mix-blend-mode: screen; filter: grayscale(1) invert(1) brightness(0.62); }
+.hook { top: 183px; font-size: 205px; font-weight: 450; line-height: 226px; white-space: nowrap; }
+/* 2: the ask */
+.one { top: 96px; font-size: 190px; font-weight: 450; line-height: 1.2; }
+.paper { background: #fff; box-shadow: 0 30px 80px rgba(12, 5, 48, 0.35); }
+.ask { left: 330px; top: 408px; font-size: 108px; font-weight: 450; line-height: 136px; color: #301c8c; white-space: nowrap; } .ask i { display: inline-block; width: 10px; height: 104px; margin-left: 12px; vertical-align: -18px; background: #301c8c; }
+.got { top: 772px; font-size: 150px; font-weight: 450; line-height: 1.2; }
+/* 3: the desktop */
+.watch { top: 58px; font-size: 138px; font-weight: 450; line-height: 1.2; }
+
+/* 4: the part and the machine it was made on */
+.say { left: 108px; font-weight: 480; line-height: 1.17; } .say b { display: inline-block; margin-left: -4px; padding: 0 40px 4px; background: #301c8c; color: #fff; font-weight: 480; }
+.say.a, .say.b { font-size: 195px; } .say.a { top: 300px; } .say.b { top: 540px; }
+.say.c, .say.d, .say.e, .say.f { font-size: 170px; } .say.c { top: 218px; } .say.d, .say.e { top: 414px; } .say.f { top: 640px; } .say.e { left: 582px; }
+
+/* 5: all of them */
+.num { left: 108px; font-size: 190px; font-weight: 480; line-height: 1.15; } .num b { display: inline-block; padding: 0 44px 6px; background: #301c8c; color: #fff; font-weight: 480; } .n0 { top: 84px; } .n1 { top: 322px; }
+.tag { left: 108px; top: 926px; height: 84px; padding: 0 30px; display: flex; align-items: center; background: #fff; color: #301c8c; font-size: 48px; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+.col { top: 0; width: 161px; height: 1080px; transform-origin: 50% 100%; transform: scaleY(0); }
+
+/* 6: while we slept */
+.slept { left: 275px; top: 44px; font-size: 136px; font-weight: 480; line-height: 1.2; }
+.clock { left: 215px; width: 372px; text-align: right; } .words { left: 690px; } .clock, .words { font-size: 80px; line-height: 104px; letter-spacing: -0.045em; } .clock { font-weight: 500; font-variant-numeric: tabular-nums; } .words { font-weight: 450; color: #23203a; }
+.rail { left: 636px; top: 278px; width: 4px; background: #c9c5ea; } .dot { left: 624px; width: 28px; height: 28px; background: #301c8c; }
+.sum { left: 275px; top: 876px; font-size: 118px; line-height: 1.24; } .sum b { display: inline-block; padding: 0 36px 4px; background: #301c8c; color: #fff; font-weight: 500; }
+
+/* 7: the name and the price */
+.name { top: 92px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 122px; display: block; }
+.line { top: 252px; font-size: 104px; font-weight: 400; line-height: 1.2; }
+.price { top: 390px; font-size: 330px; font-weight: 500; letter-spacing: -0.06em; line-height: 1.02; } .unit { top: 728px; font-size: 84px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.2; }
+.site { top: 894px; font-size: 96px; font-weight: 450; letter-spacing: -0.04em; line-height: 1.25; }

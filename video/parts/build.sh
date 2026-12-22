@@ -12,7 +12,7 @@ GAIN=$(awk -v i="$I" 'BEGIN{print -14 - i}')                                  # 
 ffmpeg -nostdin -v error -y -ss 82.889 -t $LEN -i music/cat-walk.mp3 -af "$CUT,volume=${GAIN}dB,alimiter=limit=0.84:level=false" -ar 48000 out/music.wav
 # PARTS="26 38" draws only that stretch again and keeps the other frames
 WORKERS=${WORKERS:-6} node render.mjs frames 1 ${PARTS:-}
-NAME=out/fluid-sandboxes-parts-1080p.mp4
+NAME=out/fluid-sandboxes-parts-recut1-1080p.mp4
 ffmpeg -nostdin -v error -y -framerate 60 -i out/frames/f_%05d.png -i out/music.wav -t $LEN \
   -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
