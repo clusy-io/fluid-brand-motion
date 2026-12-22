@@ -51,7 +51,7 @@ async function how(t, b) {
   const gone = 1 - clamp01(back * 5);
   line(ctx, 'One picture in', CARD.x + CARD.w / 2, 168, 108, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 0.75), 0.4), alpha: gone });
   line(ctx, 'One key out', CAP.x + CAP.s / 2, 168, 108, { color: INDIGO, weight: 520, rise: prog(t, at(S.how + 1.5), 0.4), alpha: gone });
-  line(ctx, F.shown, CARD.x + CARD.w / 2, 956, 50, { color: INDIGO, mono: true, weight: 500, alpha: Math.min(gone, prog(t, at(S.how + 0.75), 0.3, 'lin')) });
+  line(ctx, F.shown, CARD.x + CARD.w / 2, 956, 54, { color: INDIGO, mono: true, weight: 500, alpha: Math.min(gone, prog(t, at(S.how + 0.75), 0.3, 'lin')) });
   // the key: empty while the model looks, then the one it answered
   const ask = saidAt('hero', turn), since = held ? t - at(at_ ? h.b0 + (h.b1 - h.b0) * 0.4 : h.b0 + 2) : 1, a = Math.min(gone, prog(t, at(S.how + 0.75), 0.3, 'lin'));
   if (a <= 0) return;
@@ -59,7 +59,7 @@ async function how(t, b) {
   if (since < 0) keycap(ctx, CAP.x, CAP.y, CAP.s, null, false);
   else {
     const fresh = held ? since : (turn - ask[0]) * BEAT / 4; keycap(ctx, CAP.x, CAP.y, CAP.s, ask[1], true, 12 * Math.max(0, 1 - fresh * 9));
-    line(ctx, `${ask[1]} ${(100 * ask[2][['up', 'down', 'right'].indexOf(ask[1])]).toFixed(1)}%`, CAP.x + CAP.s / 2, 956, 50, { color: INDIGO, mono: true, weight: 500, alpha: a });
+    line(ctx, ask[1], CAP.x + CAP.s / 2, 956, 60, { color: INDIGO, mono: true, weight: 500, alpha: a });
   }
   ctx.restore();
 }
@@ -109,9 +109,8 @@ async function fly(t) {
 }
 
 async function both(t) {
-  const inn = prog(t, T.both - 0.02, 0.36, 'outCubic'), p = await shot('duo', t - T.both), rise = (b) => prog(t, at(S.both + b), 0.4);
-  if (inn < 1) ctx.drawImage(await shot('fly', t - at(S.desk + GO)), 0, 0);
-  ctx.drawImage(p, 0, 0, W, 540, (inn - 1) * W, 0, W, 540); ctx.drawImage(p, 0, 540, W, 540, (1 - inn) * W, 540, W, 540);
+  const rise = (b) => prog(t, at(S.both + b), 0.4);
+  ctx.drawImage(await shot('duo', t - T.both), 0, 0);
   row(ctx, [['Before training', WHITE, INDIGO, rise(1)], [F.counts[0], INDIGO, WHITE, rise(F.count_at[0])]], W - 40, 28);
   row(ctx, [[F.after, WHITE, INDIGO, rise(1.5)], [F.counts[1], INDIGO, WHITE, rise(F.count_at[1])]], W - 40, 572);
 }
@@ -134,6 +133,6 @@ async function renderAt(t) {
   else if (b < S.both) await fly(t);
   else if (b < S.name) await both(t);
   else name(t);
-  wipe(t, T.name);
+  wipe(t, T.both); wipe(t, T.name);
 }
 player(T.stop);
