@@ -96,6 +96,16 @@ async function run(t, b) {
   else if (b >= ON && b < OFF) lockup(F.resumed, false, prog(t, at(ON), 0.3));
 }
 
+// ---- the model's name, a small tag in every picture of the game: alone in the opening's corner; under the desktop's line; with the camera to
+// its place above "Minute 0"; beside "Minute 10" to the flag. No tag in the prompt, none on the end card. ----------------------------
+function model(t, b) {
+  if (b >= S.name || (b >= S.ask && b < S.desk)) return;
+  const wide = (size) => widthOf(ctx, F.model, size, 520) + 48, put = (x, y, size, h, rise = 1) => tags(ctx, [F.model], x, y, { size, h, pad: 24, rise });
+  if (b < S.ask) return put(43 + wide(56) / 2, 984, 56, 76);
+  if (b >= S.run) return put(326 + wide(56) / 2, 984, 56, 76, prog(t, at(S.run + 0.75), 0.4));
+  const z = prog(t, at(GO), at(S.full - GO), 'io'); put(lerp(W / 2, 385, z), lerp(1006, 834, z), Math.round(lerp(50, 56, z) * 2) / 2, lerp(66, 76, z), prog(t, at(S.desk + 1.25), 0.4));
+}
+
 // ---- 5. the end card -----------------------------------------------------------------------------------------------------------------
 function name(t) {
   ctx.drawImage(sheet, 0, 0);
@@ -113,6 +123,7 @@ async function renderAt(t) {
   else if (b < S.run) await desk(t);
   else if (b < S.name) await run(t, b);
   else name(t);
+  model(t, b);
   wipe(t, T.ask); await prompt(t); wipe(t, T.run); wipe(t, T.name);
 }
 player(T.stop);
