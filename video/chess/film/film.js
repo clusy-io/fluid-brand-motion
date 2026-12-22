@@ -11,6 +11,7 @@ const RING = 1.75;                                              // the last note
 const FPS = 60, BEAT = 60 / 129, BAR = 3 * BEAT, B0 = 0.0, at = (bars, beats = 0) => B0 + bars * BAR + beats * BEAT;
 const T = { mate: at(0), zero: at(3), desk: at(7), split: at(9), chart: at(12), dive: at(17), end: at(23), stop: at(26) + RING };
 const CUTS = [T.zero, T.desk, T.split, T.chart, T.end];
+{ const f = new URLSearchParams(location.search).get('fall'); if (f) K.win.fall = +f; }
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
 const world = document.getElementById('world'), nearC = document.getElementById('near'), farC = document.getElementById('far');
@@ -30,7 +31,8 @@ const S1 = scene('s-mate'), WIN = new Game(K.win), nWin = WIN.steps.length;
 const s1a = poster(S1, [['A small language model'], ['learned to play chess']], { width: 1560, cap: 150, top: 70 });
 const s1b = tags(S1, 'low', K.words.opening); s1b.style.top = '962px';
 const kingAt = WIN.last.at[WIN.king], [kx, kz] = xz(kingAt), matePly = WIN.steps[nWin - 1], [mx, mz] = xz(matePly.to);
-function mateCam(p, wide = 9.6) { return camera(lerp(kx, mx, 0.4) * 0.8, 0.5, lerp(kz, mz, 0.4) * 0.8 - 0.4, wide - 1.2 * p, 20 + 3 * p, K.win.turn + 7 * p); }
+const SUN = (K.win.turn + 28) * Math.PI / 180;
+function mateCam(p, wide = 9.6) { return { ...camera(lerp(kx, mx, 0.4) * 0.8, 0.5, lerp(kz, mz, 0.4) * 0.8 - 0.4, wide - 1.2 * p, 20 + 3 * p, K.win.turn + 7 * p), sun: SUN }; }
 function sceneMate(t) {
   const u = t - T.mate, p = clamp01(u / 4.4), up = EASE.io(clamp01((u - BEAT * 1.6) / (BEAT * 2)));      // the mate fills the frame, then makes room for the words
   const ply = plyAt([-1, BEAT * 0.15], u, BEAT * 0.95) + nWin - 2;
@@ -168,7 +170,7 @@ function sceneDive(t) {
   for (const b of list) { const d = Math.hypot(b.pos[0] - GOAL.x, b.pos[2] - GOAL.z), s = 1 - EASE.io(clamp01((u - at(0, 2.3) - Math.min(0.4, d * 0.003)) / 0.4)); b.scale = s; if (s <= 0.001) b.pos = [0, -1e4, 0]; }     // the others make room
   list.push({ pos: [GOAL.x, 0, GOAL.z], game: WIN, cover: open, edge: tint.setHex(0xffffff).lerp(new THREE.Color(0x1c1060), open).getHex(), men: EASE.smooth(clamp01((u - 0.45) / 0.45)),
     ply: plyAt(diveTimes, u, slow ? 0.4 : Math.min(0.3, (diveTimes[1] - diveTimes[0]) * 0.9)), marks: W / w > 30, fall: clamp01((u - diveTimes[nWin - 1] - 0.4) / 0.85), fallTo: K.win.fall });
-  show(st); st.draw(list, lift(cam, 0.17 * q)); overlay(st, 99, 1 - clamp01(u / 0.3)); S5.style.display = u < 0.35 ? '' : 'none';
+  cam.sun = SUN * p; show(st); st.draw(list, lift(cam, lerp(0.1 * p, 0.17, q))); overlay(st, 99, 1 - clamp01(u / 0.3)); S5.style.display = u < 0.35 ? '' : 'none';
   rise(v0, u, at(1, 1), { until: diveTimes[nWin - 1] + 0.3 }); rise(v1, u, diveTimes[nWin - 1] + 0.42); tagIn(v2, u, at(2));
 }
 

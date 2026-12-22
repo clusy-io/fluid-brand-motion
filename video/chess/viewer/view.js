@@ -103,7 +103,8 @@ export class Stage {
     if (cam.shift) c.setViewOffset(vw, vh, 0, -cam.shift * vh, vw, vh); else if (c.view) c.clearViewOffset();
     c.updateProjectionMatrix(); c.updateMatrixWorld();
     const reach = cam.reach || 7, L = cam.look, sh = this.sun.shadow.camera;
-    this.sun.position.set(L[0] - reach * 0.75, reach * 2.1, L[2] + reach * 0.55); this.sun.target.position.set(...L); this.sun.target.updateMatrixWorld();
+    const sa = Math.sin(cam.sun || 0), ca = Math.cos(cam.sun || 0);                       // the light goes round with a view from Black's side
+    this.sun.position.set(L[0] + reach * (-0.75 * ca + 0.55 * sa), reach * 2.1, L[2] + reach * (0.75 * sa + 0.55 * ca)); this.sun.target.position.set(...L); this.sun.target.updateMatrixWorld();
     if (sh.right !== reach) { sh.left = sh.bottom = -reach; sh.right = sh.top = reach; sh.near = 0.1; sh.far = reach * 6; sh.updateProjectionMatrix(); }
     this.r.render(this.scene, c);
   }
