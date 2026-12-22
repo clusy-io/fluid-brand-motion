@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>A saved game of the model</title>
+<html lang="en"><head><meta charset="utf-8"><title>A saved game</title>
 <style>
 @font-face { font-family: "Geist"; src: url("/fluid-sandbox/edit/overlay/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; height: 100%; background: #301c8c; overflow: hidden; font-family: "Geist"; color: #fff; }
@@ -10,11 +10,11 @@ canvas { position: absolute; left: 0; top: 0; }
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
 <body><canvas id="c"></canvas><div class="n" id="b"></div><div class="n" id="w"></div>
 <script type="module">
-// The game the terminal beside it goes through: replay.py writes state.json after every move, this page shows it.
+// A saved game, played back: scripts/desk/play.py writes state.json after every move, this page shows it.
 import { Stage, Game } from './view.js';
 const c = document.getElementById('c'); c.width = innerWidth; c.height = innerHeight;
 const st = new Stage(c); let state = { moves: [], why: '', result: '*' }, game = new Game(state), done = 0, from = 0, fell = 0;
-const cam = () => { const a = performance.now() / 1000 * 0.05, e = 0.92, d = 23.6, t = Math.sin(a) * 0.12; return { pos: [d * Math.cos(e) * Math.sin(t), d * Math.sin(e), d * Math.cos(e) * Math.cos(t)], look: [0, 0, 0.35], fov: 26 }; };
+const cam = () => { const a = performance.now() / 1000 * 0.05, e = 0.92, d = 20.2, t = Math.sin(a) * 0.12; return { pos: [d * Math.cos(e) * Math.sin(t), d * Math.sin(e), d * Math.cos(e) * Math.cos(t)], look: [0, 0, 0.35], fov: 26 }; };
 async function poll() {
   try {
     const s = await (await fetch('/chess/out/live/state.json')).json();
