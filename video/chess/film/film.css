@@ -12,8 +12,9 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .pline > span { display: inline-block; will-change: transform; padding: 0 0.06em; }
 .pline.box > span { padding: 0 20px; background: #fff; color: #301c8c; }
 .row { left: 0; width: 1920px; display: flex; justify-content: center; gap: 20px; }
-.tag { display: inline-flex; align-items: center; height: 64px; padding: 0 28px; background: #fff; color: #301c8c; font-size: 32px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; height: 80px; padding: 0 30px; background: #fff; color: #301c8c; font-size: 43px; font-weight: 550; letter-spacing: -0.02em; white-space: nowrap; }
 .tag.dark { background: #150d42; color: #fff; }
+.large .tag { height: 104px; font-size: 62px; padding: 0 34px; letter-spacing: -0.035em; }
 .mono { font-family: "Geist Mono", monospace; letter-spacing: -0.03em; }
 
 /* what the model writes */
@@ -32,17 +33,11 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .mid { left: 959px; width: 2px; height: 1080px; background: rgba(157, 156, 241, 0.45); }
 
 /* the chart */
-#lines { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-.band { left: 0; top: 0; width: 1920px; height: 1080px; background: #301c8c; }
-.yl { white-space: nowrap; font-size: 31px; font-weight: 500; letter-spacing: -0.02em; text-align: right; width: 360px; line-height: 1.06; font-variant-numeric: tabular-nums; }
-.yl small { display: block; font-size: 27px; color: #cfcbff; font-weight: 450; }
-.xl { white-space: nowrap; font-size: 32px; font-weight: 500; letter-spacing: -0.02em; text-align: center; width: 200px; }
-.count { left: 0; top: 34px; width: 1920px; text-align: center; font-size: 60px; font-weight: 450; letter-spacing: -0.035em; white-space: nowrap; }
-.key { left: 0; top: 122px; width: 1920px; display: flex; justify-content: center; gap: 44px; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
-.key span { display: inline-flex; align-items: center; gap: 14px; }
-.key span::before { content: ""; width: 26px; height: 26px; background: var(--c); outline: 1.5px solid rgba(255,255,255,0.45); }
-.num { white-space: nowrap; font-size: 116px; font-weight: 500; letter-spacing: -0.055em; line-height: 1; padding: 4px 24px 14px 18px; min-width: 262px; background: #fff; color: #301c8c; font-variant-numeric: tabular-nums; }
-.num small { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 550; margin-top: 6px; }
+.who { white-space: nowrap; }
+.who .tag { height: 86px; font-size: 53px; padding: 0 20px; letter-spacing: -0.035em; }
+.num { top: 26px; width: 404px; box-sizing: border-box; padding: 10px 24px 22px 24px; background: #fff; color: #301c8c; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.num b { display: block; font-size: 152px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+.num small { display: block; font-size: 52px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 550; margin-top: 4px; }
 
 /* a recorded desktop */
 .desk { width: 1536px; height: 864px; left: 192px; top: 64px; outline: 3px solid rgba(255, 255, 255, 0.92); box-shadow: 0 40px 100px rgba(13, 10, 46, 0.55); background: #0d0a2e; }
@@ -51,7 +46,9 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .nameline { left: 0; width: 1920px; text-align: center; overflow: hidden; line-height: 0; }
 .nameline > span { display: inline-flex; align-items: center; gap: 52px; will-change: transform; }
 .nameline img { height: 122px; display: block; }
-.foot { left: 0; top: 1022px; width: 1920px; text-align: center; font-size: 27px; font-weight: 450; letter-spacing: -0.015em; color: #cfcbff; white-space: nowrap; }
+.pline.forword { top: 384px; font-size: 120px; line-height: 1.1; font-weight: 400; }
+.pline.term { top: 540px; font-size: 176px; line-height: 1.14; }
+.pline.site { top: 880px; font-size: 96px; line-height: 1.2; letter-spacing: -0.04em; }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 12px; align-items: center; padding: 0 12px; background: #15161a; color: #ddd; font: 13px system-ui; }
 #bar input { flex: 1; }
 body.render #bar { display: none; }

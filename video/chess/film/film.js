@@ -7,11 +7,11 @@ import { W, H, clamp01, lerp, EASE, prog, thousands, el, rise, poster, fitPoster
 const K = window.TAKE, RENDER = new URLSearchParams(location.search).get('mode') === 'render';
 document.body.classList.toggle('render', RENDER);
 // ---- the clock: "The Snail" (Eugenio Mininni) is a quick waltz, 129 beats a minute; three beats are a bar -----------
-const RING = 1.75;                                              // the last note rings out
+const RING = 1.2;                                              // the last note rings out
 const FPS = 60, BEAT = 60 / 129, BAR = 3 * BEAT, B0 = 0.0, at = (bars, beats = 0) => B0 + bars * BAR + beats * BEAT;
-const T = { mate: at(0), zero: at(3), desk: at(7), split: at(9), chart: at(12), dive: at(17), end: at(23), stop: at(26) + RING };
+const T = { mate: at(0), zero: at(3), desk: at(7), split: at(9), chart: at(12), dive: at(16), end: at(22), stop: at(24) + RING };
 const CUTS = [T.zero, T.desk, T.split, T.chart, T.end];
-{ const f = new URLSearchParams(location.search).get('fall'); if (f) K.win.fall = +f; }
+{ const f = new URLSearchParams(location.search).get('fall'); if (f) K.win.fall = +f; const r = new URLSearchParams(location.search).get('turn'); if (r) K.win.turn = +r; }
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
 const world = document.getElementById('world'), nearC = document.getElementById('near'), farC = document.getElementById('far');
@@ -59,7 +59,7 @@ function sceneZero(t) {
   rise(z1, u, 0.05, { until: at(2) + 0.02 }); rise(z1b, u, at(2) + 0.02);
   const text = s.wrote.trim(), typed = Math.min(text.length, Math.max(0, Math.floor(v * BEAT / 0.032))), [tb, , ts] = z2.firstChild.children;
   tb.textContent = text.slice(0, typed); z2.style.opacity = v < -0.05 ? 0 : 1; ts.style.transform = `scaleX(${EASE.outCubic(clamp01((b - s.out) / 0.4)).toFixed(4)})`;
-  tagIn(z3, u, BEAT * 3.6); z3.style.opacity = two ? 0 : 1; tagIn(z4, u, BEAT * 10.6);
+  tagIn(z3, u, BEAT * 3.6); z3.style.opacity = two ? 0 : 1; tagIn(z4, u, BEAT * 8.2);
 }
 
 // ==== 3. the desktop: a recorded screen, the model playing live ================================================
@@ -70,10 +70,10 @@ const pics = new Map();
 const pic = (url) => { if (!pics.has(url)) { pics.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then(createImageBitmap)); if (pics.size > 60) { const k = pics.keys().next().value; pics.get(k).then((b) => b.close()).catch(() => {}); pics.delete(k); } } return pics.get(url); };
 async function sceneDesk(t) {
   const u = t - T.desk; show(null);
-  // the whole screen first; then the camera goes to where the model reads and writes, and stands still
-  const q = EASE.io(clamp01((u - 1.02) / 0.62)), [x, y, w] = D ? D.close.map((v, i) => lerp([0, 0, 1920][i], v, q)) : [0, 0, 1920];
+  // the whole screen first; then the camera is at the line when the move is being written (e5g5, 15.5 s into the recording), and stands still
+  const q = EASE.io(clamp01((u - 0.78) / 0.56)), [x, y, w] = D ? D.close.map((v, i) => lerp([0, 0, 1920][i], v, q)) : [0, 0, 1920];
   if (D) { const n = Math.max(1, Math.min(D.frames, 1 + Math.floor((u + 0.36) * D.fps))); deskCtx.imageSmoothingQuality = 'high'; deskCtx.drawImage(await pic(`/chess/out/assets/desk/${String(n).padStart(4, '0')}.jpg`), x, y, w, w * 9 / 16, 0, 0, 1920, 1080); }
-  tagIn(d1, u, BEAT, BEAT);
+  tagIn(d1, u, BEAT, BEAT * 2);
 }
 
 // ==== 4. one position, two answers ============================================================================
@@ -100,18 +100,17 @@ K.cks.forEach((c, k) => { const n = {}; [...c.games].sort((a, b) => b[2] - a[2])
 const WON = K.cks.map((c) => c.games.filter((g) => g[2] === 2).length);
 const TOTAL = cells.length, order = K.cks.map((_, k) => cells.filter((c) => c.k === k).sort((a, b) => ((a.i * 7919 + a.r * 104729) % 97) - ((b.i * 7919 + b.r * 104729) % 97)));
 order.forEach((list) => list.forEach((c, j) => { c.late = j / list.length; }));
-const DONE = [2, 3.5, 4.8, 5.7, 6.6, 7.5, 8.4, 9.3, 10.2, 11, 11.7].slice(0, NC).map((b) => b * BEAT);     // when a checkpoint's games are over
-/** Where a rating stands on the picture: between the rows of the two opponents it lies between. */
-function ratingZ(v) { if (v === null) return rowZ(0) + BH * PITCH * 0.3; const L = K.ladder; let i = 0; while (i < NR - 2 && v > L[i + 1].rating) i++; const p = (v - L[i].rating) / (L[i + 1].rating - L[i].rating); return Math.min(lerp(rowZ(i), rowZ(i + 1), p), rowZ(0) + BH * PITCH * 0.62); }
+const DONE = [1.5, 2.6, 3.5, 4.3, 5, 5.7, 6.4, 7.1, 7.8, 8.5, 9.2].slice(0, NC).map((b) => b * BEAT);     // when a checkpoint's games are over
 const HERO = cells.find((c) => c.k === 0 && c.r === 4 && c.i === 21), GOAL = cells.find((c) => c.k === K.win.k && c.g === K.cks[K.win.k].games[K.win.index]);
-const PPU = Math.min(742 / (NR * (BH * PITCH + GZ) - GZ), 1160 / (NC * (BW * PITCH + GX) - GX)), FULLW = W / PPU, MIDX = 948, MIDY = 566, FULLX = (colX(0) + colX(NC - 1)) / 2 + (960 - MIDX) / PPU, FULLZ = midZ - (MIDY - 540) / PPU;   // the wall stands in a frame of its own
-const key = (list, t) => { let i = 0; while (i < list.length - 2 && t >= list[i + 1][0]) i++; const a = list[i], b = list[i + 1], p = EASE.smooth(clamp01((t - a[0]) / (b[0] - a[0]))); return a.slice(1).map((v, j) => (j === 2 ? Math.exp(lerp(Math.log(v), Math.log(b[j + 1]), p)) : lerp(v, b[j + 1], p))); };
-const CAM = [[-0.4, HERO.x, HERO.z, 15, 44], [BEAT * 0.9, HERO.x, HERO.z, 24, 48], [DONE[0] + 0.3, colX(0) + 38, HERO.z, 190, 66], [DONE[1], colX(1.6), rowZ(2.8), 420, 80], [DONE[2] + 0.2, FULLX, FULLZ, FULLW, 90], [99, FULLX, FULLZ, FULLW, 90]];
-const bandT = el(S5, 'band'), bandL = el(S5, 'band'), bandR = el(S5, 'band'), bandB = el(S5, 'band'); bandT.style.cssText = 'height:192px'; bandL.style.cssText = `width:${MIDX - 594}px`; bandR.style.cssText = `width:${W - MIDX - 588}px;left:auto;right:0`; bandB.style.cssText = 'height:142px;top:auto;bottom:0';
-const svg = el(S5, '', `<svg id="lines" width="${W}" height="${H}"><path id="l0" fill="none" stroke="#301c8c" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path id="l1" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle id="tip" r="17" fill="#fff" stroke="#301c8c" stroke-width="8"/><path id="to" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.75"/></svg>`);
-const yl = K.ladder.map((l) => el(S5, 'yl', l.rating > 0 ? `${l.name}<small>${thousands(l.rating)} Elo</small>` : l.name)), xl = K.cks.map((c) => el(S5, 'xl', `${c.min}`));
-const xt = el(S5, 'xl', 'Minutes of training'); xt.style.cssText = 'width:360px;text-align:right;font-size:28px;color:#cfcbff';
-const foot = el(S5, 'foot', K.words.foot), count = el(S5, 'count'), keyBox = el(S5, 'key', '<span style="--c:#fff">Won</span><span style="--c:#8d84ea">Drawn</span><span style="--c:#231d49">Lost</span>'), num = el(S5, 'num'), won = el(S5, 'num'), rate = el(S5, 'tag');
+const FULLW = 1000, FULLX = (colX(0) + colX(NC - 1)) / 2, FULLZ = midZ;                                      // the whole wall, from edge to edge
+/** The camera on the wall never stops: out from one board, along the columns as they are played, to all of them. */
+function wallCam(u) {
+  const p = clamp01(u / (T.dive - T.chart)), e = 1 - Math.pow(1 - p, 3), w = Math.exp(lerp(Math.log(14), Math.log(FULLW), e));
+  const front = Math.min(NC - 1, u / BEAT * 1.2 - 0.6), right = colX(front) + (BW * PITCH + GX) * 0.75, x = lerp(HERO.x, Math.min(FULLX, right - w / 2), EASE.smooth(clamp01(u / (BEAT * 2.2))));
+  return [camera(lerp(x, FULLX, EASE.smooth(clamp01((p - 0.55) / 0.45))), 0, lerp(HERO.z, FULLZ, EASE.smooth(e)), w, lerp(44, 90, EASE.smooth(clamp01(p * 1.25))), lerp(-14, 0, EASE.smooth(clamp01(p * 1.1)))), w];
+}
+const NAMES = K.ladder.map((l, r) => (l.show ? el(S5, 'who', `<span class="tag dark">${l.show}</span>`) : null)).map((n, r) => [n, r]).filter((x) => x[0]);
+const big = [0, 1, 2].map((i) => { const n = el(S5, 'num'); n.style.left = `${[610, 1090, 1492][i]}px`; n.style.width = `${[462, 384, 402][i]}px`; n.innerHTML = '<b></b><small></small>'; return n; });
 const TINT = { 2: 0xffffff, 1: 0x8d84ea, 0: 0x0a0428 }, games = new Map(), gameOf = (c) => { if (!games.has(c)) games.set(c, new Game({ moves: c.g[4] ? c.g[4].split(' ') : [], why: '', result: '*' })); return games.get(c); };
 const tint = new THREE.Color();
 function chartBoards(u, cam, width, skip = null) {
@@ -127,44 +126,23 @@ function chartBoards(u, cam, width, skip = null) {
   for (const [, c, b, end, p] of room.slice(0, st.cap - 1)) { const g = gameOf(c), n = g.steps.length, span = Math.min(1.9, 0.25 + n * 0.05); b.bare = false; b.game = g; b.marks = ppu > 30; b.ply = n * clamp01((u - (end - span)) / span) * 0.9999; b.men = (1 - EASE.outCubic(p)) * EASE.smooth(clamp01((ppu - 2.2) / 2)); }
   return [st, list];
 }
-const above = K.cks.findIndex((c) => c.rating !== null && c.rating > K.ladder[0].rating), FIRST = above < 0 ? NC : above;   // before it there is no rating to speak of
+/** Three opponents by name, at their rows, and three numbers over the rows where nothing was won. */
 function overlay(st, u, on) {
-  const pt = (x, z) => st.at(x, 0, z), full = on * EASE.outCubic(clamp01((u - DONE[2] + 0.55) / 0.5)), live = DONE.map((x) => x - 0.12), side = on * EASE.outCubic(clamp01((u - DONE[0] - 0.05) / 0.4)), still = on * clamp01((u - DONE[2] - 0.12) / 0.2);      // the camera has come to rest
-  bandL.style.transform = `translateX(${((full - 1) * 101).toFixed(2)}%)`; bandR.style.transform = `translateX(${((1 - side) * 101).toFixed(2)}%)`; bandB.style.transform = `translateY(${((1 - full) * 101).toFixed(2)}%)`; bandT.style.opacity = on;
-  let d = '', tip = null, val = 0, y = pt(0, ratingZ(null))[1];
-  for (let k = FIRST; k < NC; k++) {
-    const r = ratingZ(K.cks[k].rating), p = k === FIRST ? clamp01((u - live[k]) / 0.35) : EASE.io(clamp01((u - live[k - 1] - (live[k] - live[k - 1]) * 0.35) / ((live[k] - live[k - 1]) * 0.65)));
-    if (p <= 0) break;
-    if (k === FIRST) { tip = [colX(k), r]; d = `M${pt(...tip)}`; val = lerp(0, K.cks[k].rating, EASE.smooth(p)); y = lerp(y, pt(...tip)[1], EASE.smooth(p)); } else { const r0 = ratingZ(K.cks[k - 1].rating); tip = [lerp(colX(k - 1), colX(k), p), lerp(r0, r, p)]; d += `L${pt(...tip)}`; val = lerp(K.cks[k - 1].rating, K.cks[k].rating, p); y = pt(...tip)[1]; }
-  }
-  const box = S5.querySelector('svg'); box.style.opacity = full;
-  for (const id of ['#l0', '#l1']) box.querySelector(id).setAttribute('d', d || 'M-99 -99');
-  const c = box.querySelector('#tip'), q = tip ? pt(...tip) : [-99, -99], nx = MIDX + 612; c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]);
-  box.querySelector('#to').setAttribute('d', tip && nx - q[0] > 60 ? `M${q[0] + 30} ${q[1]}L${nx - 14} ${q[1]}` : 'M-99 -99');
-  yl.forEach((n, r) => { const [x, yy] = pt(LEFT, rowZ(r)); n.style.opacity = still; n.style.transform = `translate(${(x - 386).toFixed(2)}px, ${(yy - (K.ladder[r].rating > 0 ? 31 : 18)).toFixed(2)}px)`; });
-  const [, ey] = pt(0, rowZ(0) + BH * PITCH / 2 + 5), [x0] = pt(LEFT, 0);
-  xl.forEach((n, k) => { n.style.opacity = still * clamp01((u - DONE[k] + 0.2) / 0.2); n.style.transform = `translate(${(pt(colX(k), 0)[0] - 100).toFixed(2)}px, ${(ey + 4).toFixed(2)}px)`; });
-  xt.style.opacity = still; xt.style.transform = `translate(${(x0 - 386).toFixed(1)}px, ${(ey + 6).toFixed(1)}px)`;
-  foot.style.opacity = full * clamp01((u - DONE[NC - 1] - 0.1) / 0.3);
-  const got = cells.reduce((s, x) => s + (u >= DONE[x.k] - 0.75 + x.late * 0.75 ? 1 : 0), 0);
-  count.innerHTML = `${thousands(got)} games against ${NR} opponents`; count.style.opacity = keyBox.style.opacity = on;
-  // what everybody understands, large: how many of the moves it writes are legal; and small, at the line's end, the rating
-  let legal = 0; for (let k = 1; k < NC; k++) legal = lerp(legal, K.cks[k].legal, EASE.smooth(clamp01((u - live[k - 1] - (live[k] - live[k - 1]) * 0.35) / ((live[k] - live[k - 1]) * 0.65))));
-num.innerHTML = `${Math.round(legal)}%<small>legal at the<br>first try</small>`; num.style.opacity = side; num.style.transform = `translate(${nx}px, 206px)`;
-  // the other number: the games won of the same 336, counted as the newest column's games end
-  const at0 = DONE.reduce((n, x, k) => (u >= x - 0.75 ? k : n), 0), old = WON[Math.max(0, at0 - 1)], w = Math.round(lerp(old, WON[at0], clamp01((u - DONE[at0] + 0.75) / 0.75)));
-  won.innerHTML = `${w}<small>of 336<br>games won</small>`; won.style.opacity = side; won.style.transform = `translate(${nx}px, 464px)`;
-  rate.textContent = `${thousands(val)} Elo`; rate.style.opacity = tip ? full : 0; rate.style.transform = `translate(${nx}px, ${(y - 32).toFixed(2)}px)`;
+  const come = (b) => on * EASE.outCubic(clamp01((u - b * BEAT) / 0.35)), at0 = DONE.reduce((n, x, k) => (u >= x - 0.5 ? k : n), 0), q = clamp01((u - DONE[at0] + 0.5) / 0.5);
+  const legal = lerp(at0 ? K.cks[at0 - 1].legal : 0, K.cks[at0].legal, EASE.smooth(q)), won = Math.round(lerp(WON[Math.max(0, at0 - 1)], WON[at0], q));
+  const got = cells.reduce((n, c) => n + (u >= DONE[c.k] - 0.5 + c.late * 0.5 ? 1 : 0), 0);
+  [[thousands(got), `games by<br>minute ${K.cks[at0].min}`], [`${Math.round(legal)}%`, 'legal at the<br>first try'], [won, `of ${K.cks[0].games.length}<br>games won`]].forEach(([v, say], i) => { const n = big[i]; n.children[0].textContent = v; n.children[1].innerHTML = say; n.style.opacity = come([0.6, 1.5, 2.2][i]); });
+  for (const [n, r] of NAMES) { const y = st.at(0, 0, rowZ(r))[1] - 43; n.style.opacity = come(4) * clamp01((y - 2) / 14) * clamp01((990 - y) / 14); n.style.transform = `translate(10px, ${y.toFixed(2)}px)`; }
 }
 function sceneChart(t) {
-  const u = t - T.chart, [x, z, w, e] = key(CAM, u), cam = camera(x, 0, z, w, e, lerp(-14, 0, clamp01((e - 46) / 40)));
+  const u = t - T.chart, [cam, w] = wallCam(u);
   const [st, list] = chartBoards(u, cam, w); show(st); st.draw(list, cam); overlay(st, u, 1);
 }
 
 // ==== 6. into one of them: the model beats Stockfish's weakest setting ========================================
 const S6 = scene('s-dive');
-const v0 = poster(S6, [[K.words.last]], { width: 1640, cap: 116, top: 60 })[0], v1 = poster(S6, [[K.words.win]], { width: 1640, cap: 116, top: 60 })[0], v2 = tags(S6, 'low', K.words.win_tags), v3 = tags(S6, 'low', K.words.win_note); v2.style.top = v3.style.top = '962px';
-const SLOW = Math.min(7, nWin - 1), diveTimes = WIN.steps.map((_, i) => { const e = at(4, 1.5), n = nWin - 1 - SLOW; return i >= n ? e - (nWin - 1 - i) * BEAT : lerp(at(0, 1.4), e - SLOW * BEAT, i / n); });   // the mate on bar 21, beat 1.5
+const v0 = poster(S6, [[K.words.last]], { width: 1640, cap: 116, top: 60 })[0], v1 = poster(S6, [[K.words.win]], { width: 1640, cap: 116, top: 60 })[0], v2 = tags(S6, 'low large', K.words.win_tags), v3 = tags(S6, 'low large', K.words.win_note); v2.style.top = v3.style.top = '204px';
+const SLOW = Math.min(5, nWin - 1), diveTimes = WIN.steps.map((_, i) => { const e = at(3, 2), n = nWin - 1 - SLOW; return i >= n ? e - (nWin - 1 - i) * BEAT : lerp(at(0, 1.4), e - SLOW * BEAT, i / n); });   // the mate on bar 19, beat 2
 function sceneDive(t) {
   const u = t - T.dive, p = EASE.io(clamp01(u / at(1, 1))), q = EASE.smooth(clamp01((u - at(1)) / at(2, 2)));
   const m = mateCam(1, 9.8), full = [FULLX, FULLZ, FULLW, 90], w = Math.exp(lerp(Math.log(FULLW), Math.log(lerp(17, 9.8, q)), p));
@@ -176,13 +154,14 @@ function sceneDive(t) {
     ply: plyAt(diveTimes, u, slow ? 0.4 : Math.min(0.3, (diveTimes[1] - diveTimes[0]) * 0.9)), marks: W / w > 30, fall: clamp01((u - diveTimes[nWin - 1] - 0.4) / 0.85), fallTo: K.win.fall });
   cam.sun = SUN * p; show(st); st.draw(list, lift(cam, lerp(0.1 * p, 0.17, q))); overlay(st, 99, 1 - clamp01(u / 0.3)); S5.style.display = u < 0.35 ? '' : 'none';
   const mated = diveTimes[nWin - 1] + 0.42;                       // with the mate, what it is: how many of these games it won
-  rise(v0, u, at(1, 1), { until: diveTimes[nWin - 1] + 0.3 }); rise(v1, u, diveTimes[nWin - 1] + 0.42); tagIn(v2, u, at(2)); v2.style.opacity = u < mated ? 1 : 0; tagIn(v3, u, mated);
+  rise(v0, u, at(1, 1), { until: diveTimes[nWin - 1] + 0.3 }); rise(v1, u, diveTimes[nWin - 1] + 0.42); tagIn(v2, u, at(1, 2.5)); v2.style.opacity = 1 - clamp01((u - mated + 0.32) / 0.2); tagIn(v3, u, mated);
 }
 
 // ==== 7. the name =============================================================================================
-const S7 = scene('s-end'), lock = nameLine(S7, ''); lock.style.top = '250px';
-const e1 = poster(S7, [[K.words.end]], { width: 1500, cap: 116, top: 482 })[0], e2 = poster(S7, [['fluid.sh', 'box']], { width: 900, cap: 128, top: 690 })[0];
-function sceneEnd(t) { const u = t - T.end; show(null); rise(lock, u, 0.05); rise(e1, u, BEAT); rise(e2, u, BEAT * 2.5); }
+const S7 = scene('s-end'), lock = nameLine(S7, ''); lock.style.top = '212px';
+const e0 = el(S7, 'pline forword', '<span>for</span>'), e1 = el(S7, 'pline term box', `<span>${K.words.end}</span>`), e2 = el(S7, 'pline site', '<span>fluid.sh</span>');
+const PRICE = null;                                              // the place for the price: { at, big, small }, for the day the GPU of this run can be had
+function sceneEnd(t) { const u = t - T.end; show(null); rise(lock, u, 0.05); rise(e0, u, BEAT); rise(e1, u, BEAT * 1.5); rise(e2, u, BEAT * 2.5); }
 
 // ---- the whole film ------------------------------------------------------------------------------------------
 const SCENES = [[T.mate, T.zero, S1, sceneMate], [T.zero, T.desk, S2, sceneZero], [T.desk, T.split, S3, sceneDesk], [T.split, T.chart, S4, sceneSplit], [T.chart, T.dive, S5, sceneChart], [T.dive, T.end, S6, sceneDive], [T.end, 1e9, S7, sceneEnd]];
