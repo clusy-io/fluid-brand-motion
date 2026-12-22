@@ -22,13 +22,14 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 .givensay { left: 580px; top: 720px; font-size: 56px; font-weight: 450; letter-spacing: -0.035em; line-height: 1.15; }
 
 /* 2: the desktop */
-.tags { left: 1268px; top: 716px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.tags { left: 984px; top: 812px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .tag { display: inline-flex; align-items: center; height: 100px; padding: 0 34px; background: #301c8c; color: #fff; font-size: 58px; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
 
 /* 3: before and after */
+.soft { -webkit-mask-image: linear-gradient(#0000, #000 110px); mask-image: linear-gradient(#0000, #000 110px); }
 .side { width: 800px; text-align: center; }
 .side .when { font-size: 72px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
-.side .got { font-size: 98px; font-weight: 520; letter-spacing: -0.055em; line-height: 1.1; }
+.side .got { font-size: 86px; font-weight: 520; letter-spacing: -0.055em; line-height: 1.1; }
 .rule { left: 959px; top: 360px; width: 2px; height: 720px; background: #c9c5ea; transform-origin: 50% 100%; }
 
 /* 4: the same picture asked again */
@@ -42,9 +43,9 @@ html, body { margin: 0; background: #0b0c0e; overflow: hidden; }
 
 /* 5: the number; 6: the wall; 7: the name */
 .mid { left: 0; width: 1920px; text-align: center; }
-.count { top: 210px; font-size: 330px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+.count { top: 230px; font-size: 300px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
 .count2 { top: 590px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; } .count3 { top: 716px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.15; }
-.walltag { left: 108px; top: 84px; }
+.walltag { left: 108px; top: 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .name { top: 200px; line-height: 0; } .name > span { display: inline-flex; align-items: center; gap: 52px; } .name img { height: 124px; display: block; }
 .for { top: 430px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; } .for2 { top: 552px; font-size: 104px; font-weight: 450; letter-spacing: -0.045em; line-height: 1.18; }
 .price { top: 690px; font-size: 76px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.15; }

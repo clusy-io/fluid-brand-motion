@@ -4,10 +4,10 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p out
-LEN=37.4
+LEN=38.0
 # the music: "Cat Walk" from a bar of its own to its last hit (music/CREDIT.md)
-ffmpeg -nostdin -v error -y -ss 77.351 -t $LEN -i music/cat-walk.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=36.7:d=0.7" -ar 48000 out/music.wav
-# PARTS="26 37.4" draws only that stretch again and keeps the other frames
+ffmpeg -nostdin -v error -y -ss 77.351 -t $LEN -i music/cat-walk.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN,afade=t=out:st=37.2:d=0.8" -ar 48000 out/music.wav
+# PARTS="26 38" draws only that stretch again and keeps the other frames
 WORKERS=${WORKERS:-6} node render.mjs frames 1 ${PARTS:-}
 NAME=out/fluid-sandboxes-parts-1080p.mp4
 ffmpeg -nostdin -v error -y -framerate 60 -i out/frames/f_%05d.png -i out/music.wav -t $LEN \

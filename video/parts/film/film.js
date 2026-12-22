@@ -10,7 +10,7 @@ const A = '/parts/out/assets';
 
 // ---- the clock: "Cat Walk", 130 beats a minute, from 77.351 s of the track; everything begins on a beat ---------------------
 const FPS = 60, BEAT = 60 / 130, at = (b) => b * BEAT;
-const T = { given: at(12.5), desk: at(16), pair: at(24), res: at(34), grow: at(40), num: at(56), wall: at(60), end: at(68), stop: 37.4 };
+const T = { given: at(K.beats.given), desk: at(K.beats.desk), pair: at(24), res: at(34), grow: at(40), num: at(56), wall: at(62), end: at(70), stop: 38.0 };
 window.TIMELINE = { fps: FPS, duration: T.stop };
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, p) => a + (b - a) * p;
@@ -57,15 +57,16 @@ const tags = el(s1, 'tags', K.tags.map((x) => `<span class="tag">${x}</span>`).j
 // ---- 3: before and after; 4: the same picture asked again -------------------------------------------------------------------
 const s3 = el(world, 'scene');
 const before = screen(s3, 960, 760, 0, 320), after = screen(s3, 960, 760, 960, 320), grow = screen(s3, 1080, 860, 0, 220);
+[before, after].forEach((x) => x.node.classList.add('soft'));                    // what comes from above comes out of the ground, not out of an edge
 const rule = el(s3, 'rule'), pic3 = el(s3, 'given', `<img src="${A}/pic_side.png">`);
 const side = (x, when, got) => { const a = up(s3, 'side', when), b = up(s3, 'side', got); a.style.left = b.style.left = `${x}px`; a.style.top = '78px'; b.style.top = '168px'; a.firstChild.className = 'when'; b.firstChild.className = 'got'; return [a, b]; };
 const sb = side(0, 'Before training', K.side.before), sa = side(1120, `After ${K.minutes} minutes`, K.side.after);
 const picG = el(s3, 'given', `<img src="${A}/pic_grow.png">`), fails = up(s3, 'fails', 'The code fails');
 const minute = el(s3, 'minute'), graph = document.createElement('canvas'); graph.width = W * 2; graph.height = H * 2; graph.className = 'graph'; s3.appendChild(graph);
 const g = graph.getContext('2d'); g.scale(2, 2);
-const endRuns = el(s3, 'end runs'), endSame = el(s3, 'end same'), ax0 = el(s3, 'ax', '0 min'), ax1 = el(s3, 'ax', `${K.minutes} min of training`);
-const G = { x0: 1130, x1: 1590, y0: 930, y1: 300 }, gx = (m) => lerp(G.x0, G.x1, m / K.minutes), gy = (v) => lerp(G.y0, G.y1, v / 100);
-ax0.style.left = `${G.x0}px`; ax0.style.top = ax1.style.top = `${G.y0 + 22}px`; ax1.style.left = `${G.x1}px`; ax1.style.transform = 'translateX(-62%)';
+const endRuns = el(s3, 'end runs'), endSame = el(s3, 'end same'), ax0 = el(s3, 'ax', '0 min'), ax1 = el(s3, 'ax', `${K.minutes} min of training`), ax2 = el(s3, 'ax', `${K.asked} parts it never saw`);
+const G = { x0: 1130, x1: 1540, y0: 930, y1: 300 }, gx = (m) => lerp(G.x0, G.x1, m / K.minutes), gy = (v) => lerp(G.y0, G.y1, v / 100);
+ax0.style.left = `${G.x0}px`; ax0.style.top = ax1.style.top = `${G.y0 + 22}px`; ax1.style.left = `${G.x1}px`; ax1.style.transform = 'translateX(-62%)'; ax2.style.left = `${G.x0}px`; ax2.style.top = '84px'; ax2.style.fontSize = '58px';
 function line(p, key, colour) {                                             // p: how many moments are asked, with the way to the next one
   const c = K.curve, n = Math.min(c.length - 1, Math.floor(p)), f = Math.min(1, p - n); let x = gx(c[0].min), y = gy(c[0][key]);
   g.beginPath(); g.moveTo(x, y);
@@ -79,7 +80,7 @@ function line(p, key, colour) {                                             // p
 // ---- 5: the number; 6: the wall; 7: the name --------------------------------------------------------------------------------
 const s5 = el(world, 'scene');
 const count = up(s5, 'mid count', K.num[0]), count2 = up(s5, 'mid count2', K.num[1]), count3 = up(s5, 'mid count3', K.num[2]);
-const s6 = el(world, 'scene'), wall = screen(s6, W, H), wallTag = el(s6, 'walltag', `<span class="tag">${K.walltag}</span>`);
+const s6 = el(world, 'scene'), wall = screen(s6, W, H), wallTag = el(s6, 'walltag', K.walltag.map((x) => `<span class="tag">${x}</span>`).join(''));
 const s7 = el(world, 'scene');
 const GLYPH = { S: ['███████', '██     ', '███████', '     ██', '███████'], A: [' █████ ', '██   ██', '███████', '██   ██', '██   ██'], N: ['███    ██', '████   ██', '██ ██  ██', '██  ██ ██', '██   ████'], D: ['██████ ', '██   ██', '██   ██', '██   ██', '██████ '], B: ['██████ ', '██   ██', '██████ ', '██   ██', '██████ '], O: [' ██████ ', '██    ██', '██    ██', '██    ██', ' ██████ '], X: ['██   ██', ' ██ ██ ', '  ███  ', ' ██ ██ ', '██   ██'], E: ['███████', '██     ', '█████  ', '██     ', '███████'] };
 function cellWord(word) {                                                    // SANDBOXES in the wordmark's own cells, as in the earlier films
@@ -92,7 +93,8 @@ const for1 = up(s7, 'mid for', K.end[0]), for2 = up(s7, 'mid for2', K.end[1]), p
 
 // ---- where the finished part stands: on the full picture, and in the desktop's viewer -----------------------------------------
 const FROM = { x: 960 + 960 * K.build.x, y: 540, k: 2540 / K.build.dist }, TO = { x: 856, y: 526, k: 900 / (2 * 330 * Math.tan(12 * Math.PI / 180) * 1.02 * 900 / 728) };
-const PIC_DESK = [26, 138, 1], PIC_TOP = [820, 48, 280 / 440], PIC_GROW = [108, 236, 230 / 440];
+const ZOOM = 1.42, CLOSE = [1920 - 1920 * ZOOM, -40 * ZOOM];                       // the desktop, close: the part and the code
+const PIC_DESK = [26, 138, 1], PIC_FROM = [26 * ZOOM + CLOSE[0], 138 * ZOOM + CLOSE[1], ZOOM], PIC_TOP = [820, 48, 280 / 440], PIC_GROW = [108, 236, 230 / 440];
 
 function renderAt(t) {
   const jobs = [];
@@ -107,7 +109,7 @@ function renderAt(t) {
       build.node.style.clipPath = p > 0 ? `inset(0 ${Math.max(0, r).toFixed(1)}px 0 ${Math.max(0, l).toFixed(1)}px)` : '';
     }
     deskScr.node.style.display = t >= T.desk ? '' : 'none';
-    if (t >= T.desk) { jobs.push(deskScr.draw(desk(t - T.desk))); deskScr.node.style.opacity = clamp01((t - T.desk - 0.25) / 0.35).toFixed(4); }
+    if (t >= T.desk) { jobs.push(deskScr.draw(desk(t - T.desk))); const z = prog(t, T.desk + 1.45, 1.0, 'io'); place(deskScr.node, lerp(0, CLOSE[0], z), lerp(0, CLOSE[1], z), lerp(1, ZOOM, z), clamp01((t - T.desk - 0.35) / 0.4)); }
     title.forEach((n, i) => { n.style.opacity = (1 - clamp01((t - T.desk + 0.05) / 0.2)).toFixed(4); });
     steps.forEach((n, i) => {
       const a = i ? lands[i] - 0.40 : -1, b = i + 1 < steps.length ? lands[i + 1] - 0.40 : T.given - 0.05;
@@ -117,7 +119,7 @@ function renderAt(t) {
     const q = prog(t, T.desk, 0.8, 'io'), h = [112, 520, 1].map((v, i) => lerp(v, PIC_DESK[i], q));
     place(given, h[0], h[1], h[2], clamp01((t - T.given) / 0.3) * (1 - clamp01((t - T.desk - 0.8) / 0.25)));
     givenSay.forEach((n, i) => rise(n, t, T.given + 0.1 + i * 0.12, T.desk + 0.05));
-    fade(tags, t, T.desk + 1.15);
+    fade(tags, t, T.desk + 2.35);
   }
   const two = between(t, T.pair, T.num); s3.style.display = two ? '' : 'none';
   if (two) {
@@ -125,9 +127,9 @@ function renderAt(t) {
     for (const [s, n] of [[before, 'side_before'], [after, 'side_after']]) { s.node.style.display = pair ? '' : 'none'; if (pair) { jobs.push(s.draw(shot(n, u))); s.node.style.opacity = (clamp01(u / 0.25) * (1 - clamp01((t - gone) / 0.25))).toFixed(4); } }
     rule.style.transform = `scaleY(${prog(t, T.pair + 0.1, 0.5).toFixed(4)})`; rule.style.opacity = (1 - clamp01((t - gone) / 0.2)).toFixed(4);
     rise(sb[0], t, T.pair + 0.6, gone + 0.1); rise(sa[0], t, T.pair + 0.72, gone + 0.1); rise(sb[1], t, T.res, gone + 0.1); rise(sa[1], t, T.res, gone + 0.1);
-    const a = prog(t, T.pair, 0.7, 'io'), r = PIC_TOP.map((v, i) => lerp(PIC_DESK[i], v, a)); place(pic3, r[0], r[1], r[2], 1 - clamp01((t - gone) / 0.2));
+    const a = prog(t, T.pair, 0.7, 'io'), r = PIC_TOP.map((v, i) => lerp(PIC_FROM[i], v, a)); place(pic3, r[0], r[1], r[2], 1 - clamp01((t - gone) / 0.2));
     place(picG, ...PIC_GROW, clamp01((t - T.grow - 0.15) / 0.3));
-    const w = t >= T.grow; [picG, fails, grow.node, minute, graph, endRuns, endSame, ax0, ax1].forEach((n) => { n.style.display = w ? '' : 'none'; });
+    const w = t >= T.grow; [picG, fails, grow.node, minute, graph, endRuns, endSame, ax0, ax1, ax2].forEach((n) => { n.style.display = w ? '' : 'none'; });
     if (w) {
       const v = t - T.grow, each = K.each * BEAT, i = Math.min(K.curve.length - 1, Math.floor(v / each)), c = K.curve[i];
       jobs.push(grow.draw(shot('grow', v))); grow.node.style.opacity = clamp01((v - 0.1) / 0.3).toFixed(4);
@@ -138,11 +140,11 @@ function renderAt(t) {
       const p = Math.min(K.curve.length - 1, i + (i < K.curve.length - 1 ? prog(v, (i + 1) * each - 0.35, 0.35, 'smooth') : 0));
       graph.style.opacity = clamp01((v - 0.2) / 0.3).toFixed(4);
       const e1 = line(p, 'ran', '#9d9cf1'), e2 = line(p, 'iou', '#301c8c');
-      const near = Math.max(0, 176 - (e2[1] - e1[1])) / 2;                    // the two words never touch
-      [[endRuns, 'ran', 'code runs', e1, -near], [endSame, 'iou', 'same shape', e2, near]].forEach(([n, key, word, e, dy]) => {
-        n.innerHTML = `${Math.round(c[key])}%<small>${word}</small>`; n.style.left = `${e[0] + 38}px`; n.style.top = `${e[1] - 62 + dy}px`; n.style.opacity = clamp01((v - 0.2) / 0.3).toFixed(4);
+      const y2 = Math.min(e2[1] - 62, G.y0 - 172), y1 = Math.min(e1[1] - 62, y2 - 180);     // the two words touch neither each other nor the axis
+      [[endRuns, 'ran', 'code runs', e1, y1], [endSame, 'iou', 'shape match', e2, y2]].forEach(([n, key, word, e, top]) => {
+        n.innerHTML = `${Math.round(c[key])}%<small>${word}</small>`; n.style.left = `${e[0] + 38}px`; n.style.top = `${top}px`; n.style.opacity = clamp01((v - 0.2) / 0.3).toFixed(4);
       });
-      fade(ax0, t, T.grow + 0.3); fade(ax1, t, T.grow + 0.3);
+      fade(ax0, t, T.grow + 0.3); fade(ax1, t, T.grow + 0.3); fade(ax2, t, T.grow + 0.3);
     }
   }
   const five = between(t, T.num, T.wall); s5.style.display = five ? '' : 'none';
@@ -150,7 +152,7 @@ function renderAt(t) {
   const six = between(t, T.wall, T.end); s6.style.display = six ? '' : 'none';
   if (six) { jobs.push(wall.draw(shot('wall', t - T.wall))); fade(wallTag, t, T.wall + 0.2); }
   const seven = t >= T.end; s7.style.display = seven ? '' : 'none';
-  if (seven) { rise(name, t, T.end); rise(for1, t, T.end + 2 * BEAT); rise(for2, t, T.end + 2 * BEAT + 0.12); fade(price, t, T.end + 5 * BEAT); rise(site, t, T.end + 6 * BEAT); }
+  if (seven) { rise(name, t, T.end); rise(for1, t, T.end + 2 * BEAT); rise(for2, t, T.end + 2 * BEAT + 0.12); fade(price, t, T.end + 4 * BEAT); rise(site, t, T.end + 6 * BEAT - 0.1); }        // the address lands on the track's last hit
   return Promise.all(jobs);
 }
 window.renderAt = renderAt;
