@@ -1,7 +1,7 @@
 // The film. Its clock is the track's: 121 beats a minute, and four turns of the game to a beat, so that every key the
 // model presses, every take-off and landing, falls on the track's sixteenths.
 const BEAT = 60 / 121, at = (b) => b * BEAT, F = window.TAKE.facts;
-const S = { hook: 0, how: 8, before: 18, train: 26, desk: 39, fly: 46, both: 52, name: 68, stop: 77 };
+const S = { hook: 0, how: 8, before: 18, train: 25, desk: 36, fly: 42, both: 49, name: 64, stop: 72 };
 const T = Object.fromEntries(Object.entries(S).map(([k, b]) => [k, at(b)]));
 window.TIMELINE = { fps: FPS, duration: T.stop };
 const CELL = W / 14, GAME = 930, BAR = 150;                                          // the game, and below it the keys' own place
@@ -72,19 +72,19 @@ async function before(t, b) {
 
 /** The graph: one block for each test, two to a beat, standing on the game's ground. In the middle the run is paused, as it was. */
 const HOLD = F.pause;                                                   // { after: the test it came after, stop:, go: } (steps)
-const testAt = (i) => S.train + 1.5 + i * 0.5 + (HOLD && i > HOLD.after ? 3 : 0);
+const testAt = (i) => S.train + 1 + i * 0.5 + (HOLD && i > HOLD.after ? 3 : 0);
 function train(t) {
   const base = 800, top = 350, n = F.tests.length, gap = 1700 / n, wide = Math.min(126, gap * 0.66);
   ctx.fillStyle = LILAC; ctx.fillRect(0, 0, W, H); ctx.fillStyle = INDIGO; ctx.fillRect(0, base, W, H - base);
   line(ctx, F.graph, W / 2, 128, 92, { color: INDIGO, weight: 520, rise: prog(t, T.train + 0.05, 0.45) });
-  tags(ctx, F.setup, W / 2, 172, { size: 46, h: 82, bg: INDIGO, ink: WHITE, alpha: prog(t, at(S.train + 1), 0.3, 'lin') });
+  tags(ctx, F.setup, W / 2, 172, { size: 46, h: 82, bg: INDIGO, ink: WHITE, alpha: prog(t, at(S.train + 0.75), 0.3, 'lin') });
   F.tests.forEach(([min, won], i) => {
     const t0 = at(testAt(i)), p = prog(t, t0, 0.42, 'outCubic'), x = 110 + gap * (i + 0.5), h = (base - top) * won / F.of * p, on = clamp01((t - t0) / 0.12);
     if (h > 1) { ctx.fillStyle = INDIGO; ctx.fillRect(x - wide / 2, base - h, wide, h + 2); }
     line(ctx, String(Math.round(won * p)), x, base - h - 20, 80, { color: INDIGO, weight: 520, alpha: on });
     line(ctx, String(min), x, base + 88, 68, { color: WHITE, weight: 450, alpha: on });
   });
-  line(ctx, F.axis, W / 2, base + 200, 62, { color: '#cfcffb', weight: 420, alpha: prog(t, at(S.train + 1), 0.3, 'lin') });
+  line(ctx, F.axis, W / 2, base + 200, 62, { color: '#cfcffb', weight: 420, alpha: prog(t, at(S.train + 0.75), 0.3, 'lin') });
   if (!HOLD) return;
   const b0 = testAt(HOLD.after) + 0.75, x = 110 + gap * (HOLD.after + 1) + (1700 - gap * (HOLD.after + 1)) / 2, gone = 1 - prog(t, at(b0 + 2.6), 0.18, 'lin');
   line(ctx, 'Paused', x - 24, 560, 134, { color: INDIGO, weight: 520, align: 'right', rise: prog(t, at(b0), 0.4), alpha: gone });
@@ -94,7 +94,7 @@ function train(t) {
 }
 
 /** The desktop as it was recorded; then into the game's window until it is the whole screen. */
-const WIN = { x: 40, y: 124, w: 1240 }, GO = 5;                         // the way in begins this many beats after the scene does
+const WIN = { x: 40, y: 124, w: 1240 }, GO = 4.5;                       // the way in begins this many beats after the scene does
 async function desk(t, b) {
   const z = prog(t, at(S.desk + GO), at(S.fly - S.desk - GO), 'io'), s = lerp(1, W / WIN.w, z), x = -WIN.x * s * z, y = -WIN.y * s * z;
   ctx.drawImage(await pic('desk', TK.desk.from + (b - S.desk) * 4), x, y, W * s, H * s);
@@ -103,24 +103,31 @@ const gone = 1 - prog(t, at(S.desk + GO) - 0.1, 0.2, 'lin');
   [[WIN.x + WIN.w / 2, 1], [1596, 1.5]].forEach(([mid, b1], i) => tags(ctx, [F.machine[i]], mid, 880, { size: 58, h: 106, pad: 38, bg: INDIGO, ink: WHITE, rise: prog(t, at(S.desk + b1), 0.4), alpha: gone }));
 }
 
+/** A run that still fails, to its end: it hits on beat HIT. */
+const HIT = 4;
 async function fly(t) {
   ctx.drawImage(await shot('fly', t - at(S.desk + GO)), 0, 0);
-  behind((c) => F.fly.forEach((s, i) => line(c, s, W / 2, 168 + i * 152, 150, { color: INDIGO, weight: 520, rise: prog(t, at(S.fly + 0.5 + i), 0.45) })), 400);
+  const gone = 1 - prog(t, at(S.fly + HIT) - 0.02, 0.12, 'lin');
+  if (gone > 0) { ctx.save(); behind((c) => { c.globalAlpha = gone; F.fly.forEach((s, i) => line(c, s, W / 2, 168 + i * 152, 150, { color: INDIGO, weight: 520, rise: prog(t, at(S.fly + 0.25 + i * 0.75), 0.45) })); c.globalAlpha = 1; }, 400); ctx.restore(); }
+  tags(ctx, [F.still], W / 2, 60, { size: 124, h: 184, pad: 50, rise: prog(t, at(S.fly + HIT + 0.75), 0.4) });
 }
 
 async function both(t) {
   const rise = (b) => prog(t, at(S.both + b), 0.4);
   ctx.drawImage(await shot('duo', t - T.both), 0, 0);
-  row(ctx, [['Before training', WHITE, INDIGO, rise(1)], [F.counts[0], INDIGO, WHITE, rise(F.count_at[0])]], W - 40, 28);
-  row(ctx, [[F.after, WHITE, INDIGO, rise(1.5)], [F.counts[1], INDIGO, WHITE, rise(F.count_at[1])]], W - 40, 572);
+  row(ctx, [['Before training', WHITE, INDIGO, rise(1)], [F.counts[0], INDIGO, WHITE, rise(F.count_at[0])]], W - 40, 28, { size: 82, h: 126, pad: 34 });
+  row(ctx, [[F.after, WHITE, INDIGO, rise(1.5)], [F.counts[1], INDIGO, WHITE, rise(F.count_at[1])]], W - 40, 572, { size: 82, h: 126, pad: 34 });
 }
 
 function name(t) {
   ctx.drawImage(sheet, 0, 0);
   const p = prog(t, T.name + 0.12, 0.55), h = 122, w1 = h * LOCK.width / LOCK.height, w2 = h * WORD.width / WORD.height, x = (W - w1 - w2 - 52) / 2, y = 226 + (1 - p) * (h + 24);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 216, W, h + 20); ctx.clip(); ctx.drawImage(LOCK, x, y, w1, h); ctx.drawImage(WORD, x + w1 + 52, y, w2, h); ctx.restore();
-  F.end.forEach((s, i) => line(ctx, s, W / 2, 560 + i * 128, 118, { rise: prog(t, at(S.name + 2 + i * 0.5), 0.5) }));
-  line(ctx, 'fluid.sh', W / 2, 910, 118, { rise: prog(t, at(S.name + 5) - 0.04, 0.5), weight: 520 });
+  // the end card the five films share: what it is for, on a white block
+  line(ctx, 'for', W / 2, 492, 120, { rise: prog(t, at(S.name + 1.5), 0.45), weight: 400 });
+  tags(ctx, [F.end], W / 2, 540, { size: 168, h: 200, pad: 24, weight: 450, rise: prog(t, at(S.name + 2), 0.5) });
+  if (F.price) line(ctx, F.price, W / 2, 840, 64, { rise: prog(t, at(S.name + 3), 0.5) });   // left out until the owner sets a price for the GPU it ran on
+  line(ctx, 'fluid.sh', W / 2, 968, 100, { rise: prog(t, at(S.name + 5) - 0.04, 0.5), weight: 450 });
 }
 
 async function renderAt(t) {

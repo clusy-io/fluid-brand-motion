@@ -42,11 +42,11 @@ function line(c, s, x, y, size, { color = WHITE, weight = 450, align = 'center',
   c.fillText(s, left, y + (1 - rise) * size * 1.26); c.restore();
 }
 /** A row of square tags, centred on x. */
-function tags(c, list, x, y, { size = 34, h = 68, pad = 26, gap = 18, bg = WHITE, ink = INDIGO, alpha = 1, rise = 1 } = {}) {
+function tags(c, list, x, y, { size = 34, h = 68, pad = 26, gap = 18, bg = WHITE, ink = INDIGO, alpha = 1, rise = 1, weight = 520 } = {}) {
   if (alpha <= 0 || rise <= 0) return;
-  c.save(); c.globalAlpha *= alpha; const ws = list.map((s) => widthOf(c, s, size, 520) + pad * 2); let left = x - (ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1)) / 2;
+  c.save(); c.globalAlpha *= alpha; const ws = list.map((s) => widthOf(c, s, size, weight) + pad * 2); let left = x - (ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1)) / 2;
   if (rise < 1) { c.beginPath(); c.rect(0, y, W, h); c.clip(); c.translate(0, (1 - rise) * h); }
-  list.forEach((s, i) => { c.fillStyle = bg; c.fillRect(left, y, ws[i], h); font(c, size, 520); c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.fillText(s, left + pad, y + h / 2 + size * 0.355); left += ws[i] + gap; });
+  list.forEach((s, i) => { c.fillStyle = bg; c.fillRect(left, y, ws[i], h); font(c, size, weight); c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.fillText(s, left + pad, y + h / 2 + size * 0.355); left += ws[i] + gap; });
   c.restore();
 }
 

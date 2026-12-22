@@ -1,6 +1,6 @@
 # Fluid Sandboxes: a model learns to play a game by looking at the screen
 
-A 38.2 s film, 1920 x 1080, 60 pictures a second, music and no voice. Draft 1, 22 December 2026.
+A 35.7 s film, 1920 x 1080, 60 pictures a second, music and no voice. Draft 1, 22 December 2026.
 
 ## What it shows, and what is real
 
@@ -15,13 +15,16 @@ screen-recorded on a T4 desktop on Fluid Sandboxes. Every number on screen comes
 | Beat | |
 |:---|:---|
 | 0 | the trained model plays, full screen; the title stands in the game's sky, behind the runner |
-| 8 | the game stops, the screen becomes the small picture the model is given: "One picture in, One key out"; three times, faster |
+| 8 | the game stops, the screen becomes the small picture the model is given: "One picture in, One key out"; three times, faster, then the picture is the screen again |
 | 18 | "Before training": three falls, each on its beat |
-| 26 | the graph: levels finished of 32, one block for each test; the pause and the resume in the middle, as it was |
-| 39 | the real desktop: the replay in a window, the training's log beside it; then into the window |
-| 46 | the full run |
-| 52 | the same level before and after, from the same moment, with the count of each |
-| 68 | the name; "fluid.sh" on the track's last hit (beat 73) |
+| 25 | the graph: levels finished of 32 it never trained on, one block for each test (24 at the end); the pause and the resume in the middle, as it was |
+| 36 | the real desktop: the replay in a window, the training's log beside it; then into the window |
+| 42 | the same run full screen, "90 minutes on one GPU", to its end on beat 46: one of the 8 levels it still fails |
+| 49 | another level before and after, from the same moment, with the count of each; it slows at the flag |
+| 64 | the name, "for training vision models"; "fluid.sh" on the track's last hit (beat 69) |
+
+No price and no GPU name on the screen: it was trained on a GPU customers cannot have yet. The place for a price is in `name()` and in
+`facts.price`.
 
 ## Build
 

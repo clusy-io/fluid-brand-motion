@@ -4,9 +4,9 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p out
-BEATS=${BEATS:-77}
+BEATS=${BEATS:-72}
 LEN=$(python3 -c "print(round($BEATS * 60 / 121, 3))")
-ffmpeg -v error -y -ss 58.026 -t "$LEN" -i music/ode-to-synths.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN" -ar 48000 out/music.wav
+ffmpeg -v error -y -ss 60.009 -t "$LEN" -i music/ode-to-synths.mp3 -af "afade=t=in:d=0.02,apad=whole_dur=$LEN" -ar 48000 out/music.wav
 rm -rf out/frames
 WORKERS=${WORKERS:-6} node render.mjs frames 1
 ffmpeg -v error -y -framerate 60 -i out/frames/f_%05d.png -i out/music.wav -t "$LEN" \
