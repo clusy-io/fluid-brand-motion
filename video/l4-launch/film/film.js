@@ -38,8 +38,8 @@ function fit() {
 }
 const WIDE = TALL ? 950 : 1500, MID = TALL ? 540 : 340;
 const WORDS = {}; for (const w of ['Train.', 'Infer.', 'Simulate.', 'Render.', 'Play.']) WORDS[w] = line(words, 'word', w, { width: WIDE, cap: TALL ? 380 : 430, mid: MID });
-const L4 = TALL ? [line(words, 'word', 'NVIDIA', { width: 950, mid: 430 }), line(words, 'word', 'L4', { width: 700, cap: 520, mid: 800 })] : [line(words, 'word', 'NVIDIA L4', { width: 1760, mid: 235 })];
-const NOW = line(words, 'now', 'Now on Fluid.', TALL ? { width: 760, cap: 128, mid: 1130 } : { width: 900, cap: 136, mid: 470 });
+const L4 = TALL ? [line(words, 'word', 'NVIDIA', { width: 950, mid: 378 }), line(words, 'word', 'L4', { width: 700, cap: 440, mid: 690 })] : [line(words, 'word', 'NVIDIA L4', { width: 1760, mid: 235 })];
+const NOW = line(words, 'now', 'Now on Fluid.', TALL ? { width: 760, cap: 124, mid: 930 } : { width: 900, cap: 136, mid: 470 });
 
 // ---- the last line, and the end card ---------------------------------------------------------------------------------------
 const GLYPH = {
@@ -72,7 +72,7 @@ const SAY = TALL
   : [['The best GPU sandboxes', 330, 0], ['for your agents.', 540, 1]].map(([s, top, k]) => [line(last, 'say', s, { width: 1740, cap: 172, top }), k]);
 const card = el(last, 'card'), px = (o) => Object.entries(o).map(([k, v]) => `${k}:${v}px`).join(';');
 const C = TALL
-  ? { name: 268, logo: 62, gap: 26, cols: [[65, 384], [65, 920]], chip: 92, price: 240, hour: 84, spec: 54, rule: [65, 895, 950, 2], site: [1442, 92], bill: [0, 0], tag: 46 }
+  ? { name: 268, logo: 62, gap: 26, cols: [[65, 392], [65, 868]], chip: 84, price: 196, hour: 74, spec: 49, rule: [65, 846, 950, 2], site: [1346, 84], bill: [0, 0], tag: 46 }
   : { name: 78, logo: 84, gap: 36, cols: [[176, 248], [1076, 248]], chip: 96, price: 222, hour: 68, spec: 64, rule: [959, 250, 2, 600], site: [930, 92], bill: [0, 0], tag: 50 };
 { const n = el(card, 'name', `<img src="/fluid-sandbox/edit/overlay/brand/fluid-lockup-white.svg" alt="" style="height:${C.logo}px"><img src="${SANDBOXES}" alt="" style="height:${C.logo}px;margin-left:${C.gap}px">`); n.style.top = `${C.name}px`; }
 const GPUS = [{ name: 'NVIDIA T4', price: '$1.00', gb: 16 }, { name: 'NVIDIA L4', price: '$1.35', gb: 24, fresh: true }];
