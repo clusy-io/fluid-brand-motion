@@ -7,7 +7,7 @@ The first two seconds are the twenty second film's, picture for picture.
 |:---|:---|
 | 0 to 2 | The opening: "NVIDIA L4", "Now on Fluid.", and the car goes past |
 | 2 to 4.5 | One word a beat, two shots each: Train, Simulate, Infer, Render, Play. "Play." lands on the drop |
-| 4.5 to 8 | Pictures alone: one shot of half a second, seven of a quarter, eight of an eighth, the last four closing in on one robot |
+| 4.5 to 8 | Pictures alone: one shot of half a second, eight of a quarter, eight of an eighth, the last four closing in on one robot |
 | 8 to 9 | "The best GPU sandboxes for your agents." |
 | 9 to 12 | The end card with both machines and both prices, still from 9.24 |
 
